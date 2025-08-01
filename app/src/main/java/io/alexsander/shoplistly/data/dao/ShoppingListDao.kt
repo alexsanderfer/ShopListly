@@ -1,0 +1,46 @@
+package io.alexsander.shoplistly.data.dao
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Update
+import io.alexsander.shoplistly.data.model.ShoppingList
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+
+interface ShoppingListDao {
+    @Query("SELECT * FROM shopping_lists ORDER BY createdAt DESC")
+    fun getAllLists(): Flow<List<ShoppingList>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertList(list: ShoppingList)
+
+    @Update
+    suspend fun updateList(list: ShoppingList)
+
+    @Delete
+    suspend fun deleteList(list: ShoppingList)
+
+    @Query("UPDATE shopping_lists SET completedItems = :completedItems WHERE id = :listId")
+    suspend fun updateCompletedItems(listId: Int, completedItems: Int)
+
+    @Query("UPDATE shopping_lists SET totalItems = totalItems + 1 WHERE id = :listId")
+    suspend fun incrementTotalItems(listId: Int)
+
+    @Query("UPDATE shopping_lists SET completedItems = completedItems + 1 WHERE id = :listId")
+    suspend fun incrementCompletedItems(listId: Int)
+
+    @Query("UPDATE shopping_lists SET completedItems = completedItems - 1 WHERE id = :listId")
+    suspend fun decrementCompletedItems(listId: Int)
+
+    @Query("SELECT * FROM shopping_lists WHERE id = :id LIMIT 1")
+    suspend fun getListById(id: Int): ShoppingList?
+
+    // Nova versão Flow
+    @Query("SELECT * FROM shopping_lists WHERE id = :id LIMIT 1")
+    fun getListByIdFlow(id: Int): Flow<ShoppingList?>
+
+}
