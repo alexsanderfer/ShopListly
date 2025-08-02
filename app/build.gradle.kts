@@ -58,6 +58,8 @@ dependencies {
     // SERIALIZATION
     implementation(libs.kotlinx.serialization.json)
 
+    // COIL
+    implementation("io.coil-kt.coil3:coil-compose:3.3.0")
 
     // Extended Icons
     implementation(libs.androidx.material.icons.extended.android)

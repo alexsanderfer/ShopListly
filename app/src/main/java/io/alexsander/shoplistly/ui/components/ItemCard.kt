@@ -3,7 +3,6 @@ package io.alexsander.shoplistly.ui.components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -25,7 +25,6 @@ import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,12 +34,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
+import androidx.core.net.toUri
+import coil3.compose.AsyncImage
 import io.alexsander.shoplistly.data.model.Category
 import io.alexsander.shoplistly.data.model.ShoppingItem
 
@@ -54,67 +56,67 @@ fun ItemCard(
     showPrice: Boolean = false
 ) {
     var expanded by remember { mutableStateOf(false) }
-
-    val parsedColor = try {
-        category?.colorHex?.let { Color(it.toColorInt()) }
-    } catch (e: Exception) {
-        null
-    }
-
-    val categoryColor = parsedColor ?: MaterialTheme.colorScheme.onSurfaceVariant
-
-    val textColor = if (categoryColor.luminance() > 0.5f) {
-        MaterialTheme.colorScheme.onSurface
-    } else {
-        MaterialTheme.colorScheme.onPrimary
-    }
-
+    val categoryColor = category?.colorHex?.let {
+        try { Color(it.toColorInt()) } catch (e: Exception) { null }
+    } ?: MaterialTheme.colorScheme.surfaceVariant
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
-            containerColor = categoryColor.copy(alpha = 0.2f),
-            contentColor = textColor
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface
         ),
-        elevation = CardDefaults.cardElevation(0.dp),
-        border = BorderStroke(
-            width = 1.dp,
-            color = categoryColor.copy(alpha = 0.5f)
-        )
+        elevation = CardDefaults.cardElevation(1.dp)
     ) {
-
-        Column(modifier = Modifier.padding(12.dp)) {
+        Column(
+            modifier = Modifier
+                .padding(10.dp)
+                .fillMaxWidth()
+        ) {
+            // Main content row
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()
             ) {
+                // Checkbox
                 Checkbox(
                     checked = item.isChecked,
                     onCheckedChange = onCheckedChange,
                     colors = CheckboxDefaults.colors(
-                        checkedColor = categoryColor,
-                        uncheckedColor = categoryColor.copy(alpha = 0.6f)
-                    )
+                        checkedColor = MaterialTheme.colorScheme.primary,
+                        uncheckedColor = MaterialTheme.colorScheme.outline,
+                        checkmarkColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    modifier = Modifier.padding(end = 16.dp)
                 )
 
-                Spacer(modifier = Modifier.width(8.dp))
-
+                // Item details column
                 Column(modifier = Modifier.weight(1f)) {
-                    // Nome do item com categoria
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    // Item name row
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
                         Text(
-                            text = if (item.isChecked) "✔ ${item.name}" else item.name,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = textColor,
+                            text = item.name,
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontWeight = if (item.isChecked) FontWeight.Normal else FontWeight.SemiBold
+                            ),
+                            color = if (item.isChecked) {
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
                             textDecoration = if (item.isChecked) TextDecoration.LineThrough else TextDecoration.None,
                             modifier = Modifier.weight(1f)
                         )
 
-                        // Tag da categoria
+                        // Category chip
                         category?.let {
                             Surface(
-                                color = categoryColor.copy(alpha = 0.3f),
+                                color = categoryColor.copy(alpha = 0.2f),
                                 shape = MaterialTheme.shapes.small,
                                 modifier = Modifier.padding(start = 8.dp)
                             ) {
@@ -122,37 +124,50 @@ fun ItemCard(
                                     text = it.name,
                                     style = MaterialTheme.typography.labelSmall,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                    color = textColor
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
-
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        IconButton(
-                            onClick = { expanded = !expanded },
-                            modifier = Modifier.size(24.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.KeyboardArrowDown,
-                                contentDescription = if (expanded) "Recolher" else "Expandir",
-                                modifier = Modifier.rotate(if (expanded) 180f else 0f),
-                                tint = textColor
-                            )
-                        }
                     }
 
-                    // Quantidade (sempre visível)
+                    // Quantity and unit
                     Text(
-                        text = "${item.quantity} UN",
+                        text = "${item.quantity} ${item.getUnitAbbreviation()}",
                         style = MaterialTheme.typography.labelMedium,
-                        color = textColor.copy(alpha = 0.8f)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 2.dp)
                     )
                 }
 
+                // Expand button
+                IconButton(
+                    onClick = { expanded = !expanded },
+                    modifier = Modifier.size(24.dp)
+                ) {
+                    item.imageUri?.let { uriString ->
+                        val uri = remember { uriString.toUri() }
+                        AsyncImage(
+                            model = uri,
+                            contentDescription = "Item image",
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(MaterialTheme.shapes.small)
+                                .padding(start = 8.dp)
+                        )
+                    }
+
+                    Icon(
+                        imageVector = Icons.Default.KeyboardArrowDown,
+                        contentDescription = if (expanded) "Collapse" else "Expand",
+                        modifier = Modifier.rotate(if (expanded) 180f else 0f),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+
             }
 
-            // Detalhes expandidos
+            // Expanded details
             AnimatedVisibility(
                 visible = expanded,
                 enter = expandVertically(),
@@ -161,35 +176,41 @@ fun ItemCard(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 8.dp)
+                        .padding(top = 16.dp)
                 ) {
-                    // Preço
-                    item.estimatedPrice?.let {
+                    // Price (if available and shown)
+                    if (showPrice && item.estimatedPrice != null) {
                         Row(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Preço:", style = MaterialTheme.typography.bodyMedium)
                             Text(
-                                "$${"%.2f".format(it)}",
-                                style = MaterialTheme.typography.bodyMedium
+                                "Estimated price:",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                "$${"%.2f".format(item.estimatedPrice)}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
                     }
 
-                    // Botões de ação
+                    // Action buttons
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
-                        verticalAlignment = Alignment.CenterVertically
+                        horizontalArrangement = Arrangement.End
                     ) {
-                        OutlinedButton(
+                        Button(
                             onClick = onEdit,
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = textColor
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                             ),
-                            border = BorderStroke(1.dp, textColor.copy(alpha = 0.5f))
+                            shape = MaterialTheme.shapes.large,
+                            modifier = Modifier.padding(end = 8.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Edit,
@@ -197,28 +218,24 @@ fun ItemCard(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Editar")
+                            Text("EDIT")
                         }
 
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        OutlinedButton(
+                        Button(
                             onClick = onDelete,
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = MaterialTheme.colorScheme.error
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.errorContainer,
+                                contentColor = MaterialTheme.colorScheme.onErrorContainer
                             ),
-                            border = BorderStroke(
-                                1.dp,
-                                MaterialTheme.colorScheme.error.copy(alpha = 0.5f)
-                            )
+                            shape = MaterialTheme.shapes.large
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
-                                contentDescription = "Remover item",
+                                contentDescription = "Delete",
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Remover")
+                            Text("DELETE")
                         }
                     }
                 }

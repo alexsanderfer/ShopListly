@@ -1,10 +1,15 @@
 package io.alexsander.shoplistly.viewmodel
 
-import androidx.compose.ui.graphics.Color
+import android.graphics.Bitmap
+import android.net.Uri
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.alexsander.shoplistly.data.model.Category
+import io.alexsander.shoplistly.data.model.MeasurementUnit
 import io.alexsander.shoplistly.data.model.ShoppingItem
 import io.alexsander.shoplistly.data.repository.ShoppingRepository
 import jakarta.inject.Inject
@@ -17,15 +22,22 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class ShoppingViewModel @Inject constructor(
-    private val repository: ShoppingRepository
+    private val repository: ShoppingRepository,
 ) : ViewModel() {
+
+    var itemImageBitmap by mutableStateOf<Bitmap?>(null)
+    var itemImageUri by mutableStateOf<Uri?>(null)
+
+    fun clearImage() {
+        itemImageBitmap = null
+        itemImageUri = null
+    }
 
     val categories = repository.categories.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
         emptyList()
     )
-
     val shoppingItems = repository.items.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
@@ -68,6 +80,7 @@ class ShoppingViewModel @Inject constructor(
                 if (categoryName == null) Int.MAX_VALUE else 0
             })
     }
+
     // Métodos para itens
     fun addItem(item: ShoppingItem) = viewModelScope.launch {
         repository.addItem(item)
@@ -85,9 +98,17 @@ class ShoppingViewModel @Inject constructor(
         repository.updateItem(item.copy(isChecked = !item.isChecked))
     }
 
+    suspend fun getItemById(itemId: Int): ShoppingItem? {
+        return repository.getItemById(itemId)
+    }
+
+    suspend fun getCategoryById(id: Int): Category? {
+        return repository.getCategoryById(id)
+    }
+
     // Métodos para categorias
-    fun addCategory(name: String, colorHex: String) = viewModelScope.launch {
-        repository.addCategory(Category(name = name, colorHex = colorHex))
+    fun addCategory(category: Category) = viewModelScope.launch {
+        repository.addCategory(category)
     }
 
     fun updateCategory(category: Category) = viewModelScope.launch {
@@ -96,10 +117,6 @@ class ShoppingViewModel @Inject constructor(
 
     fun deleteCategory(category: Category) = viewModelScope.launch {
         repository.deleteCategory(category)
-    }
-
-    suspend fun getCategoryById(id: Int): Category? {
-        return repository.getCategoryById(id)
     }
 
     suspend fun getCategoryByName(name: String): Category? {
@@ -189,6 +206,33 @@ class ShoppingViewModel @Inject constructor(
             .groupBy { (_, category) -> category?.name ?: "Sem Categoria" }
             .toList()
             .sortedBy { (categoryName, _) -> categoryName }
+    }
+
+    fun addItemWithImage(
+        listId: Int,
+        name: String,
+        quantity: Int,
+        category: Category?,
+        unit: MeasurementUnit,
+        estimatedPrice: Double,
+        notes: String,
+    ) = viewModelScope.launch {
+        // Converta a imagem para base64 ou armazene o URI conforme necessário
+        val imageUriString = itemImageUri?.toString()
+
+        val item = ShoppingItem(
+            listId = listId,
+            name = name,
+            categoryId = category?.id,
+            quantity = quantity,
+            unit = unit,
+            estimatedPrice = estimatedPrice,
+            notes = notes,
+            imageUri = imageUriString
+        )
+
+        repository.addItem(item)
+        clearImage() // Limpa a imagem após salvar
     }
 
 }

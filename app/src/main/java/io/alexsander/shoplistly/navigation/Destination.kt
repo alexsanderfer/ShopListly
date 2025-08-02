@@ -12,7 +12,10 @@ object NewList : Destination
 
 
 @Serializable
-data class ListDetails(val listId: Int) : Destination
+data class ListDetails(
+    val listId: Int,
+    val itemId: List<Int>? = null
+) : Destination
 
 @Serializable
 data class AddItem(val listId: Int) : Destination

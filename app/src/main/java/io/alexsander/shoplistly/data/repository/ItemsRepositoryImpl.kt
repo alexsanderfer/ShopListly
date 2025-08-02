@@ -35,6 +35,14 @@ class ItemsRepositoryImpl @Inject constructor(
         }
     }
 
+    // Get item by ID
+    override suspend fun getItemById(itemId: Int): ShoppingItem? {
+        return withContext(ioDispatcher) {
+            shoppingItemDao.getItemById(itemId)
+        }
+    }
+
+
     override suspend fun updateItemCompletion(itemId: Int, completed: Boolean) {
         withContext(ioDispatcher) {
             shoppingItemDao.updateItemCompletion(itemId, completed)
@@ -46,4 +54,6 @@ class ItemsRepositoryImpl @Inject constructor(
             shoppingItemDao.getItemListId(itemId)
         }
     }
+
+
 }

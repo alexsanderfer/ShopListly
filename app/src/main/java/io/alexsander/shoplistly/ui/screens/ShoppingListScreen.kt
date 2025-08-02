@@ -2,12 +2,12 @@ package io.alexsander.shoplistly.ui.screens
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,17 +19,27 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -37,14 +47,19 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import io.alexsander.shoplistly.data.model.ShoppingList
 import io.alexsander.shoplistly.navigation.ListDetails
+import io.alexsander.shoplistly.ui.components.EditListModal
 import io.alexsander.shoplistly.viewmodel.ShoppingListViewModel
 
+@ExperimentalFoundationApi
 @Composable
 fun ShoppingListScreen(
     viewModel: ShoppingListViewModel = hiltViewModel(),
     navController: NavController
 ) {
+    val context = LocalContext.current
     val lists by viewModel.shoppingLists.collectAsState()
+    val showEditDialog = remember { mutableStateOf(false) }
+    var listToEdit by remember { mutableStateOf<ShoppingList?>(null) }
 
     Column(
         modifier = Modifier
@@ -53,7 +68,6 @@ fun ShoppingListScreen(
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(lists) { list ->
@@ -61,18 +75,52 @@ fun ShoppingListScreen(
                     list = list,
                     onItemClick = { listId ->
                         navController.navigate(ListDetails(listId))
+                    },
+                    onDeleteClick = { listId ->
+                        //viewModel.deleteList(listId)
+                        viewModel.deleteList(list)
+                    },
+                    onEditClick = { currentList ->
+                        listToEdit = currentList
+                        showEditDialog.value = true
                     }
                 )
             }
         }
+
+        if (showEditDialog.value) {
+            listToEdit?.let { list ->
+                var editedName by remember { mutableStateOf(list.name) }
+
+                EditListModal(
+                    currentName = editedName,
+                    onSave = { newName ->
+                        viewModel.updateList(list.copy(name = newName))
+                        showEditDialog.value = false
+                    },
+                    onDismissRequest = {
+                        showEditDialog.value = false
+                    }
+                )
+
+
+            }
+        }
     }
+
 }
 
+
+@ExperimentalFoundationApi
 @Composable
 fun ShoppingListItem(
     list: ShoppingList,
-    onItemClick: (Int) -> Unit
+    onItemClick: (Int) -> Unit,
+    onDeleteClick: (Int) -> Unit,
+    onEditClick: (ShoppingList) -> Unit
 ) {
+    var expanded by remember { mutableStateOf(false) }
+
     val progress = if (list.totalItems > 0) {
         list.completedItems.toFloat() / list.totalItems.toFloat()
     } else {
@@ -88,12 +136,12 @@ fun ShoppingListItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onItemClick(list.id) }
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = 16.dp),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Column(
             modifier = Modifier.padding(16.dp)
@@ -137,6 +185,44 @@ fun ShoppingListItem(
                     ),
                     color = MaterialTheme.colorScheme.primary
                 )
+
+                IconButton(
+                    onClick = { expanded = true },
+                    modifier = Modifier
+                        .padding(start = 8.dp)
+                        .weight(0.1f)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.MoreVert,
+                        contentDescription = "More options",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    DropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = { expanded = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Edit") },
+                            onClick = {
+                                onEditClick(list)
+                                expanded = false
+                            },
+                            leadingIcon = {
+                                Icon(Icons.Default.Edit, contentDescription = "Edit List")
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Delete") },
+                            onClick = {
+                                onDeleteClick(list.id)
+                                expanded = false
+                            },
+                            leadingIcon = {
+                                Icon(Icons.Default.Delete, contentDescription = "Delete List")
+                            }
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -145,7 +231,7 @@ fun ShoppingListItem(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(24.dp)
+                    .height(6.dp)
                     .clip(MaterialTheme.shapes.extraLarge)
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
             ) {

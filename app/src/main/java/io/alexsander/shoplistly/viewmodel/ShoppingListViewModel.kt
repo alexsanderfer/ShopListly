@@ -1,5 +1,10 @@
 package io.alexsander.shoplistly.viewmodel
 
+import android.graphics.Bitmap
+import android.net.Uri
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -22,6 +27,26 @@ class ShoppingListViewModel @Inject constructor(
     private val categoryRepository: CategoryRepository
 ) : ViewModel() {
 
+    var itemImageBitmap by mutableStateOf<Bitmap?>(null)
+        private set
+
+    var itemImageUri by mutableStateOf<Uri?>(null)
+        private set
+
+    fun setImageBitmap(bitmap: Bitmap) {
+        itemImageBitmap = bitmap
+    }
+
+    fun setImageUri(uri: Uri) {
+        itemImageUri = uri
+    }
+
+    fun clearImage() {
+        itemImageBitmap = null
+        itemImageUri = null
+    }
+
+
     val allLists = repository.getAllLists()
         .stateIn(
             scope = viewModelScope,
@@ -32,7 +57,6 @@ class ShoppingListViewModel @Inject constructor(
     fun getItemsForList(listId: Int): Flow<List<ShoppingItem>> {
         return itemsRepository.getItemsForList(listId)
     }
-
 
     fun addList(name: String) {
         viewModelScope.launch {
@@ -45,6 +69,14 @@ class ShoppingListViewModel @Inject constructor(
                 )
             )
         }
+    }
+
+    // Get item by ID
+    fun getItemById(itemId: Int): ShoppingItem? {
+        viewModelScope.launch {
+            itemsRepository.getItemById(itemId)
+        }
+        return null
     }
 
     fun addItemToList(listId: Int, itemName: String) {
@@ -62,12 +94,19 @@ class ShoppingListViewModel @Inject constructor(
         }
     }
 
+
+
     fun updateList(list: ShoppingList) {
         viewModelScope.launch {
             repository.updateList(list)
         }
     }
 
+    fun updateItem(item: ShoppingItem) {
+        viewModelScope.launch {
+            itemsRepository.updateItem(item)
+        }
+    }
 
     val shoppingLists = repository.getAllLists()
         .stateIn(
@@ -79,6 +118,10 @@ class ShoppingListViewModel @Inject constructor(
 
     fun deleteList(list: ShoppingList) = viewModelScope.launch {
         repository.deleteList(list)
+    }
+
+    fun deleteItem(item: ShoppingItem) = viewModelScope.launch {
+        itemsRepository.deleteItem(itemId = item.id)
     }
 
     fun getListById(listId: Int): Flow<ShoppingList?> {

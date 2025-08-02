@@ -10,7 +10,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
-import io.alexsander.shoplistly.ui.screens.AddItemScreen
+import io.alexsander.shoplistly.ui.screens.ItemEditorScreen
 import io.alexsander.shoplistly.ui.screens.HomeScreen
 import io.alexsander.shoplistly.ui.screens.ListDetailsScreen
 import io.alexsander.shoplistly.ui.screens.NewListScreen
@@ -51,7 +51,7 @@ fun AppNavigation(
 
         composable<AddItem> {
             val args = it.toRoute<AddItem>()
-            AddItemScreen(
+            ItemEditorScreen(
                 listId = args.listId,
                 navController = navController
             )

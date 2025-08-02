@@ -1,9 +1,16 @@
 package io.alexsander.shoplistly.ui.screens
 
-
+import android.Manifest
+import android.content.ContentValues
 import android.content.ContentValues.TAG
+import android.net.Uri
+import android.provider.MediaStore
 import android.util.Log
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,6 +30,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Remove
@@ -51,26 +60,43 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import coil3.compose.AsyncImage
+import io.alexsander.shoplistly.data.model.MeasurementUnit
+import io.alexsander.shoplistly.data.model.ShoppingItem
+import io.alexsander.shoplistly.ui.components.ImageSourceModal
 import io.alexsander.shoplistly.ui.components.UnitSelector
+import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
+import kotlinx.coroutines.launch
 import java.text.NumberFormat
 
 @ExperimentalMaterial3Api
 @Composable
-fun AddItemScreen(
+fun ItemEditorScreen(
     modifier: Modifier = Modifier,
     navController: NavController,
     listId: Int,
+    itemId: Int? = null,
+    viewModel: ShoppingViewModel = hiltViewModel()
 ) {
+    val context = LocalContext.current
+    var isLoading by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
     // Estados (mantidos os mesmos)
     var itemName by remember { mutableStateOf("") }
     var itemCategory by remember { mutableStateOf("") }
@@ -85,23 +111,103 @@ fun AddItemScreen(
     }
     var itemPrice by remember { mutableStateOf("0.00") }
     var itemNotes by remember { mutableStateOf("") }
-    var selectedUnit by remember { mutableStateOf("un") }
     var openBottomSheet by remember { mutableStateOf(false) }
+    var showImageSourceModal by remember { mutableStateOf(false) }
+    var itemToEdit by remember { mutableStateOf<ShoppingItem?>(null) }
 
     val bottomSheetState = rememberModalBottomSheetState(
         skipPartiallyExpanded = true
     )
     val currencyFormat = NumberFormat.getCurrencyInstance()
 
-    val units = listOf(
-        "un" to "Units",
-        "kg" to "Kilograms",
-        "g" to "Grams",
-        "L" to "Liters",
-        "ml" to "Milliliters",
-        "oz" to "Ounces",
-        "lb" to "Pounds"
-    )
+    val allUnits = MeasurementUnit.entries.toTypedArray()
+    var selectedUnit by remember { mutableStateOf(MeasurementUnit.UNIT) }
+
+    val tempImageUri = remember { mutableStateOf<Uri?>(null) }
+
+    // Launcher para tirar foto e salvar na URI
+    val takePictureLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success: Boolean ->
+        if (success) {
+            tempImageUri.value?.let {
+                viewModel.itemImageUri = it
+            }
+        } else {
+            Toast.makeText(context, "Falha ao capturar imagem", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    // Pedido de permissão de câmera
+    val requestCameraPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted: Boolean ->
+        if (isGranted) {
+            // cria URI de destino antes de tirar a foto
+            val contentValues = ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, "item_${System.currentTimeMillis()}.jpg")
+                put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+            }
+            val uri = context.contentResolver.insert(
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                contentValues
+            )
+            uri?.let {
+                tempImageUri.value = it
+                takePictureLauncher.launch(it)
+            } ?: run {
+                Toast.makeText(
+                    context,
+                    "Não foi possível criar URI para imagem",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        } else {
+            Toast.makeText(context, "Permissão de câmera negada", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    val galleryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        uri?.let {
+            viewModel.itemImageUri = it
+        }
+    }
+
+
+    LaunchedEffect(itemId) {
+        if (itemId != null) {
+            isLoading = true
+            try {
+                val item = viewModel.getItemById(itemId)
+                item?.let {
+                    itemName = it.name
+                    itemQtd = it.quantity
+                    selectedUnit = it.unit
+                    itemPrice = "%.2f".format(it.estimatedPrice ?: 0.0)
+                    itemNotes = it.notes
+
+                    // Carregar categoria se existir
+                    it.categoryId?.let { categoryId ->
+                        viewModel.getCategoryById(categoryId)?.let { category ->
+                            itemCategory = category.name
+                        }
+                    }
+
+                    // Carregar imagem se existir
+                    it.imageUri?.let { uriString ->
+                        viewModel.itemImageUri = Uri.parse(uriString)
+                    }
+                }
+            } catch (e: Exception) {
+                Toast.makeText(context, "Error loading item", Toast.LENGTH_SHORT).show()
+            } finally {
+                isLoading = false
+            }
+        }
+    }
+
 
     LaunchedEffect(itemQtd) {
         val newText = itemQtd.toString()
@@ -113,12 +219,15 @@ fun AddItemScreen(
         }
     }
 
+
+    val screenTitle = if (itemId == null) "Add New Item" else "Edit Item"
+
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        "Add New Item",
+                        screenTitle,
                         style = MaterialTheme.typography.headlineSmall.copy(
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary
@@ -138,6 +247,22 @@ fun AddItemScreen(
                         )
                     }
                 },
+                actions = {
+                    IconButton(
+                        onClick = {
+                            // Open a bottom sheet modal, para abrir a camera ou galeria
+                            showImageSourceModal = true
+                        },
+                        colors = IconButtonDefaults.iconButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.CameraAlt,
+                            contentDescription = "Back"
+                        )
+                    }
+                },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                 )
@@ -146,20 +271,67 @@ fun AddItemScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = {
-                    Log.d(
-                        TAG, "AddItemScreen: List ID: $listId" +
-                                "\nItem Name: $itemName" +
-                                "\nQuantity: $itemQtd ($itemQtdText)" +
-                                "\nUnit: $selectedUnit" +
-                                "\nPrice: $itemPrice" +
-                                "\nNotes: $itemNotes"
-                    )
+                    if (itemName.isBlank()) {
+                        Toast.makeText(context, "Item name cannot be empty", Toast.LENGTH_SHORT)
+                            .show()
+                        return@ExtendedFloatingActionButton
+                    }
+
+                    scope.launch {
+                        val price = itemPrice.toDoubleOrNull() ?: 0.0
+                        val categoryNameOrNull = itemCategory.takeIf { it.isNotBlank() }
+                        val categoryColor =
+                            categoryNameOrNull?.let { "#000000" } // ajuste se quiser cor customizável
+
+                        val categoryId =
+                            if (!categoryNameOrNull.isNullOrBlank() && !categoryColor.isNullOrBlank()) {
+                                val category =
+                                    viewModel.getOrCreateCategory(categoryNameOrNull, categoryColor)
+                                category.id
+                            } else {
+                                null
+                            }
+
+                        val item = ShoppingItem(
+                            id = itemId ?: 0,
+                            name = itemName,
+                            quantity = itemQtd,
+                            unit = selectedUnit,
+                            estimatedPrice = price,
+                            notes = itemNotes,
+                            categoryId = categoryId,
+                            listId = listId,
+                            imageUri = viewModel.itemImageUri?.toString()
+                        )
+
+                        if (itemId == null) {
+                            // Novo item: garantir timestamp se necessário
+                            val newItem = item.copy(createdAt = System.currentTimeMillis())
+                            viewModel.addItem(newItem)
+                        } else {
+                            viewModel.updateItem(item)
+                        }
+
+                        navController.popBackStack()
+
+                        Log.d(
+                            TAG, "ItemEditorScreen: " +
+                                    "itemName: $itemName, " +
+                                    "itemQtd: $itemQtd, " +
+                                    "selectedUnit: $selectedUnit, " +
+                                    "itemPrice: $itemPrice, " +
+                                    "itemNotes: $itemNotes, " +
+                                    "categoryId: $categoryId, " +
+                                    "listId: $listId, " +
+                                    "itemImageUri: ${viewModel.itemImageUri?.toString()}" +
+                                    ""
+                        )
+
+                    }
                 },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
-                elevation = FloatingActionButtonDefaults.elevation(
-                    defaultElevation = 6.dp
-                ),
+                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
                 modifier = Modifier.padding(bottom = 16.dp)
             ) {
                 Row(
@@ -189,6 +361,8 @@ fun AddItemScreen(
                 )
 
         ) {
+
+
             // Form Container
             Column(
                 modifier = Modifier
@@ -199,6 +373,16 @@ fun AddItemScreen(
                     )
                     .padding(24.dp)
             ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    ItemImageAvatar(viewModel = viewModel)
+
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+
                 // Item Name
                 OutlinedTextField(
                     value = itemName,
@@ -284,8 +468,9 @@ fun AddItemScreen(
                     // Unit Selector
                     UnitSelector(
                         selectedUnit = selectedUnit,
-                        units = units,
-                        onUnitSelected = { selectedUnit = it },
+                        onUnitSelected = { newUnit ->
+                            selectedUnit = newUnit
+                        },
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -303,8 +488,12 @@ fun AddItemScreen(
                         colors = IconButtonDefaults.filledIconButtonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             contentColor = MaterialTheme.colorScheme.primary,
-                            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f),
-                            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+                            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(
+                                alpha = 0.38f
+                            ),
+                            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                                alpha = 0.38f
+                            )
                         ),
                         modifier = Modifier.size(40.dp)
                     ) {
@@ -407,6 +596,20 @@ fun AddItemScreen(
             }
         }
 
+        if (showImageSourceModal) {
+            ImageSourceModal(
+                onDismissRequest = { showImageSourceModal = false },
+                onCameraSelected = {
+                    requestCameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                    showImageSourceModal = false
+                },
+                onGallerySelected = {
+                    galleryLauncher.launch("image/*")
+                    showImageSourceModal = false
+                }
+            )
+        }
+
         // Delete Confirmation Bottom Sheet
         if (openBottomSheet) {
             ModalBottomSheet(
@@ -482,7 +685,7 @@ fun AddItemScreen(
                             onClick = {
                                 openBottomSheet = false
                                 navController.popBackStack()
-                            },
+                            },  
                             modifier = Modifier.weight(1f),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.error,
@@ -495,6 +698,47 @@ fun AddItemScreen(
 
                     Spacer(modifier = Modifier.padding(16.dp))
                 }
+            }
+        }
+    }
+}
+
+
+@Composable
+fun ItemImageAvatar(
+    
+    viewModel: ShoppingViewModel
+) {
+    val avatarSize = 80.dp // ajuste conforme quiser
+
+    Box(
+        modifier = Modifier.size(avatarSize),
+        contentAlignment = Alignment.Center
+    ) {
+        if (viewModel.itemImageUri != null) {
+            AsyncImage(
+                model = viewModel.itemImageUri,
+                contentDescription = "Selected image",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(avatarSize)
+                    .clip(CircleShape)
+                    .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
+            )
+        } else {
+            // Placeholder circula caso não tenha imagem
+            Box(
+                modifier = Modifier
+                    .size(avatarSize)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.CameraAlt,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }

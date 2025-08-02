@@ -129,16 +129,6 @@ fun OptionsBottomSheet(
                 }
             }
 
-            // Show Prices Card with Switch
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                )
-            ) {
-
-            }
-
             Spacer(modifier = Modifier.padding(6.dp))
 
             Card(

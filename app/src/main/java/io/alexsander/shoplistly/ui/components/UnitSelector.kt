@@ -22,23 +22,31 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import io.alexsander.shoplistly.data.model.MeasurementUnit
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UnitSelector(
-    selectedUnit: String,
-    units: List<Pair<String, String>>,
-    onUnitSelected: (String) -> Unit,
+    selectedUnit: MeasurementUnit,
+    onUnitSelected: (MeasurementUnit) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    // Encontra o nome completo da unidade selecionada
-    val selectedUnitName = units.find { it.first == selectedUnit }?.second ?: ""
+    // Mapeia as unidades para exibição
+    val unitDisplayNames = mapOf(
+        MeasurementUnit.UNIT to "Unit",
+        MeasurementUnit.KILOGRAM to "Kilogram",
+        MeasurementUnit.GRAM to "Gram",
+        MeasurementUnit.LITER to "Liter",
+        MeasurementUnit.MILLILITER to "Milliliter",
+        MeasurementUnit.OUNCE to "Ounce",
+        MeasurementUnit.POUND to "Pound"
+    )
 
     Box(modifier = modifier) {
         OutlinedTextField(
-            value = selectedUnitName,
+            value = unitDisplayNames[selectedUnit] ?: "",
             onValueChange = {},
             modifier = Modifier.fillMaxWidth(),
             label = { Text("Unit") },
@@ -49,13 +57,14 @@ fun UnitSelector(
                         Icons.Filled.ArrowDropUp
                     else
                         Icons.Filled.ArrowDropDown,
-                    contentDescription = "Show units"
+                    contentDescription = if (expanded) "Hide units" else "Show units"
                 )
             },
             shape = MaterialTheme.shapes.large,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
+                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                focusedLabelColor = MaterialTheme.colorScheme.primary
             ),
             interactionSource = remember { MutableInteractionSource() }
                 .also { interactionSource ->
@@ -74,11 +83,16 @@ fun UnitSelector(
             onDismissRequest = { expanded = false },
             modifier = Modifier.fillMaxWidth(0.4f)
         ) {
-            units.forEach { (unitKey, unitName) ->
+            MeasurementUnit.values().forEach { unit ->
                 DropdownMenuItem(
-                    text = { Text(unitName) },
+                    text = {
+                        Text(
+                            unitDisplayNames[unit] ?: "",
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    },
                     onClick = {
-                        onUnitSelected(unitKey)
+                        onUnitSelected(unit)
                         expanded = false
                     }
                 )

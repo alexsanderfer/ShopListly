@@ -39,7 +39,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -53,7 +52,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import io.alexsander.shoplistly.data.model.ShoppingItem
-import io.alexsander.shoplistly.ui.components.AddCategoryChip
 import io.alexsander.shoplistly.ui.components.AddItemBottomSheetModal
 import io.alexsander.shoplistly.ui.components.ItemCard
 import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
@@ -227,11 +225,6 @@ fun ListDetail(
                 }
 
                 // Chip para adicionar nova categoria
-                item {
-                    AddCategoryChip { name, color ->
-                        viewModel.addCategory(name, color)
-                    }
-                }
             }
 
 

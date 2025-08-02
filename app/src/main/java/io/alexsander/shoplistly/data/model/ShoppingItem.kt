@@ -5,6 +5,17 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
+// Enum para representar as unidades disponíveis
+enum class MeasurementUnit {
+    UNIT,       // Unidade
+    KILOGRAM,   // Quilograma
+    GRAM,       // Grama
+    LITER,      // Litro
+    MILLILITER, // Mililitro
+    OUNCE,
+    POUND
+}
+
 @Entity(
     tableName = "shopping_items",
     foreignKeys = [
@@ -30,6 +41,7 @@ data class ShoppingItem(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val name: String,
     val quantity: Int = 1,
+    val unit: MeasurementUnit = MeasurementUnit.UNIT,
     val isChecked: Boolean = false,
     val estimatedPrice: Double? = null,
     val notes: String = "",
@@ -37,5 +49,18 @@ data class ShoppingItem(
     val imageUri: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
     val categoryId: Int? = null,
-    val listId: Int
-)
+    val listId: Int,
+) {
+
+    fun getUnitAbbreviation(): String {
+        return when (unit) {
+            MeasurementUnit.UNIT -> "un"
+            MeasurementUnit.KILOGRAM -> "kg"
+            MeasurementUnit.GRAM -> "g"
+            MeasurementUnit.LITER -> "L"
+            MeasurementUnit.MILLILITER -> "ml"
+            MeasurementUnit.OUNCE -> "oz"
+            MeasurementUnit.POUND -> "lb"
+        }
+    }
+}

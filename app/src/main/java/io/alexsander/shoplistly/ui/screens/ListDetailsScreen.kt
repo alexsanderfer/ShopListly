@@ -1,7 +1,6 @@
 package io.alexsander.shoplistly.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -32,13 +30,10 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -48,13 +43,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import io.alexsander.shoplistly.data.model.ShoppingItem
+import io.alexsander.shoplistly.data.model.ShoppingList
 import io.alexsander.shoplistly.navigation.AddItem
+import io.alexsander.shoplistly.ui.components.EditItemModal
+import io.alexsander.shoplistly.ui.components.EditListModal
 import io.alexsander.shoplistly.ui.components.ItemCard
 import io.alexsander.shoplistly.ui.components.OptionsBottomSheet
 import io.alexsander.shoplistly.ui.components.SortCategoriesBottomSheet
@@ -65,13 +62,15 @@ import io.alexsander.shoplistly.viewmodel.ShoppingListViewModel
 fun ListDetailsScreen(
     listId: Int,
     navController: NavController,
-    viewModel: ShoppingListViewModel = hiltViewModel()
+    viewModel: ShoppingListViewModel = hiltViewModel(),
 ) {
+
     // Estados existentes
     val list by viewModel.getListById(listId).collectAsState(initial = null)
-    val items by viewModel.getItemsForList(listId).collectAsState(initial = emptyList())
-    val progress = calculateListProgress(items)
-    val completedCount = items.count { it.isChecked }
+    val allItems by viewModel.getItemsForList(listId).collectAsState(initial = emptyList())
+
+    val progress = calculateListProgress(allItems)
+    val completedCount = allItems.count { it.isChecked }
 
     // Novos estados para os modais e opções
     var showOptionsMenu by remember { mutableStateOf(false) }
@@ -79,17 +78,23 @@ fun ListDetailsScreen(
     var showSearchBar by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var showPrices by remember { mutableStateOf(false) }
+    var itemToEdit by remember { mutableStateOf<ShoppingItem?>(null) }
     var currentSortOption by remember { mutableStateOf("Categories") }
+    var showEditListModal by remember { mutableStateOf(false) }
+    var showEditItemModal by remember { mutableStateOf(false) }
 
-
-    val filteredItems = remember(items, searchQuery) {
+    val filteredItems = remember(allItems, searchQuery) {
         if (searchQuery.isBlank()) {
-            items
+            allItems
         } else {
-            items.filter { item ->
+            allItems.filter { item ->
                 item.name.contains(searchQuery, ignoreCase = true)
             }
         }
+    }
+
+    val completedItems = remember(allItems) {
+        allItems.filter { it.isChecked }
     }
 
     Scaffold(
@@ -126,7 +131,10 @@ fun ListDetailsScreen(
                     },
                     actions = {
                         IconButton(
-                            onClick = { /* Edit the name */ },
+                            onClick = {
+                                showEditListModal = true
+                                //Toast.makeText(context, "Edit pressed", Toast.LENGTH_SHORT).show()
+                            },
                             colors = IconButtonDefaults.iconButtonColors(
                                 contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -210,7 +218,7 @@ fun ListDetailsScreen(
 
                 // Progress Text
                 Text(
-                    text = "${completedCount}/${items.size} items completed",
+                    text = "${completedCount}/${allItems.size} items completed",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp)
@@ -257,33 +265,60 @@ fun ListDetailsScreen(
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 16.dp),
+                        .padding(horizontal = 8.dp),
                     contentPadding = PaddingValues(vertical = 8.dp)
                 ) {
                     items(filteredItems) { item ->
                         ItemCard(
                             item = item,
                             category = null,
-                            showPrice = showPrices,
                             onCheckedChange = { checked ->
-                                // viewModel.updateItemCompletion(item.id, checked)
+                                // Handle checkbox change
+                                viewModel.updateItem(item.copy(isChecked = checked))
                             },
                             onDelete = {
-                                // viewModel.deleteItemFromList(item.id)
+                                // Handle delete
+                                viewModel.deleteItem(item)
                             },
                             onEdit = {
-                                // Implement edit functionality
+                                showEditItemModal = true
+                                itemToEdit = item
                             },
+                            showPrice = true
+                        )
+                    }
+                    item {
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+                    items(completedItems) { item ->
+                        ItemCard(
+                            item = item,
+                            category = null,
+                            onCheckedChange = { checked ->
+                                // Handle checkbox change
+                                viewModel.updateItem(item.copy(isChecked = checked))
+                            },
+                            onDelete = {
+                                // Handle delete
+                                viewModel.deleteItem(item)
+                            },
+                            onEdit = {
+                                showEditItemModal = true
+                                itemToEdit = item
+                            },
+                            showPrice = true
                         )
                     }
                 }
+
             }
+
+
         }
     }
 
     // ModalBottomSheet para opções principais
     if (showOptionsMenu) {
-        val modalState = rememberModalBottomSheetState()
         OptionsBottomSheet(
             showPrices = showPrices,
             currentSortOption = currentSortOption,
@@ -320,81 +355,49 @@ fun ListDetailsScreen(
             onDismissRequest = { showSortOptions = false }
         )
     }
+
+    if (showEditListModal) {
+        var editedName by remember { mutableStateOf(list?.name ?: "") }
+        EditListModal(
+            currentName = editedName,
+            onSave = { newName ->
+                viewModel.updateList((list?.copy(name = newName) ?: "") as ShoppingList)
+                showEditListModal = false
+            },
+            onDismissRequest = {
+                showEditListModal = false
+            }
+        )
+    }
+
+    if (showEditItemModal) {
+        var editedItemName by remember { mutableStateOf(itemToEdit?.name ?: "") }
+        val categoryId by remember { mutableStateOf(itemToEdit?.categoryId) }
+
+        EditItemModal(
+            currentName = editedItemName,
+            itemId = categoryId,
+            imageUri = viewModel.itemImageUri,
+            onRemoveImage = { viewModel.clearImage() },
+            onSave = { newName, category ->
+                viewModel.updateItem(
+                    (itemToEdit?.copy(name = newName, categoryId = category?.id) ?: "") as ShoppingItem
+                )
+                showEditItemModal = false
+            },
+            onDismissRequest = {
+                showEditItemModal = false
+            },
+        )
+
+    }
+
 }
 
 private fun calculateListProgress(items: List<ShoppingItem>): Float {
     if (items.isEmpty()) return 0f
     val completed = items.count { it.isChecked }
     return completed.toFloat() / items.size.toFloat()
-}
-
-@Composable
-private fun OptionItem(
-    icon: ImageVector,
-    text: String,
-    onClick: () -> Unit,
-    textColor: Color = MaterialTheme.colorScheme.onSurface
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(24.dp)
-        )
-        Spacer(modifier = Modifier.width(16.dp))
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyLarge,
-            color = textColor,
-            modifier = Modifier.weight(1f)
-        )
-    }
-}
-
-@Composable
-private fun OptionItemWithSwitch(
-    icon: ImageVector,
-    text: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(24.dp)
-        )
-        Spacer(modifier = Modifier.width(16.dp))
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f)
-        )
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = MaterialTheme.colorScheme.primary,
-                checkedTrackColor = MaterialTheme.colorScheme.primaryContainer,
-                uncheckedThumbColor = MaterialTheme.colorScheme.outline,
-                uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
-            )
-        )
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

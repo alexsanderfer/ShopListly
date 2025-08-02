@@ -6,14 +6,12 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
-import kotlinx.coroutines.flow.Flow
 import io.alexsander.shoplistly.data.model.Category
 import io.alexsander.shoplistly.data.model.ShoppingItem
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ShoppingItemDao {
-
-    // ShoppingItem operations
 
     @Query("SELECT * FROM shopping_items")
     fun getAllItems(): Flow<List<ShoppingItem>>

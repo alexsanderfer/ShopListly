@@ -21,6 +21,8 @@ class ShoppingRepository @Inject constructor(
     // Operações com itens
     suspend fun addItem(item: ShoppingItem) = itemsDao.insertItem(item)
 
+    suspend fun getItemById(id: Int): ShoppingItem? = itemsDao.getItemById(id)
+
     suspend fun deleteItem(item: ShoppingItem) = itemsDao.deleteItem(item)
 
     suspend fun updateItem(item: ShoppingItem) = itemsDao.updateItem(item)
@@ -34,5 +36,5 @@ class ShoppingRepository @Inject constructor(
 
     suspend fun getCategoryById(id: Int): Category? = categoryDao.getCategoryById(id)
 
-    suspend fun getCategoryByName(name: String): Category? = categoryDao.getCategoryByName(name)
+    suspend fun getCategoryByName(name: String): Category? = categoryDao.getCategoryByName(name = name)
 }

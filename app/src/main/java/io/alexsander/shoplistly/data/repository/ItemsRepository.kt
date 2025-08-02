@@ -10,4 +10,5 @@ interface ItemsRepository {
     suspend fun deleteItem(itemId: Int)
     suspend fun updateItemCompletion(itemId: Int, completed: Boolean)
     suspend fun getItemListId(itemId: Int): Int
+    suspend fun getItemById(itemId: Int): ShoppingItem?
 }

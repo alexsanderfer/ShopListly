@@ -55,9 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import io.alexsander.shoplistly.data.model.ShoppingItem
 import io.alexsander.shoplistly.navigation.NewList
-import io.alexsander.shoplistly.ui.components.AddCategoryChip
 import io.alexsander.shoplistly.ui.components.AddItemBottomSheetModal
-import io.alexsander.shoplistly.ui.components.ItemCard
 import io.alexsander.shoplistly.viewmodel.ShoppingListViewModel
 import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
 import kotlinx.coroutines.launch
@@ -247,12 +245,6 @@ fun HomeScreen(
                     }
                 }
 
-                // Chip para adicionar nova categoria
-                item {
-                    AddCategoryChip { name, color ->
-                        viewModel.addCategory(name, color)
-                    }
-                }
             }
 
 
@@ -308,20 +300,7 @@ fun HomeScreen(
 
 
                     // Adiciona os itens desta categoria
-                    items(itemsInCategory, key = { (item, _) -> item.id }) { (item, category) ->
-                        Spacer(modifier = Modifier.height(8.dp))
-                        ItemCard(
-                            item = item,
-                            onCheckedChange = { viewModel.toggleItem(item) },
-                            onDelete = { viewModel.deleteItem(item) },
-                            category = category,
-                            onEdit = {
-                                itemToEdit = item
-                                isItemModalOpen = true
-                            }
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                    }
+
                 }
             }
         }
