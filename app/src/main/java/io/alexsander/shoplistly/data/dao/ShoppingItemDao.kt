@@ -55,4 +55,7 @@ interface ShoppingItemDao {
     @Query("SELECT * FROM shopping_items WHERE id = :itemId LIMIT 1")
     suspend fun getItemById(itemId: Int): ShoppingItem?
 
+    @Query("SELECT * FROM shopping_items WHERE listId = :listId AND isChecked = 1")
+    fun getCheckedItemsForList(listId: Int): Flow<List<ShoppingItem>>
+
 }

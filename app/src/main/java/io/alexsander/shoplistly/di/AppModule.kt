@@ -61,8 +61,18 @@ object AppModule {
     }
 
     @Provides
-    fun provideItemsRepository(shoppingItemDao: ShoppingItemDao): ItemsRepository {
-        return ItemsRepositoryImpl(shoppingItemDao)
+    fun provideItemsRepository(
+        shoppingItemDao: ShoppingItemDao,
+        categoryDao: CategoryDao,
+        appDatabase: AppDatabase,
+        shoppingListDao: ShoppingListDao
+    ): ItemsRepository {
+        return ItemsRepositoryImpl(
+            shoppingItemDao,
+            shoppingListDao,
+            categoryDao,
+            appDatabase,
+        )
     }
 
     @Provides

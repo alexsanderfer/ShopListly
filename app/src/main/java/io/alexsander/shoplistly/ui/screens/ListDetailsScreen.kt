@@ -1,6 +1,7 @@
 package io.alexsander.shoplistly.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -71,6 +72,7 @@ fun ListDetailsScreen(
 
     val progress = calculateListProgress(allItems)
     val completedCount = allItems.count { it.isChecked }
+    var showCompletedItems by remember { mutableStateOf(true) }
 
     // Novos estados para os modais e opções
     var showOptionsMenu by remember { mutableStateOf(false) }
@@ -268,16 +270,15 @@ fun ListDetailsScreen(
                         .padding(horizontal = 8.dp),
                     contentPadding = PaddingValues(vertical = 8.dp)
                 ) {
-                    items(filteredItems) { item ->
+                    // Itens não completos
+                    items(filteredItems.filter { !it.isChecked }) { item ->
                         ItemCard(
                             item = item,
                             category = null,
                             onCheckedChange = { checked ->
-                                // Handle checkbox change
-                                viewModel.updateItem(item.copy(isChecked = checked))
+                                viewModel.toggleItem(item)
                             },
                             onDelete = {
-                                // Handle delete
                                 viewModel.deleteItem(item)
                             },
                             onEdit = {
@@ -287,32 +288,57 @@ fun ListDetailsScreen(
                             showPrice = true
                         )
                     }
-                    item {
-                        Spacer(modifier = Modifier.height(16.dp))
-                    }
-                    items(completedItems) { item ->
-                        ItemCard(
-                            item = item,
-                            category = null,
-                            onCheckedChange = { checked ->
-                                // Handle checkbox change
-                                viewModel.updateItem(item.copy(isChecked = checked))
-                            },
-                            onDelete = {
-                                // Handle delete
-                                viewModel.deleteItem(item)
-                            },
-                            onEdit = {
-                                showEditItemModal = true
-                                itemToEdit = item
-                            },
-                            showPrice = true
-                        )
+
+                    // Seção de itens completos (se houver)
+                    if (completedItems.isNotEmpty()) {
+                        item {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { showCompletedItems = !showCompletedItems }
+                                    .padding(vertical = 8.dp, horizontal = 16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Text(
+                                    text = "(${completedItems.size}) ${if (showCompletedItems) "Ocultar" else "Mostrar"} itens marcados",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Icon(
+                                    imageVector = if (showCompletedItems) Icons.Default.Close else Icons.Default.Add,
+                                    contentDescription = if (showCompletedItems) "Ocultar" else "Mostrar",
+                                    modifier = Modifier
+                                        .size(16.dp)
+                                        .padding(start = 4.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+
+                        if (showCompletedItems) {
+                            items(completedItems) { item ->
+                                ItemCard(
+                                    item = item,
+                                    category = null,
+                                    onCheckedChange = { checked ->
+                                        viewModel.toggleItem(item)
+                                    },
+                                    onDelete = {
+                                        viewModel.deleteItem(item)
+                                    },
+                                    onEdit = {
+                                        showEditItemModal = true
+                                        itemToEdit = item
+                                    },
+                                    showPrice = true
+                                )
+                            }
+                        }
                     }
                 }
 
             }
-
 
         }
     }
@@ -381,7 +407,8 @@ fun ListDetailsScreen(
             onRemoveImage = { viewModel.clearImage() },
             onSave = { newName, category ->
                 viewModel.updateItem(
-                    (itemToEdit?.copy(name = newName, categoryId = category?.id) ?: "") as ShoppingItem
+                    (itemToEdit?.copy(name = newName, categoryId = category?.id)
+                        ?: "") as ShoppingItem
                 )
                 showEditItemModal = false
             },

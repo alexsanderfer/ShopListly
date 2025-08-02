@@ -24,8 +24,6 @@ interface ShoppingListDao {
     @Delete
     suspend fun deleteList(list: ShoppingList)
 
-    @Query("UPDATE shopping_lists SET completedItems = :completedItems WHERE id = :listId")
-    suspend fun updateCompletedItems(listId: Int, completedItems: Int)
 
     @Query("UPDATE shopping_lists SET totalItems = totalItems + 1 WHERE id = :listId")
     suspend fun incrementTotalItems(listId: Int)
@@ -42,5 +40,11 @@ interface ShoppingListDao {
     // Nova versão Flow
     @Query("SELECT * FROM shopping_lists WHERE id = :id LIMIT 1")
     fun getListByIdFlow(id: Int): Flow<ShoppingList?>
+
+    @Query("UPDATE shopping_lists SET completedItems = :completed WHERE id = :listId")
+    suspend fun updateCompletedItems(listId: Int, completed: Int)
+
+    @Query("UPDATE shopping_lists SET totalItems = :total WHERE id = :listId")
+    suspend fun updateTotalItems(listId: Int, total: Int)
 
 }

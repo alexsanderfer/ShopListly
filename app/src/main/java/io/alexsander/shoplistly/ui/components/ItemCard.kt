@@ -56,7 +56,7 @@ fun ItemCard(
     showPrice: Boolean = false
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val categoryColor = category?.colorHex?.let {
+    val categoryColor = category?.color?.let {
         try { Color(it.toColorInt()) } catch (e: Exception) { null }
     } ?: MaterialTheme.colorScheme.surfaceVariant
 

@@ -1,5 +1,6 @@
 package io.alexsander.shoplistly.ui.screens
 
+import android.widget.ProgressBar
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -22,6 +23,8 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -54,7 +57,7 @@ import io.alexsander.shoplistly.viewmodel.ShoppingListViewModel
 @Composable
 fun ShoppingListScreen(
     viewModel: ShoppingListViewModel = hiltViewModel(),
-    navController: NavController
+    navController: NavController,
 ) {
     val context = LocalContext.current
     val lists by viewModel.shoppingLists.collectAsState()
@@ -77,7 +80,6 @@ fun ShoppingListScreen(
                         navController.navigate(ListDetails(listId))
                     },
                     onDeleteClick = { listId ->
-                        //viewModel.deleteList(listId)
                         viewModel.deleteList(list)
                     },
                     onEditClick = { currentList ->
@@ -91,7 +93,6 @@ fun ShoppingListScreen(
         if (showEditDialog.value) {
             listToEdit?.let { list ->
                 var editedName by remember { mutableStateOf(list.name) }
-
                 EditListModal(
                     currentName = editedName,
                     onSave = { newName ->
@@ -102,8 +103,6 @@ fun ShoppingListScreen(
                         showEditDialog.value = false
                     }
                 )
-
-
             }
         }
     }
@@ -165,6 +164,7 @@ fun ShoppingListItem(
                         color = MaterialTheme.colorScheme.onSurface
                     )
 
+
                     Spacer(modifier = Modifier.height(4.dp))
 
                     // Progress percentage
@@ -175,16 +175,43 @@ fun ShoppingListItem(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+
                 }
 
-                // Item counter
-                Text(
-                    text = "${list.completedItems}/${list.totalItems}",
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    color = MaterialTheme.colorScheme.primary
-                )
+                if (list.totalItems > 0 && list.completedItems == list.totalItems) {
+                    AssistChip(
+                        onClick = {},
+                        label = {
+                            Text(
+                                "Completed",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        },
+                        colors = AssistChipDefaults.assistChipColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            labelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        ),
+
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Check,
+                                contentDescription = "Completo",
+                                modifier = Modifier.size(16.dp),
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        },
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
+                } else {
+                    Text(
+                        text = "${list.completedItems}/${list.totalItems}",
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.SemiBold
+                        ),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
 
                 IconButton(
                     onClick = { expanded = true },

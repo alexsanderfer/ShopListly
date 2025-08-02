@@ -3,6 +3,7 @@ package io.alexsander.shoplistly.ui.components
 import android.content.ContentValues
 import android.net.Uri
 import android.provider.MediaStore
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -67,22 +68,6 @@ fun EditItemModal(
     var selectedCategory by remember { mutableStateOf<Category?>(null) }
     val categories by viewModel.categories.collectAsState()
 
-    // Colete o item e a categoria como estado
-    val item by viewModel.getItemById(itemId ?: 0).collectAsState(initial = null)
-    val category by viewModel.getCategoryById(item?.categoryId ?: 0).collectAsState(initial = null)
-
-    // Atualize o nome quando o item for carregado
-    LaunchedEffect(item) {
-        if (item != null) {
-            editedName = item?.name ?: currentName
-        }
-    }
-
-    // Atualize a categoria quando ela for carregada
-    LaunchedEffect(category) {
-        selectedCategory = category
-    }
-
     var openCategoriesModal by remember { mutableStateOf(false) }
 
     var itemQtd by remember { mutableIntStateOf(1) }
@@ -92,8 +77,6 @@ fun EditItemModal(
     var selectedUnit by remember { mutableStateOf(MeasurementUnit.UNIT) }
 
     val context = LocalContext.current
-
-
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,

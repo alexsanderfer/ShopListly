@@ -51,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import io.alexsander.shoplistly.data.model.ShoppingItem
 import io.alexsander.shoplistly.ui.components.AddItemBottomSheetModal
 import io.alexsander.shoplistly.ui.components.ItemCard
@@ -62,7 +63,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun ListDetail(
     modifier: Modifier = Modifier,
-    viewModel: ShoppingViewModel
+    viewModel: ShoppingViewModel = hiltViewModel()
 ) {
     val items by viewModel.filteredItems.collectAsState(initial = emptyList())
     val searchQuery by viewModel.searchQuery.collectAsState()

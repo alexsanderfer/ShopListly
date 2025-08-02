@@ -7,11 +7,11 @@ import androidx.room.PrimaryKey
 
 // Enum para representar as unidades disponíveis
 enum class MeasurementUnit {
-    UNIT,       // Unidade
-    KILOGRAM,   // Quilograma
-    GRAM,       // Grama
-    LITER,      // Litro
-    MILLILITER, // Mililitro
+    UNIT,
+    KILOGRAM,
+    GRAM,
+    LITER,
+    MILLILITER,
     OUNCE,
     POUND
 }

@@ -169,10 +169,10 @@ fun AddItemBottomSheetModal(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Seletor de cor
                 ColorPicker(
-                    selectedColorHex = selectedCategory?.colorHex ?: "#FFFFFF",
+                    selectedColorHex = selectedCategory?.color ?: "#FFFFFF",
                     onColorSelected = { hex ->
                         categoryColor = hex
-                        selectedCategory = selectedCategory?.copy(colorHex = hex)
+                        selectedCategory = selectedCategory?.copy(color = hex)
                     },
                     modifier = Modifier.size(48.dp)
                 )
@@ -216,7 +216,7 @@ fun AddItemBottomSheetModal(
                                     selectedCategory = Category(
                                         id = 0, // Novo ID será gerado pelo banco
                                         name = newCategoryName,
-                                        colorHex = selectedCategory?.colorHex ?: "#FFFFFF"
+                                        color = selectedCategory?.color ?: "#FFFFFF"
                                     )
                                     expanded = false
                                 },
@@ -232,7 +232,7 @@ fun AddItemBottomSheetModal(
                                                 modifier = Modifier
                                                     .size(16.dp)
                                                     .clip(CircleShape)
-                                                    .background(Color(category.colorHex.toColorInt()))
+                                                    .background(Color(category.color.toColorInt()))
                                             )
                                             Spacer(modifier = Modifier.width(8.dp))
                                             Text(category.name)
@@ -240,7 +240,7 @@ fun AddItemBottomSheetModal(
                                     },
                                     onClick = {
                                         selectedCategory = category
-                                        categoryColor = category.colorHex
+                                        categoryColor = category.color
                                         newCategoryName = ""
                                         expanded = false
 

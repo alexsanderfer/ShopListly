@@ -53,9 +53,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -80,6 +82,7 @@ import io.alexsander.shoplistly.data.model.MeasurementUnit
 import io.alexsander.shoplistly.data.model.ShoppingItem
 import io.alexsander.shoplistly.ui.components.ImageSourceModal
 import io.alexsander.shoplistly.ui.components.UnitSelector
+import io.alexsander.shoplistly.viewmodel.SaveItemUiState
 import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
@@ -96,6 +99,9 @@ fun ItemEditorScreen(
     val context = LocalContext.current
     var isLoading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val scaffoldState = rememberBottomSheetScaffoldState()
+    val saveState by viewModel.saveState.collectAsState()
+
 
     // Estados (mantidos os mesmos)
     var itemName by remember { mutableStateOf("") }
@@ -219,10 +225,31 @@ fun ItemEditorScreen(
         }
     }
 
+    LaunchedEffect(saveState) {
+        when (saveState) {
+            is SaveItemUiState.Loading -> { /* talvez mostrar progress indicator */ }
+            is SaveItemUiState.Success -> {
+                navController.popBackStack()
+                viewModel.resetSaveState()
+            }
+            is SaveItemUiState.Error -> {
+                val msg = (saveState as SaveItemUiState.Error).message
+                scope.launch {
+                    // mostrar snackbar
+                    scaffoldState.snackbarHostState.showSnackbar(msg)
+                }
+                viewModel.resetSaveState()
+            }
+            else -> {}
+        }
+    }
+
+
 
     val screenTitle = if (itemId == null) "Add New Item" else "Edit Item"
 
     Scaffold(
+        snackbarHost = { scaffoldState.snackbarHostState },
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
@@ -272,62 +299,26 @@ fun ItemEditorScreen(
             ExtendedFloatingActionButton(
                 onClick = {
                     if (itemName.isBlank()) {
-                        Toast.makeText(context, "Item name cannot be empty", Toast.LENGTH_SHORT)
-                            .show()
+                        Toast.makeText(context, "Item name cannot be empty", Toast.LENGTH_SHORT).show()
                         return@ExtendedFloatingActionButton
                     }
+                    val price = itemPrice.toDoubleOrNull() ?: 0.0
+                    val categoryNameOrNull = itemCategory.trim().takeIf { it.isNotBlank() }
+                    val categoryColor = categoryNameOrNull?.let { "#000000" }
 
-                    scope.launch {
-                        val price = itemPrice.toDoubleOrNull() ?: 0.0
-                        val categoryNameOrNull = itemCategory.takeIf { it.isNotBlank() }
-                        val categoryColor =
-                            categoryNameOrNull?.let { "#000000" } // ajuste se quiser cor customizável
+                    val item = ShoppingItem(
+                        id = itemId ?: 0,
+                        name = itemName.trim(),
+                        quantity = itemQtd,
+                        unit = selectedUnit,
+                        estimatedPrice = price,
+                        notes = itemNotes,
+                        categoryId = null,
+                        listId = listId,
+                        imageUri = viewModel.itemImageUri?.toString()
+                    )
 
-                        val categoryId =
-                            if (!categoryNameOrNull.isNullOrBlank() && !categoryColor.isNullOrBlank()) {
-                                val category =
-                                    viewModel.getOrCreateCategory(categoryNameOrNull, categoryColor)
-                                category.id
-                            } else {
-                                null
-                            }
-
-                        val item = ShoppingItem(
-                            id = itemId ?: 0,
-                            name = itemName,
-                            quantity = itemQtd,
-                            unit = selectedUnit,
-                            estimatedPrice = price,
-                            notes = itemNotes,
-                            categoryId = categoryId,
-                            listId = listId,
-                            imageUri = viewModel.itemImageUri?.toString()
-                        )
-
-                        if (itemId == null) {
-                            // Novo item: garantir timestamp se necessário
-                            val newItem = item.copy(createdAt = System.currentTimeMillis())
-                            viewModel.addItem(newItem)
-                        } else {
-                            viewModel.updateItem(item)
-                        }
-
-                        navController.popBackStack()
-
-                        Log.d(
-                            TAG, "ItemEditorScreen: " +
-                                    "itemName: $itemName, " +
-                                    "itemQtd: $itemQtd, " +
-                                    "selectedUnit: $selectedUnit, " +
-                                    "itemPrice: $itemPrice, " +
-                                    "itemNotes: $itemNotes, " +
-                                    "categoryId: $categoryId, " +
-                                    "listId: $listId, " +
-                                    "itemImageUri: ${viewModel.itemImageUri?.toString()}" +
-                                    ""
-                        )
-
-                    }
+                    viewModel.saveItem(item, categoryNameOrNull, categoryColor)
                 },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,

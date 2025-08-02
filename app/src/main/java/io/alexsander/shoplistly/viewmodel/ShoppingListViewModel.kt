@@ -16,6 +16,7 @@ import io.alexsander.shoplistly.data.repository.ItemsRepository
 import io.alexsander.shoplistly.data.repository.ShoppingListRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -79,6 +80,34 @@ class ShoppingListViewModel @Inject constructor(
         return null
     }
 
+    // get items marked as checked
+    suspend fun getCheckedItemsForList(listId: Int): Flow<List<ShoppingItem>> {
+        return itemsRepository.getCheckedItemsForList(listId)
+    }
+
+    fun toggleItem(item: ShoppingItem) = viewModelScope.launch {
+        val updatedItem = item.copy(isChecked = !item.isChecked)
+        itemsRepository.updateItem(updatedItem)
+        updateListCounters(item.listId) // Atualiza os contadores após mudar o estado
+    }
+
+    private suspend fun updateListCounters(listId: Int) {
+        val items = itemsRepository.getItemsForList(listId).first()
+        val totalItems = items.size
+        val completedItems = items.count { it.isChecked }
+
+        repository.updateList(
+            ShoppingList(
+                id = listId,
+                name = repository.getListById(listId).first()?.name ?: "",
+                totalItems = totalItems,
+                completedItems = completedItems,
+                createdAt = repository.getListById(listId).first()?.createdAt ?: 0
+            )
+        )
+    }
+
+    // Modifique estes métodos existentes:
     fun addItemToList(listId: Int, itemName: String) {
         viewModelScope.launch {
             itemsRepository.insertItem(
@@ -89,12 +118,14 @@ class ShoppingListViewModel @Inject constructor(
                     createdAt = System.currentTimeMillis()
                 )
             )
-            repository.incrementTotalItems(listId)
-
+            updateListCounters(listId) // Atualiza contadores após adicionar
         }
     }
-
-
+    fun deleteItem(item: ShoppingItem) = viewModelScope.launch {
+        val listId = item.listId
+        itemsRepository.deleteItem(item.id)
+        updateListCounters(listId) // Atualiza contadores após remover
+    }
 
     fun updateList(list: ShoppingList) {
         viewModelScope.launch {
@@ -118,10 +149,6 @@ class ShoppingListViewModel @Inject constructor(
 
     fun deleteList(list: ShoppingList) = viewModelScope.launch {
         repository.deleteList(list)
-    }
-
-    fun deleteItem(item: ShoppingItem) = viewModelScope.launch {
-        itemsRepository.deleteItem(itemId = item.id)
     }
 
     fun getListById(listId: Int): Flow<ShoppingList?> {

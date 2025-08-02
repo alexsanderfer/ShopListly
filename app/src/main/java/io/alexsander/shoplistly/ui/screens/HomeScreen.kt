@@ -52,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import io.alexsander.shoplistly.data.model.ShoppingItem
 import io.alexsander.shoplistly.navigation.NewList
@@ -65,8 +66,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
-    viewModel: ShoppingViewModel,
-    shoppingListViewModel: ShoppingListViewModel,
+    viewModel: ShoppingViewModel = hiltViewModel(),
+    shoppingListViewModel: ShoppingListViewModel = hiltViewModel(),
     navController: NavController
 ) {
     val items by viewModel.filteredItems.collectAsState(initial = emptyList())
@@ -80,31 +81,6 @@ fun HomeScreen(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val coroutineScope = rememberCoroutineScope()
     var isSearchItemOpen by remember { mutableStateOf(false) }
-    var isEditItemOpen by remember { mutableStateOf(false) }
-    var isAddItemOpen by remember { mutableStateOf(false) }
-
-    var isCategoryModalOpen by remember { mutableStateOf(false) }
-
-    // --- NOVO: Estado para categoria selecionada (filtro) ---
-    var selectedCategory by remember { mutableStateOf<String?>(null) }
-
-    // --- Extrai categorias únicas, tratando vazios ---
-    val categories = categoriesFromDb.map { it.name }
-
-    // --- Filtra os itens pela categoria selecionada (se alguma) ---
-    val filteredItemsByCategory = if (selectedCategory == null) {
-        items
-    } else {
-        items.filter { (item, category) ->
-            val categoryName = category?.name ?: "Sem categoria"
-            categoryName == selectedCategory
-        }
-    }
-
-    // --- Lista de itens filtrados pela categoria ---
-    val groupedItems = remember(filteredItemsByCategory) {
-        viewModel.groupItemsByCategory(filteredItemsByCategory)
-    }
 
 
     Scaffold(
@@ -134,17 +110,6 @@ fun HomeScreen(
             CenterAlignedTopAppBar(
                 title = { Text("Shopping List") },
                 actions = {
-                    IconButton(onClick = {
-                        isSearchItemOpen = true
-                        coroutineScope.launch {
-                            sheetState.show()
-                        }
-                    }) {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = "Search",
-                        )
-                    }
                     IconButton(onClick = { /* TODO: Info action */ }) {
                         Icon(
                             imageVector = Icons.Default.Info,
@@ -161,148 +126,14 @@ fun HomeScreen(
                     }
                 },
 
-            )
+                )
         }
     ) { padding ->
         Column(modifier = Modifier.padding(padding)) {
-
-            // --- Chips para filtrar categorias ---
-            LazyRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-
-                // Chip "Todas"
-                item {
-                    FilterChip(
-                        selected = selectedCategory == null,
-                        onClick = { selectedCategory = null },
-                        label = { Text("All categories") },
-                        shape = MaterialTheme.shapes.extraLarge,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-                        modifier = Modifier.combinedClickable(
-                            onClick = { selectedCategory = null },
-                            onLongClick = { isCategoryModalOpen = true },
-                            onLongClickLabel = "Long click to add a new category"
-                        )
-                    )
-                }
-
-
-                items(categories) { category ->
-                    var showDropdown by remember { mutableStateOf(false) }
-
-                    Box(
-                        modifier = Modifier
-                            .wrapContentSize(Alignment.TopStart)
-                    ) {
-                        FilterChip(
-                            selected = selectedCategory == category,
-                            shape = MaterialTheme.shapes.extraLarge,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-                            onClick = {
-                                selectedCategory =
-                                    if (selectedCategory == category) null else category
-                            },
-                            label = { Text(category) },
-                            modifier = Modifier
-                                .combinedClickable(
-                                    onClick = {
-                                        selectedCategory =
-                                            if (selectedCategory == category) null else category
-                                    },
-                                    onLongClick = {
-                                        showDropdown = true
-                                    },
-                                    onLongClickLabel = "Long click to edit/delete"
-                                )
-                        )
-
-                        // Menu de contexto para editar/apagar
-                        DropdownMenu(
-                            expanded = showDropdown,
-                            onDismissRequest = { showDropdown = false }
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text("Editar") },
-                                onClick = {
-                                    showDropdown = false
-                                    // Chame sua função para editar a categoria aqui
-                                    // Exemplo: onEditCategory(category)
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Apagar") },
-                                onClick = {
-                                    showDropdown = false
-                                    // Chame sua função para apagar a categoria aqui
-                                    // Exemplo: onDeleteCategory(category)
-                                }
-                            )
-                        }
-                    }
-                }
-
-            }
-
-
-            Spacer(modifier = Modifier.height(8.dp))
-
             ShoppingListScreen(
                 viewModel = shoppingListViewModel,
-                navController = navController
+                navController = navController,
             )
-
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 16.dp)
-            ) {
-                groupedItems.forEach { (categoryName, itemsInCategory) ->
-                    // Adiciona o cabeçalho da categoria
-                    item {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 8.dp)
-                        ) {
-                            // Mostra um círculo com a cor da categoria
-                            categories.let { colorHex ->
-                                Box(
-                                    modifier = Modifier
-                                        .size(16.dp)
-                                        .clip(CircleShape)
-                                        //.background(Color(colorHex.toColorInt()))
-                                        .border(
-                                            1.dp,
-                                            MaterialTheme.colorScheme.outline,
-                                            CircleShape
-                                        )
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                            }
-
-                            Text(
-                                text = categoryName ?: "No categories",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                        HorizontalDivider(
-                            Modifier,
-                            DividerDefaults.Thickness,
-                            DividerDefaults.color
-                        )
-                    }
-
-
-                    // Adiciona os itens desta categoria
-
-                }
-            }
         }
 
 
@@ -373,28 +204,6 @@ fun HomeScreen(
 
                     Spacer(modifier = Modifier.height(16.dp))
                 }
-            }
-        }
-
-        if (isCategoryModalOpen) {
-            ModalBottomSheet(
-                onDismissRequest = {
-                    coroutineScope.launch { sheetState.hide() }.invokeOnCompletion {
-                        isCategoryModalOpen = false
-                    }
-                },
-                sheetState = sheetState
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
-                ) {
-                    Text("Add a new Category", style = MaterialTheme.typography.titleLarge)
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
-
-
             }
         }
     }

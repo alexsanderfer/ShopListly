@@ -79,7 +79,7 @@ fun CategoryItem(
         Box(
             modifier = Modifier
                 .size(24.dp)
-                .background(color = Color(android.graphics.Color.parseColor(category.colorHex)))
+                .background(color = Color(android.graphics.Color.parseColor(category.color)))
                 .clip(CircleShape)
         )
         Spacer(modifier = Modifier.width(16.dp))

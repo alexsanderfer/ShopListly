@@ -11,19 +11,35 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.alexsander.shoplistly.data.model.Category
 import io.alexsander.shoplistly.data.model.MeasurementUnit
 import io.alexsander.shoplistly.data.model.ShoppingItem
+import io.alexsander.shoplistly.data.repository.ItemsRepository
 import io.alexsander.shoplistly.data.repository.ShoppingRepository
 import jakarta.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+sealed interface SaveItemUiState {
+    object Idle : SaveItemUiState
+    object Loading : SaveItemUiState
+    data class Success(val itemId: Int?) : SaveItemUiState
+    data class Error(val message: String) : SaveItemUiState
+}
+
+
 @HiltViewModel
 class ShoppingViewModel @Inject constructor(
     private val repository: ShoppingRepository,
-) : ViewModel() {
+    private val shoppingItemRepository: ItemsRepository,
+    ) : ViewModel() {
+
+    private val _saveState = MutableStateFlow<SaveItemUiState>(SaveItemUiState.Idle)
+    val saveState: StateFlow<SaveItemUiState> = _saveState.asStateFlow()
 
     var itemImageBitmap by mutableStateOf<Bitmap?>(null)
     var itemImageUri by mutableStateOf<Uri?>(null)
@@ -72,6 +88,11 @@ class ShoppingViewModel @Inject constructor(
         emptyList()
     )
 
+    private val _checkedItems = MutableStateFlow<List<ShoppingItem>>(emptyList())
+    val checkedItems =_checkedItems
+
+    val checkedItemsCount = checkedItems.map { it.size }
+
     fun groupItemsByCategory(items: List<Pair<ShoppingItem, Category?>>): List<Pair<String?, List<Pair<ShoppingItem, Category?>>>> {
         return items
             .groupBy { (_, category) -> category?.name }
@@ -81,7 +102,6 @@ class ShoppingViewModel @Inject constructor(
             })
     }
 
-    // Métodos para itens
     fun addItem(item: ShoppingItem) = viewModelScope.launch {
         repository.addItem(item)
     }
@@ -123,19 +143,40 @@ class ShoppingViewModel @Inject constructor(
         return repository.getCategoryByName(name)
     }
 
+    fun saveItem(
+        item: ShoppingItem,
+        categoryName: String?,
+        categoryColor: String?
+    ) {
+        viewModelScope.launch {
+            _saveState.value = SaveItemUiState.Loading
+            try {
+                shoppingItemRepository.saveShoppingItem(item, categoryName ?: "", categoryColor ?: "#000000")
+                _saveState.value = SaveItemUiState.Success(item.id.takeIf { it != 0 })
+            } catch (e: Exception) {
+                val msg = when (e) {
+                    is android.database.sqlite.SQLiteConstraintException ->
+                        "Erro de integridade: categoria ou lista inválida."
+                    else -> e.localizedMessage ?: "Erro desconhecido"
+                }
+                _saveState.value = SaveItemUiState.Error(msg)
+            }
+        }
+    }
+
     suspend fun getOrCreateCategory(name: String, colorHex: String): Category {
         val existing = categories.value.find { it.name.equals(name, ignoreCase = true) }
         return if (existing != null) {
             // Se a cor for diferente, atualiza a categoria existente
-            if (existing.colorHex != colorHex) {
-                val updatedCategory = existing.copy(colorHex = colorHex)
+            if (existing.color != colorHex) {
+                val updatedCategory = existing.copy(color = colorHex)
                 repository.updateCategory(updatedCategory)
                 updatedCategory
             } else {
                 existing
             }
         } else {
-            val newCategory = Category(name = name, colorHex = colorHex)
+            val newCategory = Category(name = name, color = colorHex)
             repository.addCategory(newCategory)
             // Assumindo que o repository retorna o objeto com ID gerado
             newCategory
@@ -176,7 +217,7 @@ class ShoppingViewModel @Inject constructor(
         val categoryId = if (!categoryName.isNullOrBlank() && !categoryColor.isNullOrBlank()) {
             // Busca ou cria a categoria
             val category = repository.getCategoryByName(categoryName) ?: run {
-                val newCategory = Category(name = categoryName, colorHex = categoryColor)
+                val newCategory = Category(name = categoryName, color = categoryColor)
                 repository.addCategory(newCategory)
                 newCategory
             }
@@ -233,6 +274,10 @@ class ShoppingViewModel @Inject constructor(
 
         repository.addItem(item)
         clearImage() // Limpa a imagem após salvar
+    }
+
+    fun resetSaveState() {
+        _saveState.value = SaveItemUiState.Idle
     }
 
 }

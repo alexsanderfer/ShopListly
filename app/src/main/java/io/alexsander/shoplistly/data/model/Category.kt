@@ -1,11 +1,15 @@
 package io.alexsander.shoplistly.data.model
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "categories")
+@Entity(
+    tableName = "categories",
+    indices = [Index(value = ["name"], unique = true)]
+)
 data class Category(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     var name: String,
-    val colorHex: String = "#FFFFFF"
+    val color: String
 )

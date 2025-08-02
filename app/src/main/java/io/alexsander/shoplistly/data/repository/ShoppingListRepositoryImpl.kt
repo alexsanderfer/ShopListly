@@ -1,5 +1,6 @@
 package io.alexsander.shoplistly.data.repository
 
+import io.alexsander.shoplistly.data.dao.CategoryDao
 import io.alexsander.shoplistly.data.dao.ShoppingListDao
 import io.alexsander.shoplistly.data.model.ShoppingList
 import kotlinx.coroutines.CoroutineDispatcher
@@ -57,6 +58,7 @@ class ShoppingListRepositoryImpl @Inject constructor(
             shoppingListDao.decrementCompletedItems(listId)
         }
     }
+
 
 
 }

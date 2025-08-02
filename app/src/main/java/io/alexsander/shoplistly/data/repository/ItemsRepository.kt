@@ -11,4 +11,7 @@ interface ItemsRepository {
     suspend fun updateItemCompletion(itemId: Int, completed: Boolean)
     suspend fun getItemListId(itemId: Int): Int
     suspend fun getItemById(itemId: Int): ShoppingItem?
+    suspend fun saveShoppingItem(item: ShoppingItem, categoryName: String?, categoryColor: String?)
+    suspend fun getCheckedItemsForList(listId: Int): Flow<List<ShoppingItem>>
+
 }
