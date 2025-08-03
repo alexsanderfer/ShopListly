@@ -65,7 +65,10 @@ dependencies {
     implementation(libs.androidx.material.icons.extended.android)
 
     // OUTROS
+    implementation("androidx.compose.foundation:foundation:1.8.3")
     implementation("com.github.skydoves:colorpicker-compose:1.1.2")
+    implementation("androidx.compose.animation:animation:1.8.3")
+
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

@@ -13,4 +13,6 @@ interface ShoppingListRepository {
     suspend fun incrementTotalItems(listId: Int)
     suspend fun incrementCompletedItems(listId: Int)
     suspend fun decrementCompletedItems(listId: Int)
+    suspend fun updateListsOrder(lists: List<ShoppingList>)
+
 }

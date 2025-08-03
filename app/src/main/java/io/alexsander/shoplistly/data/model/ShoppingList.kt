@@ -9,5 +9,6 @@ data class ShoppingList(
     val name: String,
     val completedItems: Int = 0,
     val totalItems: Int = 0,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val position: Int = 0
 )

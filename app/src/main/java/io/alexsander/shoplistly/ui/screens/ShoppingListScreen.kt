@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,6 +53,10 @@ import io.alexsander.shoplistly.data.model.ShoppingList
 import io.alexsander.shoplistly.navigation.ListDetails
 import io.alexsander.shoplistly.ui.components.EditListModal
 import io.alexsander.shoplistly.viewmodel.ShoppingListViewModel
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.draw.alpha
 
 @ExperimentalFoundationApi
 @Composable
@@ -60,9 +65,16 @@ fun ShoppingListScreen(
     navController: NavController,
 ) {
     val context = LocalContext.current
-    val lists by viewModel.shoppingLists.collectAsState()
+    val originalLists by viewModel.shoppingLists.collectAsState()
     val showEditDialog = remember { mutableStateOf(false) }
     var listToEdit by remember { mutableStateOf<ShoppingList?>(null) }
+
+    var draggedItem by remember { mutableStateOf<ShoppingList?>(null) }
+    var mutableLists by remember { mutableStateOf(originalLists) }
+
+    LaunchedEffect(originalLists) {
+        mutableLists = originalLists
+    }
 
     Column(
         modifier = Modifier
@@ -73,9 +85,12 @@ fun ShoppingListScreen(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(lists) { list ->
+            items(mutableLists, key = { it.id }) { list ->
+                val isDragged = list == draggedItem
+
                 ShoppingListItem(
                     list = list,
+                    isDragged = isDragged,
                     onItemClick = { listId ->
                         navController.navigate(ListDetails(listId))
                     },
@@ -85,7 +100,28 @@ fun ShoppingListScreen(
                     onEditClick = { currentList ->
                         listToEdit = currentList
                         showEditDialog.value = true
-                    }
+                    },
+                    modifier = Modifier
+                        .draggable(
+                            orientation = Orientation.Vertical,
+                            state = rememberDraggableState { delta ->
+                                // Atualiza a posição durante o arraste
+                                val currentIndex = mutableLists.indexOfFirst { it.id == list.id }
+                                val newIndex = (currentIndex + (delta / 100f).toInt())
+                                    .coerceIn(0, mutableLists.size - 1)
+
+                                if (newIndex != currentIndex) {
+                                    mutableLists = mutableLists.toMutableList().apply {
+                                        add(newIndex, removeAt(currentIndex))
+                                    }
+                                }
+                            },
+                            onDragStarted = { draggedItem = list },
+                            onDragStopped = {
+                                draggedItem = null
+                                viewModel.reorderLists(mutableLists)
+                            }
+                        )
                 )
             }
         }
@@ -113,7 +149,9 @@ fun ShoppingListScreen(
 @ExperimentalFoundationApi
 @Composable
 fun ShoppingListItem(
+    modifier: Modifier = Modifier,
     list: ShoppingList,
+    isDragged: Boolean = false,
     onItemClick: (Int) -> Unit,
     onDeleteClick: (Int) -> Unit,
     onEditClick: (ShoppingList) -> Unit
@@ -132,15 +170,20 @@ fun ShoppingListItem(
     )
 
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clickable { onItemClick(list.id) }
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 16.dp)
+            .then(
+                if (isDragged) Modifier.alpha(0.5f) else Modifier
+            ),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = if (isDragged) 8.dp else 2.dp
+        ),
     ) {
         Column(
             modifier = Modifier.padding(16.dp)

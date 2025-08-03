@@ -146,6 +146,14 @@ class ShoppingListViewModel @Inject constructor(
             initialValue = emptyList()
         )
 
+    fun reorderLists(newOrder: List<ShoppingList>) {
+        viewModelScope.launch {
+            val updatedLists = newOrder.mapIndexed { index, list ->
+                list.copy(position = index)
+            }
+            repository.updateListsOrder(updatedLists)
+        }
+    }
 
     fun deleteList(list: ShoppingList) = viewModelScope.launch {
         repository.deleteList(list)

@@ -82,18 +82,10 @@ fun HomeScreen(
     shoppingListViewModel: ShoppingListViewModel = hiltViewModel(),
     navController: NavController
 ) {
-    val items by viewModel.filteredItems.collectAsState(initial = emptyList())
     val searchQuery by viewModel.searchQuery.collectAsState()
-
-    val categoriesFromDb by viewModel.categories.collectAsState(initial = emptyList())
-
-    var isItemModalOpen by remember { mutableStateOf(false) }
-    var itemToEdit by remember { mutableStateOf<ShoppingItem?>(null) }
-
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val coroutineScope = rememberCoroutineScope()
     var isSearchItemOpen by remember { mutableStateOf(false) }
-
 
     Scaffold(
         modifier = Modifier,
@@ -172,49 +164,6 @@ fun HomeScreen(
             ShoppingListScreen(
                 viewModel = shoppingListViewModel,
                 navController = navController,
-            )
-        }
-
-
-        if (isItemModalOpen) {
-            AddItemBottomSheetModal(
-                initialItem = itemToEdit,
-                onSaveItem = { name, quantity, categoryId, categoryColor, price, notes, storeName, imageUri ->
-                    val updatedItem = itemToEdit?.copy(
-                        name = name,
-                        quantity = quantity,
-                        categoryId = categoryId,
-                        estimatedPrice = price,
-                        notes = notes.toString(),
-                        storeName = storeName.toString(),
-                        imageUri = imageUri
-                    ) ?: ShoppingItem(
-                        name = name,
-                        quantity = quantity,
-                        categoryId = categoryId,
-                        estimatedPrice = price,
-                        notes = notes.toString(),
-                        storeName = storeName.toString(),
-                        imageUri = imageUri,
-                        listId = 0,
-                    )
-
-                    if (itemToEdit != null) {
-                        viewModel.updateItem(updatedItem)
-                    } else {
-                        viewModel.addItem(updatedItem)
-                    }
-
-                    isItemModalOpen = false
-                    itemToEdit = null
-                },
-
-                categories = categoriesFromDb,
-
-                onDismiss = {
-                    isItemModalOpen = false
-                    itemToEdit = null
-                }
             )
         }
 
