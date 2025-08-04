@@ -56,9 +56,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import io.alexsander.shoplistly.data.model.ShoppingList
 import io.alexsander.shoplistly.data.model.ShoppingListWithItems
-import io.alexsander.shoplistly.navigation.AddItem
-import io.alexsander.shoplistly.navigation.ListDetails
-import io.alexsander.shoplistly.navigation.NewList
+import io.alexsander.shoplistly.navigation.Destination
 import io.alexsander.shoplistly.ui.components.ActionsBottomSheet
 import io.alexsander.shoplistly.ui.components.EditListModal
 import io.alexsander.shoplistly.utils.dragContainer
@@ -168,7 +166,7 @@ fun ShoppingListScreen(
                             listWithItems
                         ),
                         onItemClick = { listId ->
-                            navController.navigate(ListDetails(listId))
+                            navController.navigate(Destination.ListDetails(listId))
                         },
                         onDeleteClick = { toDelete ->
                             viewModel.deleteList(toDelete.list)
@@ -199,7 +197,7 @@ fun ShoppingListScreen(
                                 modifier = Modifier,
                                 listWithItems = listWithItems,
                                 onItemClick = { listId ->
-                                    navController.navigate(ListDetails(listId))
+                                    navController.navigate(Destination.ListDetails(listId))
                                 },
                                 onDeleteClick = { toDelete ->
                                     viewModel.deleteList(toDelete.list)
@@ -486,7 +484,7 @@ private fun EmptyListPlaceholder(navController: NavController) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         IconButton(
-            onClick = { navController.navigate(NewList) },
+            onClick = { navController.navigate(Destination.NewList) },
             colors = IconButtonDefaults.iconButtonColors(
                 contentColor = MaterialTheme.colorScheme.onSurfaceVariant
             )

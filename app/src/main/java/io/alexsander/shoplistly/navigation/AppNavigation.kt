@@ -10,10 +10,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
-import io.alexsander.shoplistly.ui.screens.ItemEditorScreen
-import io.alexsander.shoplistly.ui.screens.HomeScreen
-import io.alexsander.shoplistly.ui.screens.ListDetailsScreen
-import io.alexsander.shoplistly.ui.screens.NewListScreen
+import io.alexsander.shoplistly.ui.screens.*
 
 @ExperimentalMaterial3Api
 @ExperimentalLayoutApi
@@ -22,35 +19,45 @@ import io.alexsander.shoplistly.ui.screens.NewListScreen
 fun AppNavigation(
     modifier: Modifier = Modifier,
     navController: NavHostController,
-    startDestination: Destination = Home
+    startDestination: Destination = Destination.Home,
+    bottomBarDisabled: Boolean
 ) {
     NavHost(
         navController = navController,
-        startDestination = startDestination
+        startDestination = startDestination,
     ) {
-        composable<Home> {
+        composable<Destination.Home> {
             HomeScreen(
+                modifier = modifier,
                 viewModel = hiltViewModel(),
                 navController = navController,
-                shoppingListViewModel = hiltViewModel()
+                shoppingListViewModel = hiltViewModel(),
+                bottomBarDisabled = bottomBarDisabled
             )
         }
 
-        composable<NewList> {
+        composable<Destination.Categories> {
+            CategoriesScreen(navController = navController)
+        }
+
+        composable<Destination.Settings> {
+            SettingsScreen(navController = navController)
+        }
+
+        composable<Destination.NewList> {
             NewListScreen(navController = navController)
         }
 
-        composable<ListDetails> { backStackEntry ->
-            val args = backStackEntry.toRoute<ListDetails>()
+        composable<Destination.ListDetails> { backStackEntry ->
+            val args = backStackEntry.toRoute<Destination.ListDetails>()
             ListDetailsScreen(
                 listId = args.listId,
                 navController = navController
             )
         }
 
-
-        composable<AddItem> {
-            val args = it.toRoute<AddItem>()
+        composable<Destination.AddItem> { backStackEntry ->
+            val args = backStackEntry.toRoute<Destination.AddItem>()
             ItemEditorScreen(
                 listId = args.listId,
                 navController = navController

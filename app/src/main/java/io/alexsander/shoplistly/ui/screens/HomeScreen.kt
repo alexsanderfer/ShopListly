@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
@@ -67,7 +68,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import io.alexsander.shoplistly.data.model.ShoppingItem
-import io.alexsander.shoplistly.navigation.NewList
+import io.alexsander.shoplistly.navigation.Destination
 import io.alexsander.shoplistly.ui.components.AddItemBottomSheetModal
 import io.alexsander.shoplistly.viewmodel.ShoppingListViewModel
 import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
@@ -80,7 +81,8 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     viewModel: ShoppingViewModel = hiltViewModel(),
     shoppingListViewModel: ShoppingListViewModel = hiltViewModel(),
-    navController: NavController
+    navController: NavController,
+    bottomBarDisabled: Boolean
 ) {
     val searchQuery by viewModel.searchQuery.collectAsState()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -92,12 +94,12 @@ fun HomeScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = {
-                    navController.navigate(NewList)
+                    navController.navigate(Destination.NewList)
                 },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
-                modifier = Modifier.padding(bottom = 16.dp)
+                modifier = Modifier.padding(bottom = if (bottomBarDisabled) 20.dp else 80.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

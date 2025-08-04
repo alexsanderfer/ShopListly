@@ -50,7 +50,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import io.alexsander.shoplistly.data.model.ShoppingItem
 import io.alexsander.shoplistly.data.model.ShoppingList
-import io.alexsander.shoplistly.navigation.AddItem
+import io.alexsander.shoplistly.navigation.Destination
 import io.alexsander.shoplistly.ui.components.EditItemModal
 import io.alexsander.shoplistly.ui.components.EditListModal
 import io.alexsander.shoplistly.ui.components.ItemCard
@@ -167,7 +167,7 @@ fun ListDetailsScreen(
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = { navController.navigate(AddItem(listId)) },
+                onClick = { navController.navigate(Destination.AddItem(listId)) },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 elevation = FloatingActionButtonDefaults.elevation(
@@ -246,7 +246,7 @@ fun ListDetailsScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     IconButton(
-                        onClick = { navController.navigate(AddItem(listId)) },
+                        onClick = { navController.navigate(Destination.AddItem(listId)) },
                         colors = IconButtonDefaults.iconButtonColors(
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
