@@ -282,7 +282,7 @@ fun ListDetailsScreen(
                             item = item,
                             category = null,
                             onCheckedChange = { checked ->
-                                viewModel.toggleItem(item)
+                                viewModel.toggleItemChecked(item)
                             },
                             onDelete = {
                                 viewModel.deleteItem(item)
@@ -307,13 +307,13 @@ fun ListDetailsScreen(
                                 horizontalArrangement = Arrangement.Center
                             ) {
                                 Text(
-                                    text = "(${completedItems.size}) ${if (showCompletedItems) "Ocultar" else "Mostrar"} itens marcados",
+                                    text = "(${completedItems.size}) ${if (showCompletedItems) "Hide" else "Show"} marked items",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Icon(
                                     imageVector = if (showCompletedItems) Icons.Default.Close else Icons.Default.Add,
-                                    contentDescription = if (showCompletedItems) "Ocultar" else "Mostrar",
+                                    contentDescription = if (showCompletedItems) "Hide" else "Show",
                                     modifier = Modifier
                                         .size(16.dp)
                                         .padding(start = 4.dp),
@@ -328,7 +328,7 @@ fun ListDetailsScreen(
                                     item = item,
                                     category = null,
                                     onCheckedChange = { checked ->
-                                        viewModel.toggleItem(item)
+                                        viewModel.toggleItemChecked(item)
                                     },
                                     onDelete = {
                                         viewModel.deleteItem(item)

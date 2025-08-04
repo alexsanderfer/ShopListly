@@ -80,5 +80,4 @@ object AppModule {
         return CategoryRepositoryImpl(categoryDao)
     }
 
-
 }

@@ -5,17 +5,23 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import io.alexsander.shoplistly.data.model.ShoppingList
+import io.alexsander.shoplistly.data.model.ShoppingListWithItems
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-
 interface ShoppingListDao {
     @Query("SELECT * FROM shopping_lists ORDER BY position ASC")
-    fun getAllLists(): Flow<List<ShoppingList>>
+    fun getAllLists(): Flow<List<ShoppingListWithItems>>
+
+    @Transaction
+    @Query("SELECT * FROM shopping_lists")
+    fun getListsWithItems(): Flow<List<ShoppingListWithItems>>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertList(list: ShoppingList)
+    suspend fun insertList(list: ShoppingList): Long
 
     @Update
     suspend fun updateList(list: ShoppingList)
@@ -50,5 +56,9 @@ interface ShoppingListDao {
     // Ou, se quiser uma implementação mais específica:
     @Query("UPDATE shopping_lists SET position = :position WHERE id = :id")
     suspend fun updateListPosition(id: Int, position: Int)
+
+    @Transaction
+    @Query("SELECT * FROM shopping_lists WHERE id = :id LIMIT 1")
+    fun getListWithItemsById(id: Int): Flow<ShoppingListWithItems?>
 
 }

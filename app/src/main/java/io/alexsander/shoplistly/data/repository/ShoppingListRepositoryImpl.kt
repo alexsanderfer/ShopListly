@@ -3,6 +3,7 @@ package io.alexsander.shoplistly.data.repository
 import io.alexsander.shoplistly.data.dao.CategoryDao
 import io.alexsander.shoplistly.data.dao.ShoppingListDao
 import io.alexsander.shoplistly.data.model.ShoppingList
+import io.alexsander.shoplistly.data.model.ShoppingListWithItems
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -14,7 +15,7 @@ class ShoppingListRepositoryImpl @Inject constructor(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ShoppingListRepository {
 
-    override fun getAllLists(): Flow<List<ShoppingList>> {
+    override fun getAllLists(): Flow<List<ShoppingListWithItems>> {
         return shoppingListDao.getAllLists()
     }
 
@@ -23,8 +24,8 @@ class ShoppingListRepositoryImpl @Inject constructor(
     }
 
 
-    override suspend fun insertList(list: ShoppingList) {
-        withContext(ioDispatcher) {
+    override suspend fun insertList(list: ShoppingList): Long {
+        return withContext(ioDispatcher) {
             shoppingListDao.insertList(list)
         }
     }

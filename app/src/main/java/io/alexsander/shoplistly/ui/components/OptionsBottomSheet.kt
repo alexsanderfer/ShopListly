@@ -61,7 +61,7 @@ fun OptionsBottomSheet(
         ) {
             // Search Card
             OptionCard(
-                title = "Search in list",
+                title = "Search in List",
                 icon = Icons.Default.Search,
                 onClick = onSearchClick
             )

@@ -20,13 +20,40 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import androidx.compose.runtime.State
+import io.alexsander.shoplistly.data.ChatGptRepository
+import io.alexsander.shoplistly.data.dao.ShoppingItemDao
+import io.alexsander.shoplistly.data.dao.ShoppingListDao
+import io.alexsander.shoplistly.data.model.ShoppingListWithItems
+import kotlinx.coroutines.flow.StateFlow
+
 
 @HiltViewModel
 class ShoppingListViewModel @Inject constructor(
     private val repository: ShoppingListRepository,
     private val itemsRepository: ItemsRepository,
-    private val categoryRepository: CategoryRepository
+    private val categoryRepository: CategoryRepository,
+    private val chatGptRepository: ChatGptRepository,
+    private val shoppingItemDao: ShoppingItemDao,
+    private val shoppingListDao: ShoppingListDao
 ) : ViewModel() {
+
+    private val _suggestions = mutableStateOf<List<String>>(emptyList())
+    val suggestions: State<List<String>> = _suggestions
+
+    private var fetchedOnce = false
+
+    fun loadNameSuggestions(existingNames: List<String>) {
+        if (fetchedOnce) return
+        fetchedOnce = true
+        viewModelScope.launch {
+            val newSuggestions = chatGptRepository.fetchListNameSuggestions(existingNames)
+            android.util.Log.d("ShoppingListVM", "fetched suggestions: $newSuggestions")
+            if (newSuggestions.isNotEmpty()) {
+                _suggestions.value = newSuggestions
+            }
+        }
+    }
 
     var itemImageBitmap by mutableStateOf<Bitmap?>(null)
         private set
@@ -47,6 +74,9 @@ class ShoppingListViewModel @Inject constructor(
         itemImageUri = null
     }
 
+    val listsWithItems: StateFlow<List<ShoppingListWithItems>> =
+        shoppingListDao.getListsWithItems()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val allLists = repository.getAllLists()
         .stateIn(
@@ -59,16 +89,47 @@ class ShoppingListViewModel @Inject constructor(
         return itemsRepository.getItemsForList(listId)
     }
 
-    fun addList(name: String) {
+    fun addList(shoppingList: String) {
         viewModelScope.launch {
             repository.insertList(
                 ShoppingList(
-                    name = name,
+                    name = shoppingList,
                     completedItems = 0,
                     totalItems = 0,
                     createdAt = System.currentTimeMillis()
                 )
             )
+        }
+    }
+
+    fun duplicateList(original: ShoppingListWithItems) {
+        viewModelScope.launch {
+            val newName = "${original.list.name} (copy)"
+            val newList = original.list.copy(
+                id = 0,
+                name = newName,
+                completedItems = 0,
+                position = original.list.position - 1,
+            )
+
+            val newListIdLong = repository.insertList(newList)
+            val newListId = newListIdLong.toInt()
+
+            original.items.forEach { item ->
+                val duplicatedItem = item.copy(
+                    id = 0,
+                    listId = newListId,
+                    createdAt = System.currentTimeMillis(),
+                    isChecked = false,
+                )
+                shoppingItemDao.insertItem(duplicatedItem)
+            }
+        }
+    }
+
+    fun updateList(list: ShoppingList) {
+        viewModelScope.launch {
+            repository.updateList(list)
         }
     }
 
@@ -85,12 +146,11 @@ class ShoppingListViewModel @Inject constructor(
         return itemsRepository.getCheckedItemsForList(listId)
     }
 
-    fun toggleItem(item: ShoppingItem) = viewModelScope.launch {
-        val updatedItem = item.copy(isChecked = !item.isChecked)
-        itemsRepository.updateItem(updatedItem)
-        updateListCounters(item.listId) // Atualiza os contadores após mudar o estado
+    fun toggleItemChecked(item: ShoppingItem) {
+        viewModelScope.launch {
+            shoppingItemDao.updateItem(item.copy(isChecked = !item.isChecked))
+        }
     }
-
     private suspend fun updateListCounters(listId: Int) {
         val items = itemsRepository.getItemsForList(listId).first()
         val totalItems = items.size
@@ -110,28 +170,20 @@ class ShoppingListViewModel @Inject constructor(
     // Modifique estes métodos existentes:
     fun addItemToList(listId: Int, itemName: String) {
         viewModelScope.launch {
-            itemsRepository.insertItem(
-                ShoppingItem(
-                    name = itemName,
-                    listId = listId,
-                    isChecked = false,
-                    createdAt = System.currentTimeMillis()
-                )
+            val newItem = ShoppingItem(
+                name = itemName,
+                listId = listId
             )
-            updateListCounters(listId) // Atualiza contadores após adicionar
+            shoppingItemDao.insertItem(newItem)
         }
     }
+
     fun deleteItem(item: ShoppingItem) = viewModelScope.launch {
         val listId = item.listId
         itemsRepository.deleteItem(item.id)
         updateListCounters(listId) // Atualiza contadores após remover
     }
 
-    fun updateList(list: ShoppingList) {
-        viewModelScope.launch {
-            repository.updateList(list)
-        }
-    }
 
     fun updateItem(item: ShoppingItem) {
         viewModelScope.launch {

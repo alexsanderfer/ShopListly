@@ -34,6 +34,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.rememberNavController
+import io.alexsander.shoplistly.data.model.ShoppingList
+import io.alexsander.shoplistly.data.model.ShoppingListWithItems
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,12 +46,10 @@ fun EditListModal(
 ) {
     val modalState = rememberModalBottomSheetState()
     var editedName by remember { mutableStateOf(currentName) }
-    val navController = rememberNavController()
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = modalState,
-        //containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = 16.dp,
         shape = MaterialTheme.shapes.large
     ) {
@@ -58,7 +58,7 @@ fun EditListModal(
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
-            // Header with back button and title
+            // Header
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -89,7 +89,7 @@ fun EditListModal(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Input field in a card
+            // Input
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -119,7 +119,7 @@ fun EditListModal(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Action buttons
+            // Actions
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End
@@ -137,11 +137,7 @@ fun EditListModal(
                 }
 
                 Button(
-                    onClick = {
-                        if (editedName.isNotBlank()) {
-                            onSave(editedName)
-                        }
-                    },
+                    onClick = { onSave(editedName) },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
@@ -153,7 +149,7 @@ fun EditListModal(
                 }
             }
 
-            Spacer(modifier = Modifier.padding(16.dp))
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }

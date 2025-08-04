@@ -50,6 +50,8 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     ksp("androidx.room:room-compiler:2.7.2")
 
+    implementation("com.squareup.okhttp3:okhttp:5.1.0")
+
     // HILT
     implementation(libs.dagger.hilt.android)
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
