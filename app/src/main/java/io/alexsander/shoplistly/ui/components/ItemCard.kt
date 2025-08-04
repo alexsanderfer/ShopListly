@@ -68,7 +68,8 @@ fun ItemCard(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             contentColor = MaterialTheme.colorScheme.onSurface
         ),
-        elevation = CardDefaults.cardElevation(1.dp)
+        elevation = CardDefaults.cardElevation(1.dp),
+        onClick = onEdit
     ) {
         Column(
             modifier = Modifier

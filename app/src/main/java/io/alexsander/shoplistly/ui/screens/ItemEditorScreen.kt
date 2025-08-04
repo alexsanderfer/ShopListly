@@ -246,7 +246,6 @@ fun ItemEditorScreen(
     }
 
 
-
     val screenTitle = if (itemId == null) "Add New Item" else "Edit Item"
 
     Scaffold(

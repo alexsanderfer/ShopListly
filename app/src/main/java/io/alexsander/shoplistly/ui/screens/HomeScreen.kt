@@ -69,7 +69,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import io.alexsander.shoplistly.data.model.ShoppingItem
 import io.alexsander.shoplistly.navigation.Destination
-import io.alexsander.shoplistly.ui.components.AddItemBottomSheetModal
 import io.alexsander.shoplistly.viewmodel.ShoppingListViewModel
 import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
 import kotlinx.coroutines.launch

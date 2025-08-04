@@ -402,27 +402,18 @@ fun ListDetailsScreen(
         )
     }
 
-    if (showEditItemModal) {
-        var editedItemName by remember { mutableStateOf(itemToEdit?.name ?: "") }
-        val categoryId by remember { mutableStateOf(itemToEdit?.categoryId) }
-
+    if (showEditItemModal && itemToEdit != null) {
         EditItemModal(
-            currentName = editedItemName,
-            itemId = categoryId,
-            imageUri = viewModel.itemImageUri,
+            item = itemToEdit!!,
             onRemoveImage = { viewModel.clearImage() },
-            onSave = { newName, category ->
-                viewModel.updateItem(
-                    (itemToEdit?.copy(name = newName, categoryId = category?.id)
-                        ?: "") as ShoppingItem
-                )
+            onSave = { updatedItem ->
+                viewModel.updateItem(updatedItem)
                 showEditItemModal = false
             },
             onDismissRequest = {
                 showEditItemModal = false
-            },
+            }
         )
-
     }
 
 }

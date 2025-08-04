@@ -53,7 +53,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import io.alexsander.shoplistly.data.model.ShoppingItem
-import io.alexsander.shoplistly.ui.components.AddItemBottomSheetModal
 import io.alexsander.shoplistly.ui.components.ItemCard
 import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
 import kotlinx.coroutines.launch
@@ -292,49 +291,6 @@ fun ListDetail(
                     }
                 }
             }
-        }
-
-
-        if (isItemModalOpen) {
-            AddItemBottomSheetModal(
-                initialItem = itemToEdit,
-                onSaveItem = { name, quantity, categoryId, categoryColor, price, notes, storeName, imageUri ->
-                    val updatedItem = itemToEdit?.copy(
-                        name = name,
-                        quantity = quantity,
-                        categoryId = categoryId,
-                        estimatedPrice = price,
-                        notes = notes.toString(),
-                        storeName = storeName.toString(),
-                        imageUri = imageUri
-                    ) ?: ShoppingItem(
-                        name = name,
-                        quantity = quantity,
-                        categoryId = categoryId,
-                        estimatedPrice = price,
-                        notes = notes.toString(),
-                        storeName = storeName.toString(),
-                        imageUri = imageUri,
-                        listId = 0
-                    )
-
-                    if (itemToEdit != null) {
-                        viewModel.updateItem(updatedItem)
-                    } else {
-                        viewModel.addItem(updatedItem)
-                    }
-
-                    isItemModalOpen = false
-                    itemToEdit = null
-                },
-
-                categories = categoriesFromDb,
-
-                onDismiss = {
-                    isItemModalOpen = false
-                    itemToEdit = null
-                }
-            )
         }
 
         if (isSearchItemOpen) {
