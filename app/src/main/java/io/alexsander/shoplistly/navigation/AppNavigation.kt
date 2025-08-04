@@ -20,8 +20,8 @@ import io.alexsander.shoplistly.ui.screens.NewListScreen
 @ExperimentalFoundationApi
 @Composable
 fun AppNavigation(
-    navController: NavHostController,
     modifier: Modifier = Modifier,
+    navController: NavHostController,
     startDestination: Destination = Home
 ) {
     NavHost(
