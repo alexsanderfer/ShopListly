@@ -71,6 +71,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
@@ -353,7 +354,6 @@ fun ItemEditorScreen(
 
         ) {
 
-
             // Form Container
             Column(
                 modifier = Modifier
@@ -393,7 +393,11 @@ fun ItemEditorScreen(
                         unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                         focusedLabelColor = MaterialTheme.colorScheme.primary,
                     ),
-                    singleLine = true
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Text,
+                        capitalization = KeyboardCapitalization.Sentences
+                    ),
                 )
 
                 // Item Category
@@ -561,7 +565,11 @@ fun ItemEditorScreen(
                         focusedBorderColor = MaterialTheme.colorScheme.primary,
                         unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                         focusedLabelColor = MaterialTheme.colorScheme.primary,
-                    )
+                    ),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Text,
+                        capitalization = KeyboardCapitalization.Sentences
+                    ),
                 )
             }
 

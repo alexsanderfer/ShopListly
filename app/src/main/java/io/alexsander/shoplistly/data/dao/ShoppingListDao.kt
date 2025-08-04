@@ -16,6 +16,9 @@ interface ShoppingListDao {
     @Query("SELECT * FROM shopping_lists ORDER BY position ASC")
     fun getAllLists(): Flow<List<ShoppingListWithItems>>
 
+    @Update
+    suspend fun updateAllLists(lists: List<ShoppingList>)
+
     @Transaction
     @Query("SELECT * FROM shopping_lists")
     fun getListsWithItems(): Flow<List<ShoppingListWithItems>>
@@ -28,6 +31,7 @@ interface ShoppingListDao {
 
     @Delete
     suspend fun deleteList(list: ShoppingList)
+
     @Query("UPDATE shopping_lists SET totalItems = totalItems + 1 WHERE id = :listId")
     suspend fun incrementTotalItems(listId: Int)
 
@@ -54,11 +58,19 @@ interface ShoppingListDao {
     suspend fun updateLists(lists: List<ShoppingList>)
 
     // Ou, se quiser uma implementação mais específica:
-    @Query("UPDATE shopping_lists SET position = :position WHERE id = :id")
-    suspend fun updateListPosition(id: Int, position: Int)
-
     @Transaction
     @Query("SELECT * FROM shopping_lists WHERE id = :id LIMIT 1")
     fun getListWithItemsById(id: Int): Flow<ShoppingListWithItems?>
+
+    @Transaction
+    suspend fun updateListsPositions(lists: List<ShoppingList>) {
+        lists.forEach { list ->
+            updateListPosition(list.id, list.position)
+        }
+    }
+
+    @Query("UPDATE shopping_lists SET position = :position WHERE id = :id")
+    suspend fun updateListPosition(id: Int, position: Int)
+
 
 }
