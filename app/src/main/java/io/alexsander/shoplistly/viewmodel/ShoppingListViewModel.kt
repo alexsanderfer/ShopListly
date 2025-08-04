@@ -89,11 +89,16 @@ class ShoppingListViewModel @Inject constructor(
         return itemsRepository.getItemsForList(listId)
     }
 
+
     fun addList(shoppingList: String) {
         viewModelScope.launch {
+            val currentLists = repository.getAllLists().first()
+            val newPosition = currentLists.size // Posição = último índice
+
             repository.insertList(
                 ShoppingList(
                     name = shoppingList,
+                    position = newPosition,
                     completedItems = 0,
                     totalItems = 0,
                     createdAt = System.currentTimeMillis()
@@ -151,6 +156,7 @@ class ShoppingListViewModel @Inject constructor(
             shoppingItemDao.updateItem(item.copy(isChecked = !item.isChecked))
         }
     }
+
     private suspend fun updateListCounters(listId: Int) {
         val items = itemsRepository.getItemsForList(listId).first()
         val totalItems = items.size
@@ -198,12 +204,13 @@ class ShoppingListViewModel @Inject constructor(
             initialValue = emptyList()
         )
 
-    fun reorderLists(newOrder: List<ShoppingList>) {
+    fun reorderLists(updatedLists: List<ShoppingList>) {
         viewModelScope.launch {
-            val updatedLists = newOrder.mapIndexed { index, list ->
+            // Atualiza todas as posições sequencialmente
+            val updates = updatedLists.mapIndexed { index, list ->
                 list.copy(position = index)
             }
-            repository.updateListsOrder(updatedLists)
+            repository.updateListsOrder(updates)
         }
     }
 

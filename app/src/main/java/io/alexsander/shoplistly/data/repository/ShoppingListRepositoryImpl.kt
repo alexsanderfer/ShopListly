@@ -61,10 +61,8 @@ class ShoppingListRepositoryImpl @Inject constructor(
     }
 
     override suspend fun updateListsOrder(lists: List<ShoppingList>) {
-        // Atualiza todas as listas de uma só vez
-        shoppingListDao.updateLists(lists)
+        withContext(ioDispatcher) {
+            shoppingListDao.updateAllLists(lists)
+        }
     }
-
-
-
 }

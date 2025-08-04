@@ -1,5 +1,6 @@
 package io.alexsander.shoplistly.ui.screens
 
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -64,6 +65,13 @@ import io.alexsander.shoplistly.utils.dragContainer
 import io.alexsander.shoplistly.utils.draggableItems
 import io.alexsander.shoplistly.utils.rememberDragDropState
 import io.alexsander.shoplistly.viewmodel.ShoppingListViewModel
+import kotlinx.coroutines.delay
+
+class ManualReorderState {
+    var isManualReorder by mutableStateOf(false)
+    var pendingReorder by mutableStateOf<Pair<Int, Int>?>(null)
+}
+
 
 @ExperimentalFoundationApi
 @Composable
@@ -77,22 +85,56 @@ fun ShoppingListScreen(
     var showCompletedLists by remember { mutableStateOf(true) }
 
     // Separate lists into completed and incomplete
+
+
+
     val (completedLists, incompleteLists) = remember(listsWithItems) {
         listsWithItems.partition { it.totalItems > 0 && it.completedItems == it.totalItems }
+            .let { (completed, incomplete) ->
+                Pair(
+                    completed.sortedBy { it.list.position },
+                    incomplete.sortedBy { it.list.position }
+                )
+            }
     }
 
+    val manualReorderState = remember { ManualReorderState() }
     var displayedLists by remember { mutableStateOf(incompleteLists) }
+
+    LaunchedEffect(listsWithItems) {
+        if (!manualReorderState.isManualReorder) {
+            displayedLists = incompleteLists.sortedBy { it.list.position }
+        }
+    }
+
     val lazyListState = rememberLazyListState()
 
     val dragDropState = rememberDragDropState(
         lazyListState = lazyListState,
         onMove = { fromIndex, toIndex ->
-            displayedLists = displayedLists.toMutableList().apply {
-                add(toIndex, removeAt(fromIndex))
+            manualReorderState.isManualReorder = true
+
+            val newList = displayedLists.toMutableList().apply {
+                val movedItem = removeAt(fromIndex)
+                add(toIndex, movedItem)
             }
+
+            // Atualiza as posições baseadas no novo índice
+            val updatedLists = newList.mapIndexed { index, item ->
+                item.list.copy(position = index)
+            }
+
+            displayedLists = newList
+            viewModel.reorderLists(updatedLists)
         },
         draggableItemsNum = displayedLists.size
     )
+
+    LaunchedEffect(manualReorderState.isManualReorder) {
+        if (!manualReorderState.isManualReorder) {
+            displayedLists = incompleteLists.sortedBy { it.list.position }
+        }
+    }
 
     LaunchedEffect(listsWithItems) {
         displayedLists = incompleteLists
@@ -223,6 +265,11 @@ fun ShoppingListItem(
         animationSpec = tween(300)
     )
 
+    val elevation by animateDpAsState(
+        targetValue = if (isDragged) 16.dp else 4.dp,
+        animationSpec = tween(durationMillis = 250)
+    )
+
     LaunchedEffect(isDragged) {
         if (!isDragged) {
             offsetY = 0f
@@ -244,7 +291,8 @@ fun ShoppingListItem(
                 if (isDragged) {
                     translationY = offsetY
                 }
-                alpha = if (isDragged) 0.95f else 1f
+                shadowElevation = if (isDragged) 8.dp.toPx() else 0f
+                alpha = if (isDragged) 0.9f else 1f
             }
             .zIndex(if (isDragged) 1f else 0f)
     ) {
@@ -257,7 +305,7 @@ fun ShoppingListItem(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow
             ),
             elevation = CardDefaults.cardElevation(
-                defaultElevation = if (isDragged) 12.dp else 4.dp
+                defaultElevation = elevation
             ),
         ) {
             Column(
@@ -324,6 +372,8 @@ fun ShoppingListItem(
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
+
+
 
                     // menu de três pontos tradicional
                     IconButton(

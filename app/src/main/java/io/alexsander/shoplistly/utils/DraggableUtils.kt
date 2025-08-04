@@ -134,22 +134,28 @@ class DragDropState(
 
         if (targetItem != null) {
             val targetIndex = (targetItem.contentType as DraggableItem).index
-            onMove(currentDraggingItemIndex, targetIndex)
-            draggingItemIndex = targetIndex
-            delta += currentDraggingItem.offset - targetItem.offset
-            draggingItem = targetItem
-        } else {
-            val startOffsetToTop = startOffset - stateList.layoutInfo.viewportStartOffset
-            val endOffsetToBottom = endOffset - stateList.layoutInfo.viewportEndOffset
-            val scroll =
-                when {
-                    startOffsetToTop < 0 -> startOffsetToTop.coerceAtMost(0f)
-                    endOffsetToBottom > 0 -> endOffsetToBottom.coerceAtLeast(0f)
-                    else -> 0f
-                }
+            // Adicionar verificação de ID em vez de índice
+            val currentItemId = (draggingItem?.contentType as? DraggableItem)?.index
+            val targetItemId = (targetItem.contentType as? DraggableItem)?.index
 
-            if (scroll != 0f && currentDraggingItemIndex != 0 && currentDraggingItemIndex != draggableItemsNum - 1) {
-                scrollChannel.trySend(scroll)
+            if (currentItemId != null && targetItemId != null && currentItemId != targetItemId) {
+                onMove(currentItemId, targetItemId)  // Agora passamos IDs em vez de índices
+                draggingItemIndex = targetIndex
+                delta += currentDraggingItem.offset - targetItem.offset
+                draggingItem = targetItem
+            } else {
+                val startOffsetToTop = startOffset - stateList.layoutInfo.viewportStartOffset
+                val endOffsetToBottom = endOffset - stateList.layoutInfo.viewportEndOffset
+                val scroll =
+                    when {
+                        startOffsetToTop < 0 -> startOffsetToTop.coerceAtMost(0f)
+                        endOffsetToBottom > 0 -> endOffsetToBottom.coerceAtLeast(0f)
+                        else -> 0f
+                    }
+
+                if (scroll != 0f && currentDraggingItemIndex != 0 && currentDraggingItemIndex != draggableItemsNum - 1) {
+                    scrollChannel.trySend(scroll)
+                }
             }
         }
     }
