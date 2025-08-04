@@ -67,7 +67,9 @@ dependencies {
     // OUTROS
     implementation("androidx.compose.foundation:foundation:1.8.3")
     implementation("com.github.skydoves:colorpicker-compose:1.1.2")
-    implementation("androidx.compose.animation:animation:1.8.3")
+    implementation("androidx.compose.animation:animation:1.3.1")
+
+    implementation("org.burnoutcrew.composereorderable:reorderable:0.9.6")
 
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.core.ktx)

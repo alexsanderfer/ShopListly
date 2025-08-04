@@ -1,15 +1,17 @@
 package io.alexsander.shoplistly.ui.screens
 
-import android.widget.ProgressBar
+import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,7 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
@@ -53,10 +55,16 @@ import io.alexsander.shoplistly.data.model.ShoppingList
 import io.alexsander.shoplistly.navigation.ListDetails
 import io.alexsander.shoplistly.ui.components.EditListModal
 import io.alexsander.shoplistly.viewmodel.ShoppingListViewModel
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.zIndex
+import io.alexsander.shoplistly.utils.dragContainer
+import io.alexsander.shoplistly.utils.draggableItems
+import io.alexsander.shoplistly.utils.rememberDragDropState
 
 @ExperimentalFoundationApi
 @Composable
@@ -69,28 +77,44 @@ fun ShoppingListScreen(
     val showEditDialog = remember { mutableStateOf(false) }
     var listToEdit by remember { mutableStateOf<ShoppingList?>(null) }
 
-    var draggedItem by remember { mutableStateOf<ShoppingList?>(null) }
-    var mutableLists by remember { mutableStateOf(originalLists) }
+    var displayedLists by remember { mutableStateOf(originalLists) }
+    val lazyListState = rememberLazyListState()
+
+    val dragDropState = rememberDragDropState(
+        lazyListState = lazyListState,
+        onMove = { fromIndex, toIndex ->
+            displayedLists = displayedLists.toMutableList().apply {
+                add(toIndex, removeAt(fromIndex))
+            }
+        },
+        draggableItemsNum = displayedLists.size
+    )
 
     LaunchedEffect(originalLists) {
-        mutableLists = originalLists
+        displayedLists = originalLists
     }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
+            .padding(top = 16.dp)
     ) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier
+                .fillMaxSize()
+                .dragContainer(dragDropState),
+            state = lazyListState,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            items(mutableLists, key = { it.id }) { list ->
-                val isDragged = list == draggedItem
-
+            draggableItems(
+                items = displayedLists,
+                dragDropState = dragDropState
+            ) { modifier, list ->
                 ShoppingListItem(
+                    modifier = modifier,
                     list = list,
-                    isDragged = isDragged,
+                    isDragged = dragDropState.draggingItemIndex == displayedLists.indexOf(list),
                     onItemClick = { listId ->
                         navController.navigate(ListDetails(listId))
                     },
@@ -101,28 +125,8 @@ fun ShoppingListScreen(
                         listToEdit = currentList
                         showEditDialog.value = true
                     },
-                    modifier = Modifier
-                        .draggable(
-                            orientation = Orientation.Vertical,
-                            state = rememberDraggableState { delta ->
-                                // Atualiza a posição durante o arraste
-                                val currentIndex = mutableLists.indexOfFirst { it.id == list.id }
-                                val newIndex = (currentIndex + (delta / 100f).toInt())
-                                    .coerceIn(0, mutableLists.size - 1)
 
-                                if (newIndex != currentIndex) {
-                                    mutableLists = mutableLists.toMutableList().apply {
-                                        add(newIndex, removeAt(currentIndex))
-                                    }
-                                }
-                            },
-                            onDragStarted = { draggedItem = list },
-                            onDragStopped = {
-                                draggedItem = null
-                                viewModel.reorderLists(mutableLists)
-                            }
-                        )
-                )
+                    )
             }
         }
 
@@ -142,9 +146,7 @@ fun ShoppingListScreen(
             }
         }
     }
-
 }
-
 
 @ExperimentalFoundationApi
 @Composable
@@ -156,7 +158,9 @@ fun ShoppingListItem(
     onDeleteClick: (Int) -> Unit,
     onEditClick: (ShoppingList) -> Unit
 ) {
+    val context = LocalContext.current
     var expanded by remember { mutableStateOf(false) }
+    var offsetY by remember { mutableFloatStateOf(0f) }
 
     val progress = if (list.totalItems > 0) {
         list.completedItems.toFloat() / list.totalItems.toFloat()
@@ -169,34 +173,49 @@ fun ShoppingListItem(
         animationSpec = tween(300)
     )
 
+    LaunchedEffect(isDragged) {
+        if (!isDragged) {
+            offsetY = 0f
+        }
+    }
+
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clickable { onItemClick(list.id) }
             .padding(horizontal = 16.dp)
-            .then(
-                if (isDragged) Modifier.alpha(0.5f) else Modifier
-            ),
-        shape = MaterialTheme.shapes.large,
+            .graphicsLayer {
+                if (isDragged) {
+                    translationY = offsetY
+                }
+                alpha = if (isDragged) 0.95f else 1f
+            }
+            .zIndex(if (isDragged) 1f else 0f),
+        shape = MaterialTheme.shapes.small,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ),
         elevation = CardDefaults.cardElevation(
-            defaultElevation = if (isDragged) 8.dp else 2.dp
+            defaultElevation = if (isDragged) 12.dp else 4.dp
         ),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier
+                .padding(16.dp)
         ) {
-            // List header
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(
-                    modifier = Modifier.weight(1f)
-                ) {
-                    // List name
+                Icon(
+                    imageVector = Icons.Default.MoreVert,
+                    contentDescription = "Drag handle",
+                    modifier = Modifier
+                        .size(20.dp)
+                        .padding(end = 12.dp)
+                        .alpha(0.4f)
+                )
+
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = list.name,
                         style = MaterialTheme.typography.titleLarge.copy(
@@ -207,10 +226,8 @@ fun ShoppingListItem(
                         color = MaterialTheme.colorScheme.onSurface
                     )
 
-
                     Spacer(modifier = Modifier.height(4.dp))
 
-                    // Progress percentage
                     if (list.totalItems > 0) {
                         Text(
                             text = "${(progress * 100).toInt()}% completed",
@@ -218,7 +235,6 @@ fun ShoppingListItem(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-
                 }
 
                 if (list.totalItems > 0 && list.completedItems == list.totalItems) {
@@ -235,7 +251,6 @@ fun ShoppingListItem(
                             containerColor = MaterialTheme.colorScheme.primaryContainer,
                             labelColor = MaterialTheme.colorScheme.onPrimaryContainer
                         ),
-
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Default.Check,
@@ -260,13 +275,13 @@ fun ShoppingListItem(
                     onClick = { expanded = true },
                     modifier = Modifier
                         .padding(start = 8.dp)
-                        .weight(0.1f)
                 ) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
                         contentDescription = "More options",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+
                     DropdownMenu(
                         expanded = expanded,
                         onDismissRequest = { expanded = false }
@@ -297,7 +312,6 @@ fun ShoppingListItem(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Progress bar with completion indicator
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -305,7 +319,6 @@ fun ShoppingListItem(
                     .clip(MaterialTheme.shapes.extraLarge)
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
             ) {
-                // Progress indicator
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(animatedProgress)
@@ -319,7 +332,6 @@ fun ShoppingListItem(
                         )
                 )
 
-                // Completion checkmark
                 if (progress >= 1f) {
                     Icon(
                         imageVector = Icons.Default.Check,
