@@ -37,7 +37,7 @@ class MainActivity : ComponentActivity() {
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
                 val currentRoute = navBackStackEntry?.destination?.route
 
-                val bottomBarDisabled = false
+                val bottomBarDisabled = true
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
