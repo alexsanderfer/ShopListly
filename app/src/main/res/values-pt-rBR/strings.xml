@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Geral -->
+    <string name="app_name">Shop Listly</string>
+    <string name="categories">Categorias</string>
+    <string name="category">Categoria</string>
+    <string name="home">Listas</string>
+    <string name="settings">Configurações</string>
+    <string name="my_lists">Minhas Listas</string>
+    <string name="save">Salvar</string>
+    <string name="new_list">Nova Lista</string>
+    <string name="back">Voltar</string>
+    <string name="empty_list">Lista vazia</string>
+    <string name="add_new_list">Clique no + para adicionar sua primeira lista</string>
+    <string name="no_list">Sem Lista</string>
+    <string name="name_of_the_list">Nome da lista</string>
+    <string name="no_empty_name">Nome não pode ser vazio</string>
+    <string name="no_suggestions_available">Nenhuma sugestão disponível</string>
+    <string name="suggestions">Sugestões:</string>
+    <string name="items_completed">%1$d/%2$d itens completados</string>
+    <string name="list_items_empty">Sem itens nessa lista</string>
+    <string name="add_new_item_in_list">Clique no + para adicionar seu primeiro item</string>
+    <string name="add_item">Adicionar Item</string>
+    <string name="edit_item">Editar Item</string>
+    <string name="item_name">Nome do Item</string>
+    <string name="quantity">Quantidade</string>
+    <string name="price">Preço (Opcional)</string>
+    <string name="notes">Notas (Opcional)</string>
+    <string name="delete_item">Apagar Item</string>
+
+    <!-- Aviso de remoção do item -->
+    <string name="delete_this_item">Apagar esse item?</string>
+    <string name="item_deletion_warning">Isso removerá permanentemente o item da sua lista</string>
+    <string name="cancel">Cancelar</string>
+    <string name="delete">Apagar</string>
+
+    <!-- Modal de seleção de imagem -->
+    <string name="select_image_source">Selecione a Imagem</string>
+    <string name="take_photo">Tire uma foto</string>
+    <string name="gallery">Galeria</string>
+
+    <!-- Modal do Menu da Lista -->
+    <string name="search_in_list">Buscar na Lista</string>
+    <string name="sort_by">Ordenar por: %1$s</string>
+    <string name="show_prices">Mostrar preços</string>
+    <string name="mark_all_items">Marque todos os itens</string>
+    <string name="unmark_all_items">Desmarque todos os itens</string>
+    <string name="delete_checked_items">Apagar items marcados</string>
+
+    <!-- Modal Editar/Copiar/Apagar Lista-->
+    <string name="manage_list">Gerenciar %1$s</string>
+    <string name="edit_list">Editar Lista</string>
+    <string name="copy_list">Copiar Lista</string>
+    <string name="delete_list">Apagar Lista</string>
+    <string name="edit_list_name">Editar o Nome da Lista</string>
+    <string name="list_name">Nome da Lista</string>
+
+
+    <string name="unit">Unidade</string>
+    <string name="kilogram">Quilograma</string>
+    <string name="gram">Grama</string>
+    <string name="liter">Litro</string>
+    <string name="milliliter">Mililitro</string>
+</resources>
