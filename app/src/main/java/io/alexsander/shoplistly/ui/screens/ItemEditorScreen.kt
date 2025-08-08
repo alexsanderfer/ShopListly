@@ -69,6 +69,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -79,6 +80,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
+import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.data.model.MeasurementUnit
 import io.alexsander.shoplistly.data.model.ShoppingItem
 import io.alexsander.shoplistly.ui.components.ImageSourceModal
@@ -246,7 +248,7 @@ fun ItemEditorScreen(
     }
 
 
-    val screenTitle = if (itemId == null) "Add New Item" else "Edit Item"
+    val screenTitle = if (itemId == null) stringResource(R.string.add_item) else stringResource(R.string.edit_item)
 
     Scaffold(
         snackbarHost = { scaffoldState.snackbarHostState },
@@ -331,11 +333,11 @@ fun ItemEditorScreen(
                 ) {
                     Icon(
                         Icons.Default.Check,
-                        contentDescription = "Save",
+                        contentDescription = null,
                         modifier = Modifier.size(20.dp)
                     )
                     Text(
-                        "Save Item",
+                        stringResource(R.string.save),
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
@@ -382,7 +384,7 @@ fun ItemEditorScreen(
                         .padding(bottom = 12.dp),
                     label = {
                         Text(
-                            "Item Name",
+                            stringResource(R.string.item_name),
                             style = MaterialTheme.typography.bodyMedium
                         )
                     },
@@ -408,7 +410,7 @@ fun ItemEditorScreen(
                         .padding(bottom = 12.dp),
                     label = {
                         Text(
-                            "Category",
+                            stringResource(R.string.category),
                             style = MaterialTheme.typography.bodyMedium
                         )
                     },
@@ -443,7 +445,7 @@ fun ItemEditorScreen(
                         modifier = Modifier.weight(1f),
                         label = {
                             Text(
-                                "Quantity",
+                                stringResource(R.string.quantity),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         },
@@ -521,7 +523,7 @@ fun ItemEditorScreen(
                         .padding(bottom = 12.dp),
                     label = {
                         Text(
-                            "Price",
+                            stringResource(R.string.price),
                             style = MaterialTheme.typography.bodyMedium
                         )
                     },
@@ -555,7 +557,7 @@ fun ItemEditorScreen(
                         .heightIn(min = 120.dp),
                     label = {
                         Text(
-                            "Notes (optional)",
+                            stringResource(R.string.notes),
                             style = MaterialTheme.typography.bodyMedium
                         )
                     },
@@ -588,7 +590,7 @@ fun ItemEditorScreen(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Delete Item",
+                    text = stringResource(R.string.delete_item),
                     style = MaterialTheme.typography.labelLarge
                 )
             }
@@ -644,7 +646,7 @@ fun ItemEditorScreen(
                     Spacer(modifier = Modifier.padding(12.dp))
 
                     Text(
-                        "Delete this item?",
+                        stringResource(R.string.delete_this_item),
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.SemiBold
                         ),
@@ -654,7 +656,7 @@ fun ItemEditorScreen(
                     Spacer(modifier = Modifier.padding(8.dp))
 
                     Text(
-                        "This will permanently remove the item from your list",
+                        stringResource(R.string.item_deletion_warning),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
@@ -676,7 +678,7 @@ fun ItemEditorScreen(
                                 width = 1.dp
                             )
                         ) {
-                            Text("Cancel")
+                            Text(stringResource(R.string.cancel))
                         }
 
                         Button(
@@ -690,7 +692,7 @@ fun ItemEditorScreen(
                                 contentColor = MaterialTheme.colorScheme.onError
                             )
                         ) {
-                            Text("Delete")
+                            Text(stringResource(R.string.delete))
                         }
                     }
 

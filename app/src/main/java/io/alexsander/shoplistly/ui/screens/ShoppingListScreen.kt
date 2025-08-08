@@ -48,12 +48,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.data.model.ShoppingList
 import io.alexsander.shoplistly.data.model.ShoppingListWithItems
 import io.alexsander.shoplistly.navigation.Destination
@@ -387,7 +389,9 @@ fun ShoppingListItem(
 
                         if (showActions) {
                             ActionsBottomSheet(
+                                listName = listWithItems.list.name,
                                 onDeleteClick = {
+
                                     onDeleteClick(listWithItems)
                                     showActions = false
                                 },
@@ -491,18 +495,18 @@ private fun EmptyListPlaceholder(navController: NavController) {
         ) {
             Icon(
                 imageVector = Icons.Default.Add,
-                contentDescription = "Empty list",
+                contentDescription = stringResource(R.string.empty_list),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(48.dp)
             )
         }
         Text(
-            text = "No List",
+            text = stringResource(R.string.no_list),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(
-            text = "Tap the + button to add your first list",
+            text = stringResource(R.string.add_new_list),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
         )

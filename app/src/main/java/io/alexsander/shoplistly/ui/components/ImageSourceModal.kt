@@ -22,9 +22,11 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.alexsander.shoplistly.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,7 +55,7 @@ fun ImageSourceModal(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Select Image Source",
+                    text = stringResource(R.string.select_image_source),
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary
@@ -98,7 +100,7 @@ fun ImageSourceModal(
                         )
                         Spacer(modifier = Modifier.width(16.dp))
                         Text(
-                            text = "Take Photo",
+                            text = stringResource(R.string.take_photo),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f)
@@ -135,7 +137,7 @@ fun ImageSourceModal(
                         )
                         Spacer(modifier = Modifier.width(16.dp))
                         Text(
-                            text = "Gallery",
+                            text = stringResource(R.string.gallery),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f)

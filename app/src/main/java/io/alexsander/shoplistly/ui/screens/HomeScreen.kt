@@ -63,10 +63,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.data.model.ShoppingItem
 import io.alexsander.shoplistly.navigation.Destination
 import io.alexsander.shoplistly.viewmodel.ShoppingListViewModel
@@ -106,11 +108,11 @@ fun HomeScreen(
                 ) {
                     Icon(
                         Icons.Default.Add,
-                        contentDescription = "Save",
+                        contentDescription = stringResource(R.string.save),
                         modifier = Modifier.size(20.dp)
                     )
                     Text(
-                        "New List",
+                        stringResource(R.string.new_list),
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
@@ -121,7 +123,7 @@ fun HomeScreen(
             TopAppBar(
                 title = {
                     Text(
-                        "My Lists",
+                        stringResource(R.string.my_lists),
                         style = MaterialTheme.typography.headlineSmall.copy(
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary
@@ -137,7 +139,7 @@ fun HomeScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Info,
-                            contentDescription = "Back"
+                            contentDescription = stringResource(R.string.back)
                         )
                     }
 
@@ -149,7 +151,7 @@ fun HomeScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.MoreVert,
-                            contentDescription = "Back"
+                            contentDescription = stringResource(R.string.back)
                         )
                     }
 

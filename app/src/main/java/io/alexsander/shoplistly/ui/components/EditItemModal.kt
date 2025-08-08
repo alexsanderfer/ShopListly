@@ -57,6 +57,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -64,6 +65,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.data.model.Category
 import io.alexsander.shoplistly.data.model.MeasurementUnit
 import io.alexsander.shoplistly.data.model.ShoppingItem
@@ -327,7 +329,7 @@ fun EditItemModal(
                         shape = MaterialTheme.shapes.large,
                         enabled = editedName.isNotBlank()
                     ) {
-                        Text("SAVE")
+                        Text(stringResource(R.string.save))
                     }
                 }
             }

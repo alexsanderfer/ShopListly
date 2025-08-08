@@ -29,7 +29,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.alexsander.shoplistly.R
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -61,7 +63,7 @@ fun OptionsBottomSheet(
         ) {
             // Search Card
             OptionCard(
-                title = "Search in List",
+                title = stringResource(R.string.search_in_list),
                 icon = Icons.Default.Search,
                 onClick = onSearchClick
             )
@@ -90,7 +92,7 @@ fun OptionsBottomSheet(
                     )
                     Spacer(modifier = Modifier.width(16.dp))
                     Text(
-                        text = "Sort by: $currentSortOption",
+                        text = stringResource(R.string.sort_by, currentSortOption),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
@@ -111,7 +113,7 @@ fun OptionsBottomSheet(
                     )
                     Spacer(modifier = Modifier.width(16.dp))
                     Text(
-                        text = "Show prices",
+                        text = stringResource(R.string.show_prices),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
@@ -152,7 +154,7 @@ fun OptionsBottomSheet(
                     )
                     Spacer(modifier = Modifier.width(16.dp))
                     Text(
-                        text = "Mark all items",
+                        text = stringResource(R.string.mark_all_items),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
@@ -174,7 +176,7 @@ fun OptionsBottomSheet(
                     )
                     Spacer(modifier = Modifier.width(16.dp))
                     Text(
-                        text = "Unmark all items",
+                        text = stringResource(R.string.unmark_all_items),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
@@ -206,7 +208,7 @@ fun OptionsBottomSheet(
                     )
                     Spacer(modifier = Modifier.width(16.dp))
                     Text(
-                        text = "Delete checked items",
+                        text = stringResource(R.string.delete_checked_items),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.weight(1f)

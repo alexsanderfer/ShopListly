@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -51,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.viewmodel.ShoppingListViewModel
 
 @ExperimentalLayoutApi
@@ -82,7 +84,7 @@ fun NewListScreen(
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = "New List",
+                        text = stringResource(R.string.new_list),
                         style = MaterialTheme.typography.headlineSmall.copy(
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary
@@ -112,7 +114,7 @@ fun NewListScreen(
             OutlinedTextField(
                 value = listName,
                 onValueChange = { listName = it },
-                placeholder = { Text("Name of the list") },
+                placeholder = { Text(stringResource(R.string.name_of_the_list)) },
                 modifier = Modifier
                     .fillMaxWidth(),
                 trailingIcon = { },
@@ -147,11 +149,13 @@ fun NewListScreen(
                                 imageVector = Icons.Default.ErrorOutline,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(22.dp).padding(top = 6.dp)
+                                modifier = Modifier
+                                    .size(22.dp)
+                                    .padding(top = 6.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "Name cannot be empty",
+                                text = stringResource(R.string.no_empty_name),
                                 color = MaterialTheme.colorScheme.error,
                                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                                 modifier = Modifier.padding(top = 6.dp)
@@ -166,7 +170,7 @@ fun NewListScreen(
 
             // Sugestões de nomes populares
             Text(
-                text = "Suggestions:",
+                text = stringResource(R.string.suggestions),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
@@ -189,7 +193,7 @@ fun NewListScreen(
                     else -> {
                         SuggestionChip(
                             onClick = { },
-                            label = { Text("No suggestions available") },
+                            label = { Text(stringResource(R.string.no_suggestions_available)) },
                             colors = SuggestionChipDefaults.suggestionChipColors(
                                 containerColor = MaterialTheme.colorScheme.onError.copy(alpha = 0.3f)
                             )
@@ -226,7 +230,7 @@ fun NewListScreen(
                         .padding(12.dp)
                 ) {
                     Text(
-                        text = "Save",
+                        text = stringResource(R.string.save),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(6.dp),
                         color = if (enable) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant.copy(

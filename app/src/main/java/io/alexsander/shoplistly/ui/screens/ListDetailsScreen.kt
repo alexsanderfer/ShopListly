@@ -44,10 +44,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.data.model.ShoppingItem
 import io.alexsander.shoplistly.data.model.ShoppingList
 import io.alexsander.shoplistly.navigation.Destination
@@ -181,11 +183,11 @@ fun ListDetailsScreen(
                 ) {
                     Icon(
                         Icons.Default.Add,
-                        contentDescription = "Add item",
+                        contentDescription = stringResource(R.string.add_item),
                         modifier = Modifier.size(20.dp)
                     )
                     Text(
-                        "Add Item",
+                        stringResource(R.string.add_item),
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
@@ -220,7 +222,7 @@ fun ListDetailsScreen(
 
                 // Progress Text
                 Text(
-                    text = "${completedCount}/${allItems.size} items completed",
+                    text = stringResource(R.string.items_completed, completedCount, allItems.size),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp)
@@ -259,12 +261,12 @@ fun ListDetailsScreen(
                         )
                     }
                     Text(
-                        text = "No items in this list",
+                        text = stringResource(R.string.list_items_empty),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "Tap the + button to add your first item",
+                        text = stringResource(R.string.add_new_item_in_list),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                     )

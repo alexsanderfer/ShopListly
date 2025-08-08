@@ -30,10 +30,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.rememberNavController
+import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.data.model.ShoppingList
 import io.alexsander.shoplistly.data.model.ShoppingListWithItems
 
@@ -75,7 +77,7 @@ fun EditListModal(
                 }
 
                 Text(
-                    text = "Edit List Name",
+                    text = stringResource(R.string.edit_list_name),
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary
@@ -104,7 +106,7 @@ fun EditListModal(
                     OutlinedTextField(
                         value = editedName,
                         onValueChange = { editedName = it },
-                        label = { Text("List Name") },
+                        label = { Text(stringResource(R.string.list_name)) },
                         modifier = Modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.large,
                         colors = OutlinedTextFieldDefaults.colors(
@@ -133,7 +135,7 @@ fun EditListModal(
                     shape = MaterialTheme.shapes.large,
                     modifier = Modifier.padding(end = 8.dp)
                 ) {
-                    Text("CANCEL")
+                    Text(stringResource(R.string.cancel).uppercase())
                 }
 
                 Button(
@@ -145,7 +147,7 @@ fun EditListModal(
                     shape = MaterialTheme.shapes.large,
                     enabled = editedName.isNotBlank()
                 ) {
-                    Text("SAVE")
+                    Text(stringResource(R.string.save).uppercase())
                 }
             }
 
