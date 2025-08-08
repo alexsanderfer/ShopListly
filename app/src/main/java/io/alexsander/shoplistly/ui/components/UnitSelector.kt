@@ -1,9 +1,12 @@
 package io.alexsander.shoplistly.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
@@ -22,6 +25,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.data.model.MeasurementUnit
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -35,13 +42,11 @@ fun UnitSelector(
 
     // Mapeia as unidades para exibição
     val unitDisplayNames = mapOf(
-        MeasurementUnit.UNIT to "Unit",
-        MeasurementUnit.KILOGRAM to "Kilogram",
-        MeasurementUnit.GRAM to "Gram",
-        MeasurementUnit.LITER to "Liter",
-        MeasurementUnit.MILLILITER to "Milliliter",
-        MeasurementUnit.OUNCE to "Ounce",
-        MeasurementUnit.POUND to "Pound"
+        MeasurementUnit.UNIT to stringResource(R.string.unit),
+        MeasurementUnit.KILOGRAM to stringResource(R.string.kilogram),
+        MeasurementUnit.GRAM to stringResource(R.string.gram),
+        MeasurementUnit.LITER to stringResource(R.string.liter),
+        MeasurementUnit.MILLILITER to stringResource(R.string.milliliter),
     )
 
     Box(modifier = modifier) {
@@ -49,7 +54,7 @@ fun UnitSelector(
             value = unitDisplayNames[selectedUnit] ?: "",
             onValueChange = {},
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Unit") },
+            label = { Text(stringResource(R.string.unit)) },
             readOnly = true,
             trailingIcon = {
                 Icon(
@@ -81,9 +86,10 @@ fun UnitSelector(
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            modifier = Modifier.fillMaxWidth(0.4f)
+            modifier = Modifier.fillMaxWidth(0.4f).fillMaxHeight(0.3f),
+            shape = MaterialTheme.shapes.medium,
         ) {
-            MeasurementUnit.values().forEach { unit ->
+            MeasurementUnit.entries.forEach { unit ->
                 DropdownMenuItem(
                     text = {
                         Text(
