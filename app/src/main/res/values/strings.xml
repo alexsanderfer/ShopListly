@@ -68,6 +68,7 @@
     <string name="milliliter">Milliliter</string>
 
     <!-- Default Categories -->
+    <string name="bakery">Bakery</string>
     <string name="fruits">Fruits</string>
     <string name="vegetables">Vegetables</string>
     <string name="drinks">Drinks</string>
@@ -80,4 +81,6 @@
     <string name="beauty">Beauty</string>
     <string name="pet_supplies">Pet Supplies</string>
     <string name="seafood">Seafood</string>
+    <string name="add_new_category">Create new category</string>
+    <string name="select_category">Select the category</string>
 </resources>

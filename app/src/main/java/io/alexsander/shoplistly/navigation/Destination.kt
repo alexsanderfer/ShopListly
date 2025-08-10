@@ -1,5 +1,6 @@
 package io.alexsander.shoplistly.navigation
 
+import io.alexsander.shoplistly.data.model.Category
 import kotlinx.serialization.Serializable
 
 @Serializable

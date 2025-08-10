@@ -34,10 +34,10 @@ interface CategoryDao {
     suspend fun getCategoryByName(name: String): Category?
 
     @Transaction
-    suspend fun getOrCreateCategory(name: String, color: String): Category {
+    suspend fun getOrCreateCategory(name: String, color: String, icon: String): Category {
         getCategoryByName(name)?.let { return it }
 
-        val newId = insertCategory(Category(name = name, color = color))
+        val newId = insertCategory(Category(name = name, color = color, icon = icon))
         return if (newId != -1L) {
             getCategoryById(newId.toInt())!!
         } else {
@@ -45,20 +45,33 @@ interface CategoryDao {
         }
     }
 
+    @Transaction
+    suspend fun ensureDefaultCategoriesExist(context: Context) {
+        val count = getCategoryCount()
+        if (count == 0) {
+            insertDefaultCategories(context)
+        }
+    }
+
+    @Query("SELECT COUNT(*) FROM categories")
+    suspend fun getCategoryCount(): Int
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertDefaultCategories(context: Context) {
         val defaultCategories = listOf(
-            Category(name = context.getString(R.string.fruits), color = "#FF9800"),
-            Category(name = context.getString(R.string.vegetables), color = "#4CAF50"),
-            Category(name = context.getString(R.string.drinks), color = "#2196F3"),
-            Category(name = context.getString(R.string.meat), color = "#F44336"),
-            Category(name = context.getString(R.string.dairy), color = "#9C27B0"),
-            Category(name = context.getString(R.string.hygiene), color = "#3F51B5"),
-            Category(name = context.getString(R.string.cleaning), color = "#009688"),
-            Category(name = context.getString(R.string.frozen), color = "#00BCD4"),
-            Category(name = context.getString(R.string.healthy), color = "#8BC34A"),
-            Category(name = context.getString(R.string.beauty), color = "#E91E63"),
-            Category(name = context.getString(R.string.pet_supplies), color = "#795548"),
-            Category(name = context.getString(R.string.seafood), color = "#607D8B")
+            Category(name = context.getString(R.string.bakery), color = "#FFD54F", icon = "🍞"),
+            Category(name = context.getString(R.string.fruits), color = "#FF9800", icon = "🍎"),
+            Category(name = context.getString(R.string.vegetables), color = "#4CAF50", icon = "🥬"),
+            Category(name = context.getString(R.string.drinks), color = "#2196F3", icon = "🥤"),
+            Category(name = context.getString(R.string.meat), color = "#F44336", icon = "🐷"),
+            Category(name = context.getString(R.string.dairy), color = "#9C27B0", icon = "🥛"),
+            Category(name = context.getString(R.string.hygiene), color = "#3F51B5", icon = "🧼"),
+            Category(name = context.getString(R.string.cleaning), color = "#009688", icon = "🧹"),
+            Category(name = context.getString(R.string.frozen), color = "#00BCD4", icon = "🍦"),
+            Category(name = context.getString(R.string.healthy), color = "#8BC34A", icon = "🌿"),
+            Category(name = context.getString(R.string.beauty), color = "#E91E63", icon = "💄"),
+            Category(name = context.getString(R.string.pet_supplies), color = "#795548", icon = "🐶"),
+            Category(name = context.getString(R.string.seafood), color = "#607D8B", icon = "🐟"),
         )
         defaultCategories.forEach { insertCategory(it) }
     }

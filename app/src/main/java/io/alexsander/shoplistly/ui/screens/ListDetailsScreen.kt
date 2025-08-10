@@ -71,6 +71,7 @@ fun ListDetailsScreen(
     // Estados existentes
     val list by viewModel.getListById(listId).collectAsState(initial = null)
     val allItems by viewModel.getItemsForList(listId).collectAsState(initial = emptyList())
+    val categories by viewModel.categories.collectAsState()
 
     val progress = calculateListProgress(allItems)
     val completedCount = allItems.count { it.isChecked }
@@ -280,9 +281,12 @@ fun ListDetailsScreen(
                 ) {
                     // Itens não completos
                     items(filteredItems.filter { !it.isChecked }) { item ->
+                        // Obtenha a categoria do item (assumindo que você tem acesso às categorias)
+                        val itemCategory = categories.firstOrNull { it.id == item.categoryId }
+
                         ItemCard(
                             item = item,
-                            category = null,
+                            category = itemCategory,
                             onCheckedChange = { checked ->
                                 viewModel.toggleItemChecked(item)
                             },
@@ -293,7 +297,7 @@ fun ListDetailsScreen(
                                 showEditItemModal = true
                                 itemToEdit = item
                             },
-                            showPrice = true
+                            showPrice = showPrices
                         )
                     }
 
@@ -326,9 +330,11 @@ fun ListDetailsScreen(
 
                         if (showCompletedItems) {
                             items(completedItems) { item ->
+                                val itemCategory = categories.firstOrNull { it.id == item.categoryId }
+
                                 ItemCard(
                                     item = item,
-                                    category = null,
+                                    category = itemCategory,
                                     onCheckedChange = { checked ->
                                         viewModel.toggleItemChecked(item)
                                     },

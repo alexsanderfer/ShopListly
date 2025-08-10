@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -28,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
 import androidx.core.net.toUri
 import coil3.compose.AsyncImage
@@ -60,9 +63,14 @@ fun ItemCard(
         try { Color(it.toColorInt()) } catch (e: Exception) { null }
     } ?: MaterialTheme.colorScheme.surfaceVariant
 
+    if (showPrice) {
+        expanded = true
+    }
+
     Card(
         modifier = Modifier
-            .fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 8.dp),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -114,21 +122,6 @@ fun ItemCard(
                             modifier = Modifier.weight(1f)
                         )
 
-                        // Category chip
-                        category?.let {
-                            Surface(
-                                color = categoryColor.copy(alpha = 0.2f),
-                                shape = MaterialTheme.shapes.small,
-                                modifier = Modifier.padding(start = 8.dp)
-                            ) {
-                                Text(
-                                    text = it.name,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
                     }
 
                     // Quantity and unit
@@ -138,6 +131,31 @@ fun ItemCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 2.dp)
                     )
+                }
+
+                // Category chip - Adicionado antes do ícone de expansão
+                category?.let { cat ->
+                    Surface(
+                        color = categoryColor.copy(alpha = 0.2f),
+                        shape = MaterialTheme.shapes.small,
+                        modifier = Modifier.padding(end = 8.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        ) {
+                            Text(
+                                text = cat.icon ?: "🛒",
+                                fontSize = 14.sp,
+                                modifier = Modifier.padding(end = 4.dp)
+                            )
+                            Text(
+                                text = cat.name,
+                                style = MaterialTheme.typography.labelSmall,
+                                maxLines = 1
+                            )
+                        }
+                    }
                 }
 
                 // Expand button
@@ -164,11 +182,8 @@ fun ItemCard(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-
-
             }
 
-            // Expanded details
             AnimatedVisibility(
                 visible = expanded,
                 enter = expandVertically(),
@@ -179,7 +194,6 @@ fun ItemCard(
                         .fillMaxWidth()
                         .padding(top = 16.dp)
                 ) {
-                    // Price (if available and shown)
                     if (showPrice && item.estimatedPrice != null) {
                         Row(
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -199,7 +213,6 @@ fun ItemCard(
                         Spacer(modifier = Modifier.height(8.dp))
                     }
 
-                    // Action buttons
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End

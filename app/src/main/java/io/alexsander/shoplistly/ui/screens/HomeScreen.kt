@@ -1,5 +1,7 @@
 package io.alexsander.shoplistly.ui.screens
 
+import android.content.ContentValues.TAG
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -54,6 +56,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -89,6 +92,13 @@ fun HomeScreen(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val coroutineScope = rememberCoroutineScope()
     var isSearchItemOpen by remember { mutableStateOf(false) }
+    // Adicione este estado para as categorias
+    val categories by shoppingListViewModel.categories.collectAsState()
+
+    // Verifique se as categorias estão sendo carregadas (opcional)
+    LaunchedEffect(Unit) {
+        Log.d("HomeScreen", "Categorias carregadas: ${categories.size}")
+    }
 
     Scaffold(
         modifier = Modifier,

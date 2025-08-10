@@ -78,7 +78,8 @@
         override suspend fun saveShoppingItem(
             item: ShoppingItem,
             categoryName: String?,
-            categoryColor: String?
+            categoryColor: String,
+            categoryIcon: String
         ) {
             withContext(ioDispatcher) {
                 appDatabase.withTransaction {
@@ -86,21 +87,16 @@
 
                     val normalizedCategoryName = categoryName?.trim()
                     if (!normalizedCategoryName.isNullOrEmpty()) {
-                        // tenta buscar
                         var category = categoryDao.getCategoryByName(normalizedCategoryName)
                         if (category == null) {
-                            // cria nova categoria
+                            // cria nova categoria com os valores recebidos
                             val newCategory = Category(
                                 name = normalizedCategoryName,
-                                color = categoryColor ?: "#000000"
+                                color = categoryColor,
+                                icon = categoryIcon
                             )
                             val newCategoryId = categoryDao.insertCategory(newCategory)
-                            category = if (newCategoryId != -1L) {
-                                categoryDao.getCategoryById(newCategoryId.toInt())!!
-                            } else {
-                                // inserção ignorada (conflito), recupera existente
-                                categoryDao.getCategoryByName(normalizedCategoryName)!!
-                            }
+                            category = categoryDao.getCategoryById(newCategoryId.toInt())!!
                         }
                         categoryId = category.id
                     }

@@ -70,6 +70,7 @@
 
     <!-- Categorias Padrão -->
     <string name="fruits">Frutas</string>
+    <string name="bakery">Padaria</string>
     <string name="vegetables">Verduras</string>
     <string name="drinks">Bebidas</string>
     <string name="meat">Carne</string>
@@ -79,7 +80,9 @@
     <string name="frozen">Congelados</string>
     <string name="healthy">Saudável</string>
     <string name="beauty">Beleza</string>
-    <string name="pet_supplies">Pet</string>
+    <string name="pet_supplies">Cuidados com o Pet</string>
     <string name="seafood">Frutos do Mar</string>
+    <string name="add_new_category">Crie uma nova categoria</string>
+    <string name="select_category">Selecione a categoria</string>
 
 </resources>

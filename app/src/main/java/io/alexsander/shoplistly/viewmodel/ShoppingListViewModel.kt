@@ -1,5 +1,6 @@
 package io.alexsander.shoplistly.viewmodel
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.runtime.getValue
@@ -21,7 +22,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import androidx.compose.runtime.State
+import dagger.hilt.android.qualifiers.ApplicationContext
 import io.alexsander.shoplistly.data.DeepSeekRepository
+import io.alexsander.shoplistly.data.dao.CategoryDao
 import io.alexsander.shoplistly.data.dao.ShoppingItemDao
 import io.alexsander.shoplistly.data.dao.ShoppingListDao
 import io.alexsander.shoplistly.data.model.ShoppingListWithItems
@@ -30,15 +33,18 @@ import kotlinx.coroutines.flow.StateFlow
 
 @HiltViewModel
 class ShoppingListViewModel @Inject constructor(
+    @param:ApplicationContext private val appContext: Context,
     private val repository: ShoppingListRepository,
+    private val categoryDao: CategoryDao,
     private val itemsRepository: ItemsRepository,
     private val categoryRepository: CategoryRepository,
     private val chatGptRepository: DeepSeekRepository,
     private val shoppingItemDao: ShoppingItemDao,
-    private val shoppingListDao: ShoppingListDao
+    private val shoppingListDao: ShoppingListDao,
 ) : ViewModel() {
 
     private val _suggestions = mutableStateOf<List<String>>(emptyList())
+
     val suggestions: State<List<String>> = _suggestions
 
     private var fetchedOnce = false
@@ -52,6 +58,20 @@ class ShoppingListViewModel @Inject constructor(
             if (newSuggestions.isNotEmpty()) {
                 _suggestions.value = newSuggestions
             }
+        }
+    }
+
+    // Adicione este StateFlow para as categorias
+    val categories: StateFlow<List<Category>> = categoryDao.getAllCategories()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
+    init {
+        viewModelScope.launch {
+            categoryDao.ensureDefaultCategoriesExist(appContext)
         }
     }
 
@@ -109,25 +129,30 @@ class ShoppingListViewModel @Inject constructor(
 
     fun duplicateList(original: ShoppingListWithItems) {
         viewModelScope.launch {
-            val newName = "${original.list.name} (copy)"
-            val newList = original.list.copy(
-                id = 0,
-                name = newName,
-                completedItems = 0,
-                position = original.list.position - 1,
-            )
-
-            val newListIdLong = repository.insertList(newList)
-            val newListId = newListIdLong.toInt()
-
-            original.items.forEach { item ->
-                val duplicatedItem = item.copy(
-                    id = 0,
-                    listId = newListId,
-                    createdAt = System.currentTimeMillis(),
-                    isChecked = false,
+            try {
+                val newName = "${original.list.name} (copy)"
+                val newList = original.list.copy(
+                    id = 0, // 0 para inserir como novo registro
+                    name = newName,
+                    completedItems = 0,
+                    totalItems = original.items.size,
+                    position = allLists.value.size // Posição no final
                 )
-                shoppingItemDao.insertItem(duplicatedItem)
+
+                val newListId = repository.insertList(newList).toInt()
+
+                original.items.forEach { item ->
+                    itemsRepository.insertItem(
+                        item.copy(
+                            id = 0,
+                            listId = newListId,
+                            createdAt = System.currentTimeMillis(),
+                            isChecked = false
+                        )
+                    )
+                }
+            } catch (e: Exception) {
+                // Tratar erro adequadamente (log, mostrar para usuário, etc.)
             }
         }
     }
@@ -139,11 +164,8 @@ class ShoppingListViewModel @Inject constructor(
     }
 
     // Get item by ID
-    fun getItemById(itemId: Int): ShoppingItem? {
-        viewModelScope.launch {
-            itemsRepository.getItemById(itemId)
-        }
-        return null
+    suspend fun getItemById(itemId: Int): ShoppingItem? {
+        return itemsRepository.getItemById(itemId)
     }
 
     // get items marked as checked
@@ -173,6 +195,7 @@ class ShoppingListViewModel @Inject constructor(
         )
     }
 
+
     // Modifique estes métodos existentes:
     fun addItemToList(listId: Int, itemName: String) {
         viewModelScope.launch {
@@ -181,6 +204,7 @@ class ShoppingListViewModel @Inject constructor(
                 listId = listId
             )
             shoppingItemDao.insertItem(newItem)
+            updateListCounters(listId)
         }
     }
 

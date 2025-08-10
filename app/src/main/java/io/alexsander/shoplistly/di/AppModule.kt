@@ -1,5 +1,6 @@
 package io.alexsander.shoplistly.di
 
+import android.app.Application
 import android.content.Context
 import androidx.room.Room
 import dagger.Module
@@ -78,6 +79,11 @@ object AppModule {
     @Provides
     fun provideCategoryRepository(categoryDao: CategoryDao): CategoryRepository {
         return CategoryRepositoryImpl(categoryDao)
+    }
+
+    @Provides
+    fun provideContext(application: Application): Context {
+        return application.applicationContext
     }
 
 }

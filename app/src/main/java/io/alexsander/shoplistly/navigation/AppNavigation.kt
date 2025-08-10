@@ -60,7 +60,7 @@ fun AppNavigation(
             val args = backStackEntry.toRoute<Destination.AddItem>()
             ItemEditorScreen(
                 listId = args.listId,
-                navController = navController
+                navController = navController,
             )
         }
     }
