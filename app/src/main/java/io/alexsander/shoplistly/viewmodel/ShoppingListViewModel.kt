@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import androidx.compose.runtime.State
-import io.alexsander.shoplistly.data.ChatGptRepository
+import io.alexsander.shoplistly.data.DeepSeekRepository
 import io.alexsander.shoplistly.data.dao.ShoppingItemDao
 import io.alexsander.shoplistly.data.dao.ShoppingListDao
 import io.alexsander.shoplistly.data.model.ShoppingListWithItems
@@ -33,7 +33,7 @@ class ShoppingListViewModel @Inject constructor(
     private val repository: ShoppingListRepository,
     private val itemsRepository: ItemsRepository,
     private val categoryRepository: CategoryRepository,
-    private val chatGptRepository: ChatGptRepository,
+    private val chatGptRepository: DeepSeekRepository,
     private val shoppingItemDao: ShoppingItemDao,
     private val shoppingListDao: ShoppingListDao
 ) : ViewModel() {

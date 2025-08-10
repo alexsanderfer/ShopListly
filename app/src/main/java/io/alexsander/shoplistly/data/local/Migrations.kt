@@ -7,6 +7,5 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.migration.AutoMigrationSpec
 
-
 @ProvidedAutoMigrationSpec
 interface AutoMigrationSpec : AutoMigrationSpec

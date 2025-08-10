@@ -13,14 +13,14 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
-private const val OPENAI_URL = "https://api.openai.com/v1/chat/completions"
+private const val DEEPSEEK_URL = "https://api.deepseek.com" // Verify correct endpoint
 
 @Serializable
 data class ChatMessage(val role: String, val content: String)
 
 @Serializable
 data class ChatCompletionRequest(
-    val model: String,
+    val model: String = "deepseek-chat", // DeepSeek model name
     val messages: List<ChatMessage>,
     val temperature: Double = 0.5,
     val max_tokens: Int = 60,
@@ -35,7 +35,7 @@ data class ChatCompletionResponse(
     val choices: List<ChoiceWrapper>
 )
 
-class ChatGptRepository(
+class DeepSeekRepository(
     private val apiKey: String
 ) {
     private val client = OkHttpClient()
@@ -44,15 +44,14 @@ class ChatGptRepository(
     suspend fun fetchListNameSuggestions(existingNames: List<String>): List<String> = withContext(Dispatchers.IO) {
         try {
             val prompt = buildString {
-                append("Sugira 3 nomes curtos e criativos para uma nova lista de compras. ")
+                append("Suggest 3 short and creative names for a new shopping list. ")
                 if (existingNames.isNotEmpty()) {
-                    append("Evite nomes parecidos com: ${existingNames.joinToString(", ")}. ")
+                    append("Avoid names similar to: ${existingNames.joinToString(", ")}. ")
                 }
-                append("Retorne a resposta em JSON no formato {\"names\": [\"nome1\",\"nome2\",\"nome3\"]} e nada mais.")
+                append("Return the response in JSON format {\"names\": [\"name1\",\"name2\",\"name3\"]} and nothing else.")
             }
 
             val requestBodyObj = ChatCompletionRequest(
-                model = "gpt-3.5-turbo",
                 messages = listOf(ChatMessage("user", prompt)),
                 temperature = 0.5,
                 max_tokens = 100
@@ -62,33 +61,34 @@ class ChatGptRepository(
             val mediaType = "application/json; charset=utf-8".toMediaType()
             val requestBody = bodyString.toRequestBody(mediaType)
             val request = Request.Builder()
-                .url(OPENAI_URL)
+                .url(DEEPSEEK_URL)
                 .post(requestBody)
                 .addHeader("Authorization", "Bearer $apiKey")
+                .addHeader("Content-Type", "application/json")
                 .build()
 
             val response = client.newCall(request).execute()
             val respBody = response.body?.string().orEmpty()
 
-            // log bruto para debug (remova em produção)
-            android.util.Log.d("ChatGptRepository", "raw response: $respBody")
+            // Debug log (remove in production)
+            android.util.Log.d("DeepSeekRepository", "raw response: $respBody")
 
             if (!response.isSuccessful) {
-                android.util.Log.e("ChatGptRepository", "OpenAI error: ${response.code} / $respBody")
+                android.util.Log.e("DeepSeekRepository", "DeepSeek error: ${response.code} / $respBody")
                 return@withContext emptyList()
             }
 
             val completion = json.decodeFromString(ChatCompletionResponse.serializer(), respBody)
             val content = completion.choices.firstOrNull()?.message?.content.orEmpty()
 
-            // Tenta desserializar JSON { "names": [...] }
+            // Try to parse JSON { "names": [...] }
             return@withContext try {
                 val parsed = Json.parseToJsonElement(content).jsonObject["names"]
                 val list = parsed?.jsonArray?.mapNotNull { it.jsonPrimitive.contentOrNull } ?: emptyList()
                 list.filter { it.isNotBlank() }.take(3)
             } catch (e: Exception) {
-                // fallback: quebra por vírgula
-                android.util.Log.w("ChatGptRepository", "fallback parsing, reason: ${e.message}")
+                // Fallback: split by commas
+                android.util.Log.w("DeepSeekRepository", "fallback parsing, reason: ${e.message}")
                 content
                     .split(",", "\n")
                     .map { it.trim().trim('"', '\'') }
@@ -96,9 +96,8 @@ class ChatGptRepository(
                     .take(3)
             }
         } catch (e: Exception) {
-            android.util.Log.e("ChatGptRepository", "exception fetching suggestions", e)
+            android.util.Log.e("DeepSeekRepository", "exception fetching suggestions", e)
             emptyList()
         }
     }
-
 }
