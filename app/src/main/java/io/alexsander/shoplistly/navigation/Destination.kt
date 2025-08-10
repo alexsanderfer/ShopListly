@@ -18,6 +18,12 @@ sealed class Destination {
     object NewList : Destination()
 
     @Serializable
+    object SelectCategory : Destination()
+
+    @Serializable
+    object AddCategory : Destination()
+
+    @Serializable
     data class ListDetails(val listId: Int, val itemId: List<Int>? = null) : Destination()
 
     @Serializable

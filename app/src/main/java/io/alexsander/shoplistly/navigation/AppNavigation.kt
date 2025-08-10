@@ -63,5 +63,39 @@ fun AppNavigation(
                 navController = navController,
             )
         }
+
+        composable<Destination.SelectCategory> { backStackEntry ->
+            // Se você precisar de argumentos, pode acessá-los assim:
+            // val args = backStackEntry.toRoute<Destination.SelectCategory>()
+
+            SelectCategoryScreen(
+                navController = navController,
+                onCategorySelected = { selectedCategory ->
+                    // Lógica quando uma categoria é selecionada
+                    // Por exemplo, você pode querer navegar de volta com o resultado
+                    navController.previousBackStackEntry?.savedStateHandle?.set(
+                        "selected_category",
+                        selectedCategory
+                    )
+                    navController.navigateUp()
+                },
+                selectedCategory = navController.previousBackStackEntry
+                    ?.savedStateHandle
+                    ?.get<String>("selected_category") ?: "",
+            )
+        }
+
+        composable<Destination.AddCategory> { backStackEntry ->
+            AddCategoryScreen(
+                navController = navController,
+                onCategoryAdded = { categoryName ->
+                    navController.previousBackStackEntry?.savedStateHandle?.set(
+                        "selected_category",
+                        categoryName
+                    )
+                }
+            )
+        }
+
     }
 }

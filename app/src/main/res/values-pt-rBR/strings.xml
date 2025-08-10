@@ -84,5 +84,11 @@
     <string name="seafood">Frutos do Mar</string>
     <string name="add_new_category">Crie uma nova categoria</string>
     <string name="select_category">Selecione a categoria</string>
+    <string name="category_name">Nome da categoria</string>
+    <string name="new_category">Nova categoria</string>
+
+    <!-- Mensagens de Erro -->
+    <string name="error_when_creating_category">Erro ao criar a categoria: %1$s</string>
+    <string name="category_name_is_mandatory">O nome da categoria não pode ser em branco</string>
 
 </resources>

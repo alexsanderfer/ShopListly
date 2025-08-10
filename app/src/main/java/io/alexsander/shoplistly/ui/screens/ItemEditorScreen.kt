@@ -93,12 +93,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.asFlow
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.data.model.Category
 import io.alexsander.shoplistly.data.model.MeasurementUnit
 import io.alexsander.shoplistly.data.model.ShoppingItem
+import io.alexsander.shoplistly.navigation.Destination
 import io.alexsander.shoplistly.ui.components.ImageSourceModal
 import io.alexsander.shoplistly.ui.components.UnitSelector
 import io.alexsander.shoplistly.utils.emojiList
@@ -123,7 +125,6 @@ fun ItemEditorScreen(
     val scope = rememberCoroutineScope()
     val scaffoldState = rememberBottomSheetScaffoldState()
     val saveState by viewModel.saveState.collectAsState()
-
 
     // Estados (mantidos os mesmos)
     var itemName by remember { mutableStateOf("") }
@@ -277,6 +278,16 @@ fun ItemEditorScreen(
         }
     }
 
+    LaunchedEffect(Unit) {
+        navController.currentBackStackEntry?.savedStateHandle?.getLiveData<String>("selected_category")
+            ?.asFlow()
+            ?.collect { category ->
+                if (category != null) {
+                    itemCategory = category
+                }
+            }
+    }
+
     val screenTitle =
         if (itemId == null) stringResource(R.string.add_item) else stringResource(R.string.edit_item)
 
@@ -341,7 +352,8 @@ fun ItemEditorScreen(
 
                     // Obter a categoria existente ou gerar uma nova cor e ícone
                     val existingCategory = categories.find { it.name == itemCategory }
-                    val categoryColor = existingCategory?.color ?: "#${"%06x".format(Random.nextInt(0xFFFFFF))}"
+                    val categoryColor =
+                        existingCategory?.color ?: "#${"%06x".format(Random.nextInt(0xFFFFFF))}"
                     val categoryIcon = existingCategory?.icon ?: "🛒"
 
                     val item = ShoppingItem(
@@ -438,7 +450,13 @@ fun ItemEditorScreen(
                 )
 
                 Button(
-                    onClick = { showCategoryModal = true },
+                    onClick = {
+                        navController.currentBackStackEntry?.savedStateHandle?.set(
+                            "current_category",
+                            itemCategory
+                        )
+                        navController.navigate(Destination.SelectCategory)
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 12.dp),
@@ -786,184 +804,8 @@ fun ItemEditorScreen(
             }
         }
 
-        // Category Selection Modal
-        if (showCategoryModal) {
-            val categories by viewModel.categories.collectAsState(initial = emptyList())
-            var newCategoryName by remember { mutableStateOf("") }
-            val context = LocalContext.current
-            val scope = rememberCoroutineScope()
-
-            ModalBottomSheet(
-                onDismissRequest = { showCategoryModal = false },
-                sheetState = rememberModalBottomSheetState()
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                        .navigationBarsPadding()
-                ) {
-                    // Título
-                    Text(
-                        text = stringResource(R.string.select_category),
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.padding(bottom = 16.dp)
-                    )
-
-                    // Lista de categorias
-                    LazyColumn(
-                        modifier = Modifier.heightIn(max = 500.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(categories) { category ->
-                            CategoryItem(
-                                category = category,
-                                isSelected = category.name == itemCategory,
-                                onSelect = {
-                                    itemCategory = category.name
-                                    showCategoryModal = false
-                                },
-                                modifier = Modifier.padding(horizontal = 8.dp)
-                            )
-                        }
-                    }
-
-                    // Divisor
-                    Spacer(modifier = Modifier.height(8.dp))
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        // Campo para inserir o emoji
-                        Button(
-                            onClick = { showEmojiPicker = true },
-                            modifier = Modifier.size(60.dp),
-                            shape = CircleShape,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant
-                            )
-                        ) {
-                            Text(
-                                text = selectedIcon.ifEmpty { "?" },
-                                fontSize = 24.sp
-                            )
-                        }
-
-                        OutlinedTextField(
-                            value = newCategoryName,
-                            onValueChange = { newCategoryName = it },
-                            modifier = Modifier.weight(1f),
-                            label = { Text(stringResource(R.string.add_new_category)) },
-                            singleLine = true,
-                            isError = newCategoryName.isNotBlank() &&
-                                    categories.any {
-                                        it.name.equals(
-                                            newCategoryName,
-                                            ignoreCase = true
-                                        )
-                                    },
-                            supportingText = {
-                                if (newCategoryName.isNotBlank() &&
-                                    categories.any {
-                                        it.name.equals(
-                                            newCategoryName,
-                                            ignoreCase = true
-                                        )
-                                    }
-                                ) {
-                                    Text("Esta categoria já existe")
-                                }
-                            },
-                            trailingIcon = {
-                                if (newCategoryName.isNotBlank()) {
-                                    IconButton(
-                                        onClick = {
-                                            if (categories.none {
-                                                    it.name.equals(
-                                                        newCategoryName,
-                                                        ignoreCase = true
-                                                    )
-                                                }) {
-                                                scope.launch {
-                                                    try {
-                                                        val newCategory = Category(
-                                                            name = newCategoryName,
-                                                            color = "#${"%06x".format(Random.nextInt(0xFFFFFF))}",
-                                                            icon = selectedIcon
-                                                        )
-                                                        viewModel.addCategory(newCategory)
-                                                        itemCategory = newCategoryName
-                                                        newCategoryName = ""
-                                                        selectedIcon =
-                                                            "🛒" // Reset para o ícone padrão
-                                                        showCategoryModal = false
-                                                    } catch (e: Exception) {
-                                                        Toast.makeText(
-                                                            context,
-                                                            "Erro ao criar categoria: ${e.message}",
-                                                            Toast.LENGTH_SHORT
-                                                        ).show()
-                                                    }
-                                                }
-                                            }
-                                        },
-                                        enabled = newCategoryName.isNotBlank() &&
-                                                !categories.any {
-                                                    it.name.equals(
-                                                        newCategoryName,
-                                                        ignoreCase = true
-                                                    )
-                                                }
-                                    ) {
-                                        Icon(Icons.Default.Add, contentDescription = "Add")
-                                    }
-                                }
-                            }
-                        )
-                    }
-                }
-            }
-        }
-
-        if (showEmojiPicker) {
-            AlertDialog(
-                onDismissRequest = { showEmojiPicker = false },
-                title = { Text("Selecione um emoji") },
-                text = {
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(5),
-                        modifier = Modifier.height(300.dp)
-                    ) {
-                        items(emojiList) { emoji ->
-                            Text(
-                                text = emoji,
-                                fontSize = 30.sp,
-                                modifier = Modifier
-                                    .padding(8.dp)
-                                    .clickable {
-                                        selectedIcon = emoji
-                                        showEmojiPicker = false
-                                    }
-                            )
-                        }
-                    }
-                },
-                confirmButton = {
-                    TextButton(
-                        onClick = { showEmojiPicker = false }
-                    ) {
-                        Text("Fechar")
-                    }
-                }
-            )
-        }
-
     }
 }
-
 
 @Composable
 fun ItemImageAvatar(

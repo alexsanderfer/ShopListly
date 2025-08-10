@@ -83,4 +83,10 @@
     <string name="seafood">Seafood</string>
     <string name="add_new_category">Create new category</string>
     <string name="select_category">Select the category</string>
+    <string name="category_name">Category name</string>
+    <string name="new_category">New category</string>
+
+    <!-- Error Messages -->
+    <string name="error_when_creating_category">Error when creating category: %1$s</string>
+    <string name="category_name_is_mandatory">The name of the category is mandatory</string>
 </resources>
