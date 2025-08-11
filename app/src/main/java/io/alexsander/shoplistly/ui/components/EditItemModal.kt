@@ -335,16 +335,4 @@ fun EditItemModal(
             }
         }
     }
-
-    // Modal de Categorias
-    if (openCategoriesModal) {
-        CategoriesModal(
-            categories = categories,
-            onDismissRequest = { openCategoriesModal = false },
-            onCategorySelected = { category ->
-                selectedCategory = category
-                openCategoriesModal = false
-            }
-        )
-    }
 }

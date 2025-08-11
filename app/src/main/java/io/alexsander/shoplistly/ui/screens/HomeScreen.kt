@@ -66,6 +66,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -92,13 +93,6 @@ fun HomeScreen(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val coroutineScope = rememberCoroutineScope()
     var isSearchItemOpen by remember { mutableStateOf(false) }
-    // Adicione este estado para as categorias
-    val categories by shoppingListViewModel.categories.collectAsState()
-
-    // Verifique se as categorias estão sendo carregadas (opcional)
-    LaunchedEffect(Unit) {
-        Log.d("HomeScreen", "Categorias carregadas: ${categories.size}")
-    }
 
     Scaffold(
         modifier = Modifier,
@@ -119,11 +113,7 @@ fun HomeScreen(
                     Icon(
                         Icons.Default.Add,
                         contentDescription = stringResource(R.string.save),
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Text(
-                        stringResource(R.string.new_list),
-                        style = MaterialTheme.typography.labelLarge
+                        modifier = Modifier.size(36.dp)
                     )
                 }
             }
@@ -148,23 +138,10 @@ fun HomeScreen(
                         )
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Info,
+                            painter = painterResource(id = R.drawable.no_ads_icon),
                             contentDescription = stringResource(R.string.back)
                         )
                     }
-
-                    IconButton(
-                        onClick = { },
-                        colors = IconButtonDefaults.iconButtonColors(
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.MoreVert,
-                            contentDescription = stringResource(R.string.back)
-                        )
-                    }
-
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,

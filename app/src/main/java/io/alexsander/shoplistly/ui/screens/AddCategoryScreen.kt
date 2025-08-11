@@ -30,8 +30,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -54,33 +57,47 @@ import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
-private val defaultEmojis = listOf(
-    "🏷️", "🍷", "🐾", "👶", "🥕", "🧴", "🍴", "💻", "🍞", "🥫", "☕", "📍", "❄️",
-    "🧀", "🧊", "💖", "🥖", "🌶️", "🐟", "🥒", "🍎", "👕", "🛠️", "🌿", "✏️", "🥚", "🛒"
-)
-
-private val popularEmojis = listOf(
-    "😄", "😂", "😆", "🤣", "😊", "😌", "😉", "😍", "🥰", "😘", "😋", "🙂", "🙃", "🤗",
-    "🤭", "🤫", "🤐", "😬", "🤪", "😜", "🤓", "😎", "🤑", "🤠", "🥸", "🤡", "🥳", "😇",
-    "🤯", "😳", "🥺", "😢", "😭", "😤", "😠", "🤬", "😱", "😨", "😰", "😥", "😓", "🤔"
-)
-
 @ExperimentalMaterial3Api
 @Composable
 fun AddCategoryScreen(
     navController: NavController,
     viewModel: ShoppingViewModel = hiltViewModel(),
-    onCategoryAdded: (String) -> Unit
+    onCategoryAdded: (String) -> Unit,
+    categoryId: Int? = null,
 ) {
     var categoryName by remember { mutableStateOf("") }
     var selectedEmoji by remember { mutableStateOf("🛒") }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
+    val category by produceState<Category?>(initialValue = null) {
+        if (categoryId != null) {
+            value = viewModel.getCategoryById(categoryId)
+        }
+    }
+
+    LaunchedEffect(category) {
+        category?.let { cat ->
+            categoryName = cat.name
+            selectedEmoji = cat.icon
+        }
+    }
+
+
+    val popularEmojis by viewModel.getPopularEmojis.collectAsState(initial = emptyList())
+    val defaultEmojis by viewModel.getDefaultEmojis.collectAsState(initial = emptyList())
+
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.new_category)) },
+                title = {
+                    Text(
+                        if (category != null) stringResource(R.string.edit_category) else stringResource(
+                            R.string.add_new_category
+                        )
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
@@ -98,7 +115,7 @@ fun AddCategoryScreen(
                 value = categoryName,
                 onValueChange = { categoryName = it },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Nome") },
+                label = { Text(stringResource(R.string.category_name)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 leadingIcon = {
@@ -108,18 +125,20 @@ fun AddCategoryScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
 
+            // CORRECTED PART
             EmojiSection(
-                title = "Padrão",
-                emojis = defaultEmojis, // Usando a constante
+                title = stringResource(R.string.general),
+                emojis = defaultEmojis.map { it.emoji }, // Extract the string from the Emoji object
                 selectedEmoji = selectedEmoji,
                 onEmojiSelect = { selectedEmoji = it }
             )
 
             Spacer(modifier = Modifier.height(24.dp))
 
+            // CORRECTED PART
             EmojiSection(
                 title = "Popular",
-                emojis = popularEmojis, // Usando a constante
+                emojis = popularEmojis.map { it.emoji }, // Extract the string from the Emoji object
                 selectedEmoji = selectedEmoji,
                 onEmojiSelect = { selectedEmoji = it },
                 modifier = Modifier.weight(1f)
@@ -129,25 +148,59 @@ fun AddCategoryScreen(
                 onClick = {
                     scope.launch {
                         try {
-                            val newCategory = Category(
-                                name = categoryName,
-                                // OTIMIZAÇÃO 2: Forma mais robusta de gerar a cor hexadecimal
-                                color = String.format("#%06X", Random.nextInt(0xFFFFFF + 1)),
-                                icon = selectedEmoji
-                            )
-                            viewModel.addCategory(newCategory)
-                            onCategoryAdded(newCategory.name)
+                            if (category == null) {
+                                // Lógica para ADICIONAR nova categoria
+                                val newCategory = Category(
+                                    name = categoryName,
+                                    color = String.format("#%06X", Random.nextInt(0xFFFFFF + 1)),
+                                    icon = selectedEmoji,
+                                    isCustom = true // Marcamos como categoria personalizada
+                                )
+                                viewModel.addCategory(newCategory)
+                                onCategoryAdded(newCategory.name)
+                                Toast.makeText(
+                                    context,
+                                    "Categoria adicionada com sucesso",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            } else {
+                                // Lógica para EDITAR categoria existente
+                                val updatedCategory = category!!.copy(
+                                    name = categoryName,
+                                    icon = selectedEmoji,
+                                    // Mantemos a cor original ou pode permitir edição
+                                    color = category!!.color
+                                )
+                                viewModel.updateCategory(updatedCategory)
+                                onCategoryAdded(updatedCategory.name)
+                                Toast.makeText(
+                                    context,
+                                    "Categoria atualizada com sucesso",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
                             navController.popBackStack()
                         } catch (e: Exception) {
-                            Toast.makeText(context, "Erro: ${e.message}", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(
+                                context,
+                                "Erro: ${e.message ?: "Ocorreu um erro"}",
+                                Toast.LENGTH_SHORT
+                            ).show()
                         }
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = categoryName.isNotBlank()
             ) {
-                Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(20.dp))
-                Text("Salvar", modifier = Modifier.padding(start = 8.dp))
+                Icon(
+                    Icons.Default.Check,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
+                Text(
+                    text = if (category == null) "Adicionar" else "Salvar",
+                    modifier = Modifier.padding(start = 8.dp)
+                )
             }
         }
     }

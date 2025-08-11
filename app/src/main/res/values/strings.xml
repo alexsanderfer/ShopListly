@@ -68,6 +68,8 @@
     <string name="milliliter">Milliliter</string>
 
     <!-- Default Categories -->
+    <string name="general">General</string>
+    <string name="my_categories">My Categories</string>
     <string name="bakery">Bakery</string>
     <string name="fruits">Fruits</string>
     <string name="vegetables">Vegetables</string>
@@ -108,4 +110,9 @@
     <!-- Error Messages -->
     <string name="error_when_creating_category">Error when creating category: %1$s</string>
     <string name="category_name_is_mandatory">The name of the category is mandatory</string>
+
+    <!-- Editing operations and category deletion -->
+    <string name="edit_category">Edit Category</string>
+    <string name="delete_category">Delete category</string>
+
 </resources>

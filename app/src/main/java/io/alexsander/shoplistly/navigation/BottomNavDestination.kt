@@ -29,5 +29,5 @@ object SettingsDestination : BottomNavDestination {
 val bottomNavItems = listOf(
     HomeDestination,
     CategoriesDestination,
-    SettingsDestination
+    //SettingsDestination
 )

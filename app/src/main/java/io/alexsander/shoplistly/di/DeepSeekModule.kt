@@ -15,7 +15,7 @@ object DeepSeekModule {
     @Provides
     @Singleton
     fun provideDeepSeekRepository(): DeepSeekRepository {
-        val apiKey = "sk-bd33ef6705084190a4024cdd08057d19" // TODO: Move to secure storage
+        val apiKey = "" // TODO: Move to secure storage
         return DeepSeekRepository(apiKey)
     }
 }

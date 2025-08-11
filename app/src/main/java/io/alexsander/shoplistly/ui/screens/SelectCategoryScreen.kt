@@ -64,6 +64,9 @@ import androidx.navigation.NavController
 import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.data.model.Category
 import io.alexsander.shoplistly.navigation.Destination
+import io.alexsander.shoplistly.ui.components.ActionsBottomSheet
+import io.alexsander.shoplistly.ui.components.CategoriesModalBottomSheet
+import io.alexsander.shoplistly.ui.components.CategoryItem
 import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
 import kotlinx.coroutines.launch
 import kotlin.random.Random
@@ -83,13 +86,19 @@ fun SelectCategoryScreen(
     var selectedTabIndex by remember { mutableIntStateOf(0) }
     val customCategories by viewModel.customCategories.collectAsState(initial = emptyList())
 
+    var showCategoryModal by remember { mutableStateOf(false) }
+    var selectedCategoryForModal by remember { mutableStateOf<Category?>(null) }
+
     val sortedCategories = if (isSortedAlphabetically) {
         categories.sortedBy { it.name }
     } else {
         categories
     }
 
-    val tabTitles = listOf("Geral", "Personalizadas")
+    val tabTitles = listOf(
+        stringResource(R.string.general).uppercase(),
+        stringResource(R.string.my_categories).uppercase()
+    )
 
     Scaffold(
         modifier = modifier,
@@ -228,7 +237,11 @@ fun SelectCategoryScreen(
                                 category = category,
                                 isSelected = category.name == selectedCategory,
                                 onSelect = { onCategorySelected(category.name) },
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                                onMenuClick = {
+                                    selectedCategoryForModal = category
+                                    showCategoryModal = true
+                                },
                             )
                         }
                     }
@@ -275,11 +288,40 @@ fun SelectCategoryScreen(
                                     category = category,
                                     isSelected = category.name == selectedCategory,
                                     onSelect = { onCategorySelected(category.name) },
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                                    modifier = Modifier
+                                        .padding(
+                                            horizontal = 16.dp,
+                                            vertical = 8.dp,
+                                        )
+/*                                        .clickable {
+                                            selectedCategoryForModal = category
+                                            showCategoryModal = true
+                                        },*/,
+                                    onMenuClick = {
+                                        selectedCategoryForModal = category
+                                        showCategoryModal = true
+                                    }
                                 )
                             }
                         }
                     }
+                }
+            }
+
+            if (showCategoryModal) {
+                selectedCategoryForModal?.let { category ->
+                    CategoriesModalBottomSheet(
+                        category = category,
+                        onEditClick = {
+                            navController.navigate(Destination.EditCategory(category.id))
+                            showCategoryModal = false
+                        },
+                        onDeleteClick = {
+                            viewModel.deleteCategory(category)
+                            showCategoryModal = false
+                        },
+                        onDismissRequest = { showCategoryModal = false }
+                    )
                 }
             }
         }

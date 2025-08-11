@@ -101,7 +101,6 @@ interface CategoryDao {
         defaultCategories.forEach { insertCategory(it) }
     }
 
-    // CategoryDao.kt
     @Query("SELECT * FROM categories WHERE isCustom = 1")
     fun getCustomCategories(): Flow<List<Category>>
 

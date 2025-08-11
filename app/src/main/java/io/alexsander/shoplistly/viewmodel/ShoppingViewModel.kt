@@ -45,6 +45,21 @@ class ShoppingViewModel @Inject constructor(
         }
     }
 
+    val getPopularEmojis = emojiRepository.getPopularEmojis()
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            emptyList()
+        )
+
+    val getDefaultEmojis = emojiRepository.getDefaultEmojis()
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            emptyList()
+        )
+
+
     // Estados da UI
     private val _saveState = MutableStateFlow<SaveItemUiState>(SaveItemUiState.Idle)
     val saveState: StateFlow<SaveItemUiState> = _saveState.asStateFlow()
@@ -106,6 +121,10 @@ class ShoppingViewModel @Inject constructor(
         repository.addCategory(customCategory)
     }
 
+    suspend fun getCategoryById(id: Int): Category? {
+        return repository.getCategoryById(id)
+    }
+
     fun updateCategory(category: Category) = viewModelScope.launch {
         repository.updateCategory(category)
     }
@@ -165,7 +184,6 @@ class ShoppingViewModel @Inject constructor(
 
     // Métodos auxiliares (mantidos por compatibilidade)
     suspend fun getItemById(itemId: Int) = repository.getItemById(itemId)
-    suspend fun getCategoryById(id: Int) = repository.getCategoryById(id)
     suspend fun getCategoryByName(name: String) = repository.getCategoryByName(name)
 
     val customCategories = repository.getCustomCategories()

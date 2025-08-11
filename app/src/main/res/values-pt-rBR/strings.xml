@@ -69,6 +69,8 @@
     <string name="milliliter">Mililitro</string>
 
     <!-- Categorias Padrão -->
+    <string name="general">Geral</string>
+    <string name="my_categories">Minhas Categorias</string>
     <string name="fruits">Frutas</string>
     <string name="bakery">Padaria</string>
     <string name="vegetables">Verduras</string>
@@ -109,5 +111,9 @@
     <!-- Mensagens de Erro -->
     <string name="error_when_creating_category">Erro ao criar a categoria: %1$s</string>
     <string name="category_name_is_mandatory">O nome da categoria não pode ser em branco</string>
+
+    <!-- Operações de Edição e Deleção de Categorias -->
+    <string name="edit_category">Edit Category</string>
+    <string name="delete_category">Delete category</string>
 
 </resources>

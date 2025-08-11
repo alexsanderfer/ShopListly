@@ -24,6 +24,9 @@ sealed class Destination {
     object AddCategory : Destination()
 
     @Serializable
+    data class EditCategory(val categoryId: Int) : Destination()
+
+    @Serializable
     data class ListDetails(val listId: Int, val itemId: List<Int>? = null) : Destination()
 
     @Serializable

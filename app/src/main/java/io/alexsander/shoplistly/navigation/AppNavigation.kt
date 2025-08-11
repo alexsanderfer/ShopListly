@@ -37,7 +37,19 @@ fun AppNavigation(
         }
 
         composable<Destination.Categories> {
-            CategoriesScreen(navController = navController)
+            CategoriesScreen(
+                navController = navController,
+                onCategorySelected = { selectedCategory ->
+                    navController.previousBackStackEntry?.savedStateHandle?.set(
+                        "selected_category",
+                        selectedCategory
+                    )
+                    navController.navigateUp()
+                },
+                selectedCategory = navController.previousBackStackEntry
+                    ?.savedStateHandle
+                    ?.get<String>("selected_category") ?: "",
+            )
         }
 
         composable<Destination.Settings> {
@@ -65,14 +77,9 @@ fun AppNavigation(
         }
 
         composable<Destination.SelectCategory> { backStackEntry ->
-            // Se você precisar de argumentos, pode acessá-los assim:
-            // val args = backStackEntry.toRoute<Destination.SelectCategory>()
-
             SelectCategoryScreen(
                 navController = navController,
                 onCategorySelected = { selectedCategory ->
-                    // Lógica quando uma categoria é selecionada
-                    // Por exemplo, você pode querer navegar de volta com o resultado
                     navController.previousBackStackEntry?.savedStateHandle?.set(
                         "selected_category",
                         selectedCategory
@@ -85,14 +92,17 @@ fun AppNavigation(
             )
         }
 
-        composable<Destination.AddCategory> { backStackEntry ->
+        composable<Destination.EditCategory> { backStackEntry ->
+            val args = backStackEntry.toRoute<Destination.EditCategory>()
             AddCategoryScreen(
                 navController = navController,
+                categoryId = args.categoryId,
                 onCategoryAdded = { categoryName ->
                     navController.previousBackStackEntry?.savedStateHandle?.set(
                         "selected_category",
                         categoryName
                     )
+                    navController.popBackStack()
                 }
             )
         }

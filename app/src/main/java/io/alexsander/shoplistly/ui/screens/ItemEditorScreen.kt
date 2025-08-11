@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -138,6 +139,9 @@ fun ItemEditorScreen(
             )
         )
     }
+
+    var selectedCategoryForModal by remember { mutableStateOf<Category?>(null) }
+
     var itemPrice by remember { mutableStateOf("0.00") }
     var itemNotes by remember { mutableStateOf("") }
     var openBottomSheet by remember { mutableStateOf(false) }
@@ -841,74 +845,6 @@ fun ItemImageAvatar(
                     imageVector = Icons.Default.CameraAlt,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun CategoryItem(
-    category: Category,
-    isSelected: Boolean,
-    onSelect: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val backgroundColor = if (isSelected) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceVariant
-    }
-
-    val contentColor = if (isSelected) {
-        MaterialTheme.colorScheme.onPrimaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(46.dp) // Altura fixa menor para cada item
-            .clip(MaterialTheme.shapes.medium)
-            .background(backgroundColor)
-            .clickable(onClick = onSelect)
-            .padding(horizontal = 16.dp, vertical = 8.dp) // Padding mais compacto
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxSize()
-        ) {
-            // Ícone com fundo colorido
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(36.dp) // Tamanho um pouco menor
-                    .clip(CircleShape)
-                    .background(Color(android.graphics.Color.parseColor(category.color)))
-            ) {
-                Text(
-                    text = category.icon ?: "🛒",
-                    fontSize = 16.sp, // Fonte um pouco menor
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-
-            // Nome da categoria
-            Text(
-                text = category.name,
-                style = MaterialTheme.typography.bodyLarge,
-                color = contentColor,
-                modifier = Modifier.weight(1f)
-            )
-
-            // Ícone de seleção
-            if (isSelected) {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = "Selected",
-                    tint = MaterialTheme.colorScheme.primary
                 )
             }
         }
