@@ -20,7 +20,7 @@ fun AppNavigation(
     modifier: Modifier = Modifier,
     navController: NavHostController,
     startDestination: Destination = Destination.Home,
-    bottomBarDisabled: Boolean
+    isAdLoaded: Boolean = false,
 ) {
     NavHost(
         navController = navController,
@@ -32,7 +32,7 @@ fun AppNavigation(
                 viewModel = hiltViewModel(),
                 navController = navController,
                 shoppingListViewModel = hiltViewModel(),
-                bottomBarDisabled = bottomBarDisabled
+                isAdLoaded = isAdLoaded,
             )
         }
 
@@ -89,6 +89,19 @@ fun AppNavigation(
                 selectedCategory = navController.previousBackStackEntry
                     ?.savedStateHandle
                     ?.get<String>("selected_category") ?: "",
+            )
+        }
+
+        composable<Destination.AddCategory> {
+            AddCategoryScreen(
+                navController = navController,
+                onCategoryAdded = { categoryName ->
+                    navController.previousBackStackEntry?.savedStateHandle?.set(
+                        "selected_category",
+                        categoryName
+                    )
+                    navController.popBackStack()
+                }
             )
         }
 

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -155,59 +157,6 @@ fun CategoriesScreen(
                 .padding(innerPadding)
                 .fillMaxSize()
         ) {
-            // Exibe a categoria selecionada se houver uma
-            if (selectedCategory.isNotEmpty()) {
-                // Encontra a categoria selecionada para obter seus dados completos
-                val selectedCategoryData = categories.find { it.name == selectedCategory }
-
-                selectedCategoryData?.let { category ->
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(60.dp)
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
-                            .clip(MaterialTheme.shapes.medium)
-                            .background(MaterialTheme.colorScheme.primaryContainer)
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.fillMaxSize()
-                        ) {
-                            // Ícone com fundo colorido
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(android.graphics.Color.parseColor(category.color)))
-                            ) {
-                                Text(
-                                    text = category.icon ?: "🛒",
-                                    fontSize = 16.sp,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-
-                            // Nome da categoria
-                            Text(
-                                text = category.name,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.weight(1f)
-                            )
-
-                            // Ícone de seleção
-                            Icon(
-                                imageVector = Icons.Default.Check,
-                                contentDescription = "Selected",
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                }
-            }
 
             // TabRow
             TabRow(
@@ -228,7 +177,9 @@ fun CategoriesScreen(
                 0 -> {
                     // Aba Geral - Lista atual de categorias
                     LazyColumn(
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .navigationBarsPadding()
                     ) {
                         items(sortedCategories) { category ->
                             CategoryItem(
@@ -279,13 +230,15 @@ fun CategoriesScreen(
                         }
 
                         LazyColumn(
-                            modifier = Modifier.fillMaxSize()
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .navigationBarsPadding()
                         ) {
                             items(sortedCustomCategories) { category ->
                                 CategoryItem(
                                     category = category,
                                     isSelected = category.name == selectedCategory,
-                                    onSelect = { onCategorySelected(category.name) },
+                                    onSelect = {},
                                     modifier = Modifier
                                         .padding(
                                             horizontal = 16.dp,

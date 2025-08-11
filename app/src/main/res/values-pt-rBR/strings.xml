@@ -115,5 +115,6 @@
     <!-- Operações de Edição e Deleção de Categorias -->
     <string name="edit_category">Edit Category</string>
     <string name="delete_category">Delete category</string>
+    <string name="popular">Popular</string>
 
 </resources>

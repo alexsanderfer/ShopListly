@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -53,6 +55,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.data.model.Category
+import io.alexsander.shoplistly.navigation.Destination
 import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
 import kotlinx.coroutines.launch
 import kotlin.random.Random
@@ -65,8 +68,6 @@ fun AddCategoryScreen(
     onCategoryAdded: (String) -> Unit,
     categoryId: Int? = null,
 ) {
-    var categoryName by remember { mutableStateOf("") }
-    var selectedEmoji by remember { mutableStateOf("🛒") }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -76,17 +77,24 @@ fun AddCategoryScreen(
         }
     }
 
-    LaunchedEffect(category) {
-        category?.let { cat ->
+    LaunchedEffect(Unit) {
+        viewModel.loadScreenData(categoryId)
+    }
+
+    val uiState by viewModel.uiState.collectAsState()
+
+    var categoryName by remember { mutableStateOf("") }
+    var selectedEmoji by remember { mutableStateOf("🛒") }
+
+    LaunchedEffect(uiState.category) {
+        uiState.category?.let { cat ->
             categoryName = cat.name
             selectedEmoji = cat.icon
         }
     }
 
-
     val popularEmojis by viewModel.getPopularEmojis.collectAsState(initial = emptyList())
     val defaultEmojis by viewModel.getDefaultEmojis.collectAsState(initial = emptyList())
-
 
     Scaffold(
         topBar = {
@@ -106,101 +114,111 @@ fun AddCategoryScreen(
             )
         }
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .padding(padding)
-                .padding(24.dp)
-        ) {
-            OutlinedTextField(
-                value = categoryName,
-                onValueChange = { categoryName = it },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.category_name)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                leadingIcon = {
-                    Text(text = selectedEmoji, fontSize = 20.sp)
-                }
-            )
 
-            Spacer(modifier = Modifier.height(32.dp))
+        if (uiState.isLoading) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator() // Ou qualquer outra animação de loading
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .padding(padding)
+                    .padding(24.dp)
+            ) {
+                OutlinedTextField(
+                    value = categoryName,
+                    onValueChange = { categoryName = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.category_name)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    leadingIcon = {
+                        Text(text = selectedEmoji, fontSize = 20.sp)
+                    }
+                )
 
-            // CORRECTED PART
-            EmojiSection(
-                title = stringResource(R.string.general),
-                emojis = defaultEmojis.map { it.emoji }, // Extract the string from the Emoji object
-                selectedEmoji = selectedEmoji,
-                onEmojiSelect = { selectedEmoji = it }
-            )
+                Spacer(modifier = Modifier.height(32.dp))
 
-            Spacer(modifier = Modifier.height(24.dp))
+                // CORRECTED PART
+                EmojiSection(
+                    title = stringResource(R.string.general),
+                    emojis = uiState.defaultEmojis,
+                    selectedEmoji = selectedEmoji,
+                    onEmojiSelect = { selectedEmoji = it }
+                )
 
-            // CORRECTED PART
-            EmojiSection(
-                title = "Popular",
-                emojis = popularEmojis.map { it.emoji }, // Extract the string from the Emoji object
-                selectedEmoji = selectedEmoji,
-                onEmojiSelect = { selectedEmoji = it },
-                modifier = Modifier.weight(1f)
-            )
+                Spacer(modifier = Modifier.height(24.dp))
 
-            Button(
-                onClick = {
-                    scope.launch {
-                        try {
-                            if (category == null) {
-                                // Lógica para ADICIONAR nova categoria
-                                val newCategory = Category(
-                                    name = categoryName,
-                                    color = String.format("#%06X", Random.nextInt(0xFFFFFF + 1)),
-                                    icon = selectedEmoji,
-                                    isCustom = true // Marcamos como categoria personalizada
-                                )
-                                viewModel.addCategory(newCategory)
-                                onCategoryAdded(newCategory.name)
+                // CORRECTED PART
+                EmojiSection(
+                    title = stringResource(R.string.popular),
+                    emojis = uiState.popularEmojis,
+                    selectedEmoji = selectedEmoji,
+                    onEmojiSelect = { selectedEmoji = it },
+                    modifier = Modifier.weight(1f)
+                )
+
+                Button(
+                    onClick = {
+                        scope.launch {
+                            try {
+                                if (category == null) {
+                                    // Lógica para ADICIONAR nova categoria
+                                    val newCategory = Category(
+                                        name = categoryName,
+                                        color = String.format(
+                                            "#%06X",
+                                            Random.nextInt(0xFFFFFF + 1)
+                                        ),
+                                        icon = selectedEmoji,
+                                        isCustom = true // Marcamos como categoria personalizada
+                                    )
+                                    viewModel.addCategory(newCategory)
+                                    //onCategoryAdded(newCategory.name)
+                                    Toast.makeText(
+                                        context,
+                                        "Categoria adicionada com sucesso",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                } else {
+                                    // Lógica para EDITAR categoria existente
+                                    val updatedCategory = category!!.copy(
+                                        name = categoryName,
+                                        icon = selectedEmoji,
+                                        // Mantemos a cor original ou pode permitir edição
+                                        color = category!!.color
+                                    )
+                                    viewModel.updateCategory(updatedCategory)
+                                    onCategoryAdded(updatedCategory.name)
+                                    Toast.makeText(
+                                        context,
+                                        "Categoria atualizada com sucesso",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                                navController.navigate(Destination.Categories)
+                            } catch (e: Exception) {
                                 Toast.makeText(
                                     context,
-                                    "Categoria adicionada com sucesso",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            } else {
-                                // Lógica para EDITAR categoria existente
-                                val updatedCategory = category!!.copy(
-                                    name = categoryName,
-                                    icon = selectedEmoji,
-                                    // Mantemos a cor original ou pode permitir edição
-                                    color = category!!.color
-                                )
-                                viewModel.updateCategory(updatedCategory)
-                                onCategoryAdded(updatedCategory.name)
-                                Toast.makeText(
-                                    context,
-                                    "Categoria atualizada com sucesso",
+                                    "Erro: ${e.message ?: "Ocorreu um erro"}",
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }
-                            navController.popBackStack()
-                        } catch (e: Exception) {
-                            Toast.makeText(
-                                context,
-                                "Erro: ${e.message ?: "Ocorreu um erro"}",
-                                Toast.LENGTH_SHORT
-                            ).show()
                         }
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = categoryName.isNotBlank()
-            ) {
-                Icon(
-                    Icons.Default.Check,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp)
-                )
-                Text(
-                    text = if (category == null) "Adicionar" else "Salvar",
-                    modifier = Modifier.padding(start = 8.dp)
-                )
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                    enabled = categoryName.isNotBlank()
+                ) {
+                    Icon(
+                        Icons.Default.Check,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = if (category == null) "Adicionar" else "Salvar",
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
+                }
             }
         }
     }

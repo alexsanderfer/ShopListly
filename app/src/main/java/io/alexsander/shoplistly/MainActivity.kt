@@ -1,23 +1,31 @@
 package io.alexsander.shoplistly
 
 import android.content.ContentValues.TAG
+import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.google.android.gms.ads.AdListener
@@ -33,6 +41,7 @@ import io.alexsander.shoplistly.navigation.Destination
 import io.alexsander.shoplistly.navigation.isBottomNavVisible
 import io.alexsander.shoplistly.ui.screens.HomeScreen
 import io.alexsander.shoplistly.ui.theme.ShopListlyTheme
+import androidx.compose.ui.Alignment
 
 @ExperimentalMaterial3Api
 @ExperimentalLayoutApi
@@ -59,62 +68,59 @@ class MainActivity : ComponentActivity() {
                 val navController = rememberNavController()
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
                 val currentRoute = navBackStackEntry?.destination?.route
+                val currentDestination = navBackStackEntry?.destination
 
-                val bottomBarDisabled = false
+                val showBannerAd = currentDestination?.hierarchy?.any {
+                    it.hasRoute(Destination.Home::class) || it.hasRoute(Destination.ListDetails::class)
+                } == true
+
 
                 Scaffold(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize(),
                     bottomBar = {
-                        Column {
-                            AndroidView(
-                                modifier = Modifier.fillMaxWidth(),
-                                factory = { context ->
-                                    AdView(context).apply {
-                                        setAdSize(AdSize.BANNER)
-                                        adUnitId = MainActivity.bannerID
-                                        loadAd(AdRequest.Builder().build())
-                                        this.adListener = object : AdListener() {
-
-                                            override fun onAdClicked() {
-                                                // Code to be executed when the user clicks on an ad.
-                                            }
-
-                                            override fun onAdClosed() {
-                                                // Code to be executed when the user is about to return
-                                            }
-
-                                            override fun onAdFailedToLoad(adError: LoadAdError) {
-                                               // Handle the failure by logging, altering the UI, and so on.
-                                            }
-
-                                            override fun onAdImpression() {
-                                                // Code to be executed when an impression is recorded
-                                            }
-
-                                            override fun onAdLoaded() {
-                                                Log.d(TAG, "onAdLoaded")
-                                            }
-
-                                            override fun onAdOpened() {
-                                                // Code to be executed when an ad opens an overlay that
-                                            }
-                                        }
-
-                                    }
-                                }
-                            )
-                        }
-                        if (!bottomBarDisabled && isBottomNavVisible(currentRoute)) {
+                        if (isBottomNavVisible(currentRoute)) {
                             AppBottomNavigation(navController)
                         }
-                    }
+                    },
                 ) { innerPadding ->
-                    AppNavigation(
-                        navController = navController,
-                        modifier = Modifier.padding(innerPadding),
-                        startDestination = Destination.Home,
-                        bottomBarDisabled = bottomBarDisabled
-                    )
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        AppNavigation(
+                            navController = navController,
+                            modifier = Modifier.padding(innerPadding),
+                            startDestination = Destination.Home,
+                            isAdLoaded = showBannerAd
+                        )
+                        if (showBannerAd) {
+                            Column(
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter) // Fixa o Column na parte inferior
+                                    .padding(bottom = innerPadding.calculateBottomPadding()) // Adiciona padding para não sobrepor o bottombar
+                                    .fillMaxWidth()
+                            ) {
+                                AndroidView(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(bottom = 16.dp)
+                                        .background(
+                                            MaterialTheme.colorScheme.surface
+                                        ),
+                                    factory = { context ->
+                                        AdView(context).apply {
+                                            setAdSize(AdSize.BANNER)
+                                            adUnitId = MainActivity.bannerID
+                                            loadAd(AdRequest.Builder().build())
+                                            this.adListener = object : AdListener() {
+                                                override fun onAdLoaded() {
+                                                    Log.d(TAG, "onAdLoaded")
+                                                }
+                                            }
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }

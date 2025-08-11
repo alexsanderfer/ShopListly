@@ -87,7 +87,7 @@ fun HomeScreen(
     viewModel: ShoppingViewModel = hiltViewModel(),
     shoppingListViewModel: ShoppingListViewModel = hiltViewModel(),
     navController: NavController,
-    bottomBarDisabled: Boolean
+    isAdLoaded: Boolean,
 ) {
     val searchQuery by viewModel.searchQuery.collectAsState()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -104,7 +104,7 @@ fun HomeScreen(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
-                modifier = Modifier.padding(bottom = if (bottomBarDisabled) 20.dp else 80.dp)
+                modifier = Modifier.padding(bottom = if (isAdLoaded) 80.dp else 20.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

@@ -1,5 +1,6 @@
 package io.alexsander.shoplistly.navigation
 
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -28,7 +29,9 @@ fun AppBottomNavigation(navController: NavController, modifier: Modifier = Modif
         return
     }
 
-    NavigationBar {
+    NavigationBar(
+        modifier = modifier.navigationBarsPadding(),
+    ) {
         val currentDestination = navBackStackEntry?.destination
 
         bottomNavItems.forEach { screen ->

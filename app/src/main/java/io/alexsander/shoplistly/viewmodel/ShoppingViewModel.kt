@@ -14,13 +14,16 @@ import io.alexsander.shoplistly.data.model.ShoppingItem
 import io.alexsander.shoplistly.data.repository.EmojiRepository
 import io.alexsander.shoplistly.data.repository.ItemsRepository
 import io.alexsander.shoplistly.data.repository.ShoppingRepository
+import io.alexsander.shoplistly.ui.AddCategoryUiState
 import jakarta.inject.Inject
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -63,6 +66,35 @@ class ShoppingViewModel @Inject constructor(
     // Estados da UI
     private val _saveState = MutableStateFlow<SaveItemUiState>(SaveItemUiState.Idle)
     val saveState: StateFlow<SaveItemUiState> = _saveState.asStateFlow()
+
+    private val _uiState = MutableStateFlow(AddCategoryUiState())
+    val uiState: StateFlow<AddCategoryUiState> = _uiState.asStateFlow()
+
+    fun loadScreenData(categoryId: Int?) {
+        viewModelScope.launch {
+            // Inicia com o estado de loading
+            _uiState.value = AddCategoryUiState(isLoading = true)
+
+            try {
+                val categoryDeferred = async { if (categoryId != null) getCategoryById(categoryId) else null }
+                val defaultEmojisDeferred = async { getDefaultEmojis.first().map { it.emoji } }
+                val popularEmojisDeferred = async { getPopularEmojis.first().map { it.emoji } }
+
+                val category = categoryDeferred.await()
+                val defaultEmojis = defaultEmojisDeferred.await()
+                val popularEmojis = popularEmojisDeferred.await()
+
+                _uiState.value = AddCategoryUiState(
+                    isLoading = false,
+                    category = category,
+                    defaultEmojis = defaultEmojis,
+                    popularEmojis = popularEmojis
+                )
+            } catch (e: Exception) {
+                _uiState.value = AddCategoryUiState(isLoading = false, error = "Falha ao carregar dados.")
+            }
+        }
+    }
 
     var itemImageBitmap by mutableStateOf<Bitmap?>(null)
     var itemImageUri by mutableStateOf<Uri?>(null)
