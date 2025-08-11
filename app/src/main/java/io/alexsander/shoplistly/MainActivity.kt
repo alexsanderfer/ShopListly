@@ -20,6 +20,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -74,6 +77,7 @@ class MainActivity : ComponentActivity() {
                     it.hasRoute(Destination.Home::class) || it.hasRoute(Destination.ListDetails::class)
                 } == true
 
+                var isAdLoaded by remember { mutableStateOf(false) }
 
                 Scaffold(
                     modifier = Modifier
@@ -89,7 +93,7 @@ class MainActivity : ComponentActivity() {
                             navController = navController,
                             modifier = Modifier.padding(innerPadding),
                             startDestination = Destination.Home,
-                            isAdLoaded = showBannerAd
+                            isAdLoaded = isAdLoaded
                         )
                         if (showBannerAd) {
                             Column(
@@ -113,6 +117,7 @@ class MainActivity : ComponentActivity() {
                                             this.adListener = object : AdListener() {
                                                 override fun onAdLoaded() {
                                                     Log.d(TAG, "onAdLoaded")
+                                                    isAdLoaded = true
                                                 }
                                             }
                                         }

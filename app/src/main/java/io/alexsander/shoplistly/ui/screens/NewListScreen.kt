@@ -1,7 +1,9 @@
 package io.alexsander.shoplistly.ui.screens
 
 import android.content.ContentValues.TAG
+import android.content.Context
 import android.util.Log
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -50,10 +52,28 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.google.android.gms.ads.AdListener
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.MobileAds
+import com.google.android.gms.ads.interstitial.InterstitialAd
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
+import io.alexsander.shoplistly.MainActivity.MainActivity
 import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.viewmodel.ShoppingListViewModel
+
+object NewListScreen {
+    val bannerID = "ca-app-pub-3940256099942544/6300978111"
+    val interstitialID = "ca-app-pub-3940256099942544/1033173712"
+    val nativeID = "ca-app-pub-3940256099942544/2247696110"
+    val rewardedID = "ca-app-pub-3940256099942544/5224354917"
+    val TAG = "MainActivity"
+}
 
 @ExperimentalLayoutApi
 @OptIn(ExperimentalMaterial3Api::class)
@@ -63,6 +83,7 @@ fun NewListScreen(
     navController: NavController
 ) {
     val context = LocalContext.current
+    MobileAds.initialize(context)
     var listName by remember { mutableStateOf("") }
     val allLists by viewModel.allLists.collectAsState()
     val enable = listName.isNotBlank()
@@ -185,11 +206,15 @@ fun NewListScreen(
                         Text("Loading suggestions...")
                         CircularProgressIndicator()
                     }
+
                     suggestions.isNotEmpty() -> {
                         suggestions.forEach { suggestion ->
-                            SuggestionChip(onClick = { listName = suggestion }, label = { Text(suggestion) })
+                            SuggestionChip(
+                                onClick = { listName = suggestion },
+                                label = { Text(suggestion) })
                         }
                     }
+
                     else -> {
                         SuggestionChip(
                             onClick = { },
@@ -211,6 +236,7 @@ fun NewListScreen(
                     onClick = {
                         if (listName.isNotBlank()) {
                             viewModel.addList(listName)
+                            //ShowAdAfterAddingNewList(context)
                             navController.popBackStack()
                         }
                     },
@@ -243,4 +269,28 @@ fun NewListScreen(
 
 
     }
+}
+
+
+@Composable
+fun ShowAdAfterAddingNewList(context: Context, modifier: Modifier = Modifier) {
+    Column(
+        modifier = Modifier
+    ) {
+        InterstitialAd.load(
+            context,
+            NewListScreen.interstitialID,
+            AdRequest.Builder().build(),
+            object : InterstitialAdLoadCallback() {
+                override fun onAdLoaded(ad: InterstitialAd) {
+                    Log.d(TAG, "Ad was loaded.")
+                }
+
+                override fun onAdFailedToLoad(adError: LoadAdError) {
+                    Log.d(TAG, adError.message)
+                }
+            },
+        )
+    }
+
 }

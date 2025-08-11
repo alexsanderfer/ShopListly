@@ -104,7 +104,7 @@ fun HomeScreen(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
-                modifier = Modifier.padding(bottom = if (isAdLoaded) 80.dp else 20.dp)
+                modifier = Modifier.padding(bottom = if (isAdLoaded) 160.dp else 80.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
