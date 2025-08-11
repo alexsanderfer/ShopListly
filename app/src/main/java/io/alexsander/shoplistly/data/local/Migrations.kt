@@ -9,3 +9,4 @@ import androidx.room.migration.AutoMigrationSpec
 
 @ProvidedAutoMigrationSpec
 interface AutoMigrationSpec : AutoMigrationSpec
+

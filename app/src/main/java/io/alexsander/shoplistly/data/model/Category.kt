@@ -14,5 +14,6 @@ data class Category(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     var name: String,
     var icon: String,
-    val color: String
+    val color: String,
+    val isCustom: Boolean = false
 )

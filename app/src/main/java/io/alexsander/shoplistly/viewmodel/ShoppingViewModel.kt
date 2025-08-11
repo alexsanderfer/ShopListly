@@ -11,6 +11,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.alexsander.shoplistly.data.model.Category
 import io.alexsander.shoplistly.data.model.MeasurementUnit
 import io.alexsander.shoplistly.data.model.ShoppingItem
+import io.alexsander.shoplistly.data.repository.EmojiRepository
 import io.alexsander.shoplistly.data.repository.ItemsRepository
 import io.alexsander.shoplistly.data.repository.ShoppingRepository
 import jakarta.inject.Inject
@@ -35,7 +36,14 @@ sealed interface SaveItemUiState {
 class ShoppingViewModel @Inject constructor(
     private val repository: ShoppingRepository,
     private val itemsRepository: ItemsRepository,
+    private val emojiRepository: EmojiRepository
 ) : ViewModel() {
+
+    init {
+        viewModelScope.launch {
+            emojiRepository.initializeEmojis()
+        }
+    }
 
     // Estados da UI
     private val _saveState = MutableStateFlow<SaveItemUiState>(SaveItemUiState.Idle)
@@ -94,7 +102,8 @@ class ShoppingViewModel @Inject constructor(
 
     // [Métodos CRUD Básicos] - Adicionados os métodos faltantes
     fun addCategory(category: Category) = viewModelScope.launch {
-        repository.addCategory(category)
+        val customCategory = category.copy(isCustom = true)
+        repository.addCategory(customCategory)
     }
 
     fun updateCategory(category: Category) = viewModelScope.launch {
@@ -158,6 +167,13 @@ class ShoppingViewModel @Inject constructor(
     suspend fun getItemById(itemId: Int) = repository.getItemById(itemId)
     suspend fun getCategoryById(id: Int) = repository.getCategoryById(id)
     suspend fun getCategoryByName(name: String) = repository.getCategoryByName(name)
+
+    val customCategories = repository.getCustomCategories()
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            emptyList()
+        )
 
     fun resetSaveState() {
         _saveState.value = SaveItemUiState.Idle

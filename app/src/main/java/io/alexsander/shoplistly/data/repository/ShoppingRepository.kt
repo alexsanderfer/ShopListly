@@ -4,6 +4,7 @@ import io.alexsander.shoplistly.data.dao.CategoryDao
 import io.alexsander.shoplistly.data.dao.ShoppingItemDao
 import io.alexsander.shoplistly.data.model.Category
 import io.alexsander.shoplistly.data.model.ShoppingItem
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -17,6 +18,10 @@ class ShoppingRepository @Inject constructor(
 
     // Flow para categorias
     val categories = categoryDao.getAllCategories()
+
+    fun getCustomCategories(): Flow<List<Category>> {
+        return categoryDao.getCustomCategories()
+    }
 
     // Operações com itens
     suspend fun addItem(item: ShoppingItem) = itemsDao.insertItem(item)

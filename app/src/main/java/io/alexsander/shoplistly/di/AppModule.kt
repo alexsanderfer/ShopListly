@@ -10,10 +10,14 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.alexsander.shoplistly.data.local.AppDatabase
 import io.alexsander.shoplistly.data.dao.CategoryDao
+import io.alexsander.shoplistly.data.dao.EmojiDao
 import io.alexsander.shoplistly.data.dao.ShoppingItemDao
 import io.alexsander.shoplistly.data.dao.ShoppingListDao
+import io.alexsander.shoplistly.data.model.Emoji
 import io.alexsander.shoplistly.data.repository.CategoryRepository
 import io.alexsander.shoplistly.data.repository.CategoryRepositoryImpl
+import io.alexsander.shoplistly.data.repository.EmojiRepository
+import io.alexsander.shoplistly.data.repository.EmojiRepositoryImpl
 import io.alexsander.shoplistly.data.repository.ItemsRepository
 import io.alexsander.shoplistly.data.repository.ItemsRepositoryImpl
 import io.alexsander.shoplistly.data.repository.ShoppingListRepository
@@ -84,6 +88,16 @@ object AppModule {
     @Provides
     fun provideContext(application: Application): Context {
         return application.applicationContext
+    }
+
+    @Provides
+    fun provideEmojiDao(database: AppDatabase): EmojiDao {
+        return database.emojiDao()
+    }
+
+    @Provides
+    fun provideEmojiRepository(emojiDao: EmojiDao): EmojiRepository {
+        return EmojiRepositoryImpl(emojiDao)
     }
 
 }

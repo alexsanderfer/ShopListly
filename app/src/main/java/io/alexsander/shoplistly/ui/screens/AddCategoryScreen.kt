@@ -2,7 +2,6 @@ package io.alexsander.shoplistly.ui.screens
 
 import android.widget.Toast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,24 +10,22 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -41,11 +38,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -55,6 +53,17 @@ import io.alexsander.shoplistly.data.model.Category
 import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
 import kotlinx.coroutines.launch
 import kotlin.random.Random
+
+private val defaultEmojis = listOf(
+    "🏷️", "🍷", "🐾", "👶", "🥕", "🧴", "🍴", "💻", "🍞", "🥫", "☕", "📍", "❄️",
+    "🧀", "🧊", "💖", "🥖", "🌶️", "🐟", "🥒", "🍎", "👕", "🛠️", "🌿", "✏️", "🥚", "🛒"
+)
+
+private val popularEmojis = listOf(
+    "😄", "😂", "😆", "🤣", "😊", "😌", "😉", "😍", "🥰", "😘", "😋", "🙂", "🙃", "🤗",
+    "🤭", "🤫", "🤐", "😬", "🤪", "😜", "🤓", "😎", "🤑", "🤠", "🥸", "🤡", "🥳", "😇",
+    "🤯", "😳", "🥺", "😢", "😭", "😤", "😠", "🤬", "😱", "😨", "😰", "😥", "😓", "🤔"
+)
 
 @ExperimentalMaterial3Api
 @Composable
@@ -71,163 +80,114 @@ fun AddCategoryScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = {
-                    Text(
-                        stringResource(R.string.new_category),
-                        style = MaterialTheme.typography.headlineSmall
-                    )
-                },
+                title = { Text(stringResource(R.string.new_category)) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
                     }
                 }
             )
         }
-    ) { innerPadding ->
+    ) { padding ->
         Column(
             modifier = Modifier
-                .padding(innerPadding)
-                .navigationBarsPadding()
-                .imePadding()
-                .fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(padding)
+                .padding(24.dp)
         ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(24.dp)
-                    .fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                // Seletor de Emoji
-                Box(
-                    modifier = Modifier
-                        .size(96.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                        .clickable { /* Abrir seletor de emoji */ }
-                        .border(
-                            width = 2.dp,
-                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-                            shape = CircleShape
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = selectedEmoji,
-                        fontSize = 36.sp,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+            OutlinedTextField(
+                value = categoryName,
+                onValueChange = { categoryName = it },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Nome") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                leadingIcon = {
+                    Text(text = selectedEmoji, fontSize = 20.sp)
                 }
+            )
 
-                Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
-                // Campo de texto
-                OutlinedTextField(
-                    value = categoryName,
-                    onValueChange = { categoryName = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = {
-                        Text(
-                            stringResource(R.string.category_name),
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                    },
-                    singleLine = true,
-                    shape = MaterialTheme.shapes.medium,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                        focusedLabelColor = MaterialTheme.colorScheme.primary,
-                        unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        cursorColor = MaterialTheme.colorScheme.primary,
-                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-                        focusedContainerColor = MaterialTheme.colorScheme.surface,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surface
-                    ),
-                    textStyle = MaterialTheme.typography.bodyLarge,
-                    supportingText = {
-                        if (categoryName.isBlank()) {
-                            Text(
-                                stringResource(R.string.category_name_is_mandatory),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        }
-                    },
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.Sentences,
-                        autoCorrectEnabled = true,
-                        keyboardType = KeyboardType.Text,
-                        imeAction = ImeAction.Done
-                    ),
-                    placeholder = {
-                        Text(
-                            "Ex: Drinks",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                )
-            }
+            EmojiSection(
+                title = "Padrão",
+                emojis = defaultEmojis, // Usando a constante
+                selectedEmoji = selectedEmoji,
+                onEmojiSelect = { selectedEmoji = it }
+            )
 
-            // Botão de salvar (agora dentro do Column principal)
+            Spacer(modifier = Modifier.height(24.dp))
+
+            EmojiSection(
+                title = "Popular",
+                emojis = popularEmojis, // Usando a constante
+                selectedEmoji = selectedEmoji,
+                onEmojiSelect = { selectedEmoji = it },
+                modifier = Modifier.weight(1f)
+            )
+
             Button(
                 onClick = {
                     scope.launch {
                         try {
                             val newCategory = Category(
                                 name = categoryName,
-                                color = "#${"%06x".format(Random.nextInt(0xFFFFFF))}",
+                                // OTIMIZAÇÃO 2: Forma mais robusta de gerar a cor hexadecimal
+                                color = String.format("#%06X", Random.nextInt(0xFFFFFF + 1)),
                                 icon = selectedEmoji
                             )
                             viewModel.addCategory(newCategory)
                             onCategoryAdded(newCategory.name)
                             navController.popBackStack()
                         } catch (e: Exception) {
-                            Toast.makeText(
-                                context,
-                                context.getString(R.string.error_when_creating_category, e.message),
-                                Toast.LENGTH_SHORT
-                            ).show()
+                            Toast.makeText(context, "Erro: ${e.message}", Toast.LENGTH_SHORT).show()
                         }
                     }
                 },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                enabled = categoryName.isNotBlank(),
-                shape = MaterialTheme.shapes.large,
-                elevation = ButtonDefaults.buttonElevation(
-                    defaultElevation = 2.dp,
-                    pressedElevation = 4.dp
-                ),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
-                )
+                modifier = Modifier.fillMaxWidth(),
+                enabled = categoryName.isNotBlank()
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(20.dp))
+                Text("Salvar", modifier = Modifier.padding(start = 8.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmojiSection(
+    title: String,
+    emojis: List<String>,
+    selectedEmoji: String,
+    onEmojiSelect: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.padding(bottom = 12.dp)
+        )
+
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(7),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            // OTIMIZAÇÃO 3: Adicionar uma 'key' para ajudar o Compose a otimizar a lista
+            items(items = emojis, key = { it }) { emoji ->
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(
+                            if (emoji == selectedEmoji) MaterialTheme.colorScheme.primaryContainer
+                            else Color.Transparent
+                        )
+                        .clickable { onEmojiSelect(emoji) },
+                    contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        Icons.Default.Check,
-                        contentDescription = stringResource(R.string.save),
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.save),
-                        style = MaterialTheme.typography.labelLarge
-                    )
+                    Text(text = emoji, fontSize = 20.sp, textAlign = TextAlign.Center)
                 }
             }
         }

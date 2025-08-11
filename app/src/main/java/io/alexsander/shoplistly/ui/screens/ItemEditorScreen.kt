@@ -869,7 +869,7 @@ fun CategoryItem(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(56.dp) // Altura fixa menor para cada item
+            .height(46.dp) // Altura fixa menor para cada item
             .clip(MaterialTheme.shapes.medium)
             .background(backgroundColor)
             .clickable(onClick = onSelect)
