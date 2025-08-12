@@ -108,7 +108,7 @@
     <string name="books_magazines">Libros &amp; Revistas</string>
     <string name="gardening">Jardinería</string>
     <string name="diy_tools">Bricolaje &amp; Herramientas</string>
-    <string name="automotive"Automovilística</string>
+    <string name="automotive">Automovilística</string>
 
     <string name="add_new_category">Crear nueva Categoría</string>
     <string name="add_category">Añadir Categoría</string>
@@ -116,12 +116,15 @@
     <string name="category_name">Nombre de la Categoría</string>
     <string name="new_category">Nueva Categoría</string>
 
+    <string name="personalized_categories">Personalized Categories</string>
+    <string name="no_personalized_categories">You don\'t have any personalized categories yet.</string>
+
     <!-- Error Messages -->
     <string
-        name="error_when_creating_category"
+    name="error_when_creating_category"
     >Error creando Categoría: %1$s</string>
     <string
-        name="category_name_is_mandatory"
+    name="category_name_is_mandatory"
     >Debes de añadir un nombre a la Categoría</string>
 
     <!-- Editing operations and category deletion -->
