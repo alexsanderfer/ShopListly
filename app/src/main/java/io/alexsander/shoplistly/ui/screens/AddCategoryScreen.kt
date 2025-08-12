@@ -1,5 +1,8 @@
 package io.alexsander.shoplistly.ui.screens
 
+import android.app.Activity
+import android.content.ContentValues
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -11,13 +14,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
@@ -53,12 +60,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.FullScreenContentCallback
+import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.MobileAds
+import com.google.android.gms.ads.interstitial.InterstitialAd
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.data.model.Category
 import io.alexsander.shoplistly.navigation.Destination
 import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
 import kotlinx.coroutines.launch
 import kotlin.random.Random
+
+object AddCategoryScreen {
+    val interstitialID = "ca-app-pub-3940256099942544/1033173712"
+    val TAG = "AddCategoryScreen"
+}
 
 @ExperimentalMaterial3Api
 @Composable
@@ -70,6 +88,31 @@ fun AddCategoryScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+
+    MobileAds.initialize(context)
+    var interstitialAd by remember { mutableStateOf<InterstitialAd?>(null) }
+
+    LaunchedEffect(Unit) {
+        InterstitialAd.load(
+            context,
+            AddCategoryScreen.interstitialID,
+            AdRequest.Builder().build(),
+            object : InterstitialAdLoadCallback() {
+                override fun onAdLoaded(ad: InterstitialAd) {
+                    interstitialAd = ad
+                    Log.d(AddCategoryScreen.TAG, "Interstitial ad was loaded.")
+                }
+
+                override fun onAdFailedToLoad(adError: LoadAdError) {
+                    Log.d(
+                        AddCategoryScreen.TAG,
+                        "Interstitial ad failed to load: ${adError.message}"
+                    )
+                    interstitialAd = null
+                }
+            }
+        )
+    }
 
     val category by produceState<Category?>(initialValue = null) {
         if (categoryId != null) {
@@ -95,8 +138,32 @@ fun AddCategoryScreen(
 
     val popularEmojis by viewModel.getPopularEmojis.collectAsState(initial = emptyList())
     val defaultEmojis by viewModel.getDefaultEmojis.collectAsState(initial = emptyList())
+    val scrollState = rememberScrollState()
+
+    val executeActionWithAd: (suspend () -> Unit) -> Unit = { action ->
+        scope.launch {
+            try {
+                action()
+                interstitialAd?.let { ad ->
+                    ad.show(context as Activity)
+                    ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+                        override fun onAdDismissedFullScreenContent() {
+                            navController.navigate(Destination.Categories)
+                        }
+                    }
+                } ?: navController.navigate(Destination.Categories)
+            } catch (e: Exception) {
+                Toast.makeText(
+                    context,
+                    "Erro: ${e.message ?: "Ocorreu um erro"}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
 
     Scaffold(
+        modifier = Modifier.imePadding(),
         topBar = {
             TopAppBar(
                 title = {
@@ -117,53 +184,95 @@ fun AddCategoryScreen(
 
         if (uiState.isLoading) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator() // Ou qualquer outra animação de loading
+                CircularProgressIndicator()
             }
         } else {
             Column(
                 modifier = Modifier
                     .padding(padding)
-                    .padding(24.dp)
+                    .fillMaxSize()
+                    .verticalScroll(scrollState)
+                    .imePadding()
             ) {
-                OutlinedTextField(
-                    value = categoryName,
-                    onValueChange = { categoryName = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.category_name)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                    leadingIcon = {
-                        Text(text = selectedEmoji, fontSize = 20.sp)
-                    }
-                )
+                Column(
+                    modifier = Modifier
+                        .padding(24.dp)
+                        .weight(1f)
+                ) {
+                    OutlinedTextField(
+                        value = categoryName,
+                        onValueChange = { categoryName = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(stringResource(R.string.category_name)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                        keyboardActions = KeyboardActions(
+                            onDone = {
+                                if (categoryName.isNotBlank()) {
+                                    executeActionWithAd {
+                                        if (category == null) {
+                                            val newCategory = Category(
+                                                name = categoryName,
+                                                color = String.format(
+                                                    "#%06X",
+                                                    Random.nextInt(0xFFFFFF + 1)
+                                                ),
+                                                icon = selectedEmoji,
+                                                isCustom = true
+                                            )
+                                            viewModel.addCategory(newCategory)
+                                            Toast.makeText(
+                                                context,
+                                                "Categoria adicionada com sucesso",
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        } else {
+                                            val updatedCategory = category!!.copy(
+                                                name = categoryName,
+                                                icon = selectedEmoji,
+                                                color = category!!.color
+                                            )
+                                            viewModel.updateCategory(updatedCategory)
+                                            onCategoryAdded(updatedCategory.name)
+                                            Toast.makeText(
+                                                context,
+                                                "Categoria atualizada com sucesso",
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
+                                    }
+                                }
+                            }
+                        ),
+                        leadingIcon = {
+                            Text(text = selectedEmoji, fontSize = 20.sp)
+                        }
+                    )
 
-                Spacer(modifier = Modifier.height(32.dp))
+                    Spacer(modifier = Modifier.height(32.dp))
 
-                // CORRECTED PART
-                EmojiSection(
-                    title = stringResource(R.string.general),
-                    emojis = uiState.defaultEmojis,
-                    selectedEmoji = selectedEmoji,
-                    onEmojiSelect = { selectedEmoji = it }
-                )
+                    EmojiSection(
+                        title = stringResource(R.string.general),
+                        emojis = uiState.defaultEmojis,
+                        selectedEmoji = selectedEmoji,
+                        onEmojiSelect = { selectedEmoji = it }
+                    )
 
-                Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
 
-                // CORRECTED PART
-                EmojiSection(
-                    title = stringResource(R.string.popular),
-                    emojis = uiState.popularEmojis,
-                    selectedEmoji = selectedEmoji,
-                    onEmojiSelect = { selectedEmoji = it },
-                    modifier = Modifier.weight(1f)
-                )
+                    EmojiSection(
+                        title = stringResource(R.string.popular),
+                        emojis = uiState.popularEmojis,
+                        selectedEmoji = selectedEmoji,
+                        onEmojiSelect = { selectedEmoji = it }
+                    )
+                }
 
                 Button(
                     onClick = {
-                        scope.launch {
-                            try {
+                        if (categoryName.isNotBlank()) {
+                            executeActionWithAd {
                                 if (category == null) {
-                                    // Lógica para ADICIONAR nova categoria
                                     val newCategory = Category(
                                         name = categoryName,
                                         color = String.format(
@@ -171,7 +280,7 @@ fun AddCategoryScreen(
                                             Random.nextInt(0xFFFFFF + 1)
                                         ),
                                         icon = selectedEmoji,
-                                        isCustom = true // Marcamos como categoria personalizada
+                                        isCustom = true
                                     )
                                     viewModel.addCategory(newCategory)
                                     //onCategoryAdded(newCategory.name)
@@ -181,11 +290,9 @@ fun AddCategoryScreen(
                                         Toast.LENGTH_SHORT
                                     ).show()
                                 } else {
-                                    // Lógica para EDITAR categoria existente
                                     val updatedCategory = category!!.copy(
                                         name = categoryName,
                                         icon = selectedEmoji,
-                                        // Mantemos a cor original ou pode permitir edição
                                         color = category!!.color
                                     )
                                     viewModel.updateCategory(updatedCategory)
@@ -196,26 +303,19 @@ fun AddCategoryScreen(
                                         Toast.LENGTH_SHORT
                                     ).show()
                                 }
-                                navController.navigate(Destination.Categories)
-                            } catch (e: Exception) {
-                                Toast.makeText(
-                                    context,
-                                    "Erro: ${e.message ?: "Ocorreu um erro"}",
-                                    Toast.LENGTH_SHORT
-                                ).show()
                             }
                         }
                     },
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                        .padding(bottom = 16.dp),
                     enabled = categoryName.isNotBlank()
                 ) {
-                    Icon(
-                        Icons.Default.Check,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp)
-                    )
                     Text(
-                        text = if (category == null) "Adicionar" else "Salvar",
+                        text = if (category == null) stringResource(R.string.add_category).uppercase() else stringResource(
+                            R.string.save
+                        ).uppercase(),
                         modifier = Modifier.padding(start = 8.dp)
                     )
                 }
@@ -243,9 +343,9 @@ private fun EmojiSection(
         LazyVerticalGrid(
             columns = GridCells.Fixed(7),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.height(120.dp)
         ) {
-            // OTIMIZAÇÃO 3: Adicionar uma 'key' para ajudar o Compose a otimizar a lista
             items(items = emojis, key = { it }) { emoji ->
                 Box(
                     modifier = Modifier

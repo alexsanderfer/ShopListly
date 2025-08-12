@@ -132,7 +132,7 @@ fun HomeScreen(
                 },
                 actions = {
                     IconButton(
-                        onClick = { },
+                        onClick = {  },
                         colors = IconButtonDefaults.iconButtonColors(
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )

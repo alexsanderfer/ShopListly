@@ -15,11 +15,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ErrorOutline
@@ -121,8 +124,10 @@ fun NewListScreen(
     }
 
     val suggestions by viewModel.suggestions
+    val scrollState = rememberScrollState()
 
     Scaffold(
+        modifier = Modifier.imePadding(),
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
@@ -143,152 +148,163 @@ fun NewListScreen(
                     containerColor = MaterialTheme.colorScheme.surface
                 )
             )
-        },
+        }
     ) { padding ->
         val isError = listName.isBlank()
 
         Column(
             modifier = Modifier
                 .padding(padding)
-                .padding(16.dp)
                 .fillMaxSize()
+                .verticalScroll(scrollState)
+                .imePadding()
         ) {
-            OutlinedTextField(
-                value = listName,
-                onValueChange = { listName = it },
-                placeholder = { Text(stringResource(R.string.name_of_the_list)) },
+            // Conteúdo principal
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth(),
-                trailingIcon = { },
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Text,
-                    capitalization = KeyboardCapitalization.Sentences
-                ),
-                keyboardActions = KeyboardActions(
-                    onDone = {
-                        if (listName.isNotBlank()) {
-                            viewModel.addList(shoppingList = listName)
-                            interstitialAd?.show(context as Activity) ?: navController.popBackStack()
-                        }
-                    }
-                ),
-                shape = MaterialTheme.shapes.large,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                    focusedLabelColor = MaterialTheme.colorScheme.primary,
-                ),
-                singleLine = true,
-                supportingText = {
-                    if (isError) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center,
-                            modifier = Modifier
-                                .padding(top = 6.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.ErrorOutline,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error,
-                                modifier = Modifier
-                                    .size(22.dp)
-                                    .padding(top = 6.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = stringResource(R.string.no_empty_name),
-                                color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                                modifier = Modifier.padding(top = 6.dp)
-                            )
-                        }
-                    }
-                }
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Text(
-                text = stringResource(R.string.suggestions),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                    .padding(16.dp)
+                    .weight(1f)
             ) {
-                when {
-                    !loadedOnce -> {
-                        Text("Loading suggestions...")
-                        CircularProgressIndicator()
-                    }
-
-                    suggestions.isNotEmpty() -> {
-                        suggestions.forEach { suggestion ->
-                            SuggestionChip(
-                                onClick = { listName = suggestion },
-                                label = { Text(suggestion) })
+                OutlinedTextField(
+                    value = listName,
+                    onValueChange = { listName = it },
+                    placeholder = { Text(stringResource(R.string.name_of_the_list)) },
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    trailingIcon = { },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Text,
+                        capitalization = KeyboardCapitalization.Sentences
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            if (listName.isNotBlank()) {
+                                viewModel.addList(shoppingList = listName)
+                                interstitialAd?.let { ad ->
+                                    ad.show(context as Activity)
+                                    ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+                                        override fun onAdDismissedFullScreenContent() {
+                                            navController.popBackStack()
+                                        }
+                                    }
+                                } ?: navController.popBackStack()
+                            }
+                        }
+                    ),
+                    shape = MaterialTheme.shapes.large,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                        focusedLabelColor = MaterialTheme.colorScheme.primary,
+                    ),
+                    singleLine = true,
+                    supportingText = {
+                        if (isError) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center,
+                                modifier = Modifier
+                                    .padding(top = 6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.ErrorOutline,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier
+                                        .size(22.dp)
+                                        .padding(top = 6.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = stringResource(R.string.no_empty_name),
+                                    color = MaterialTheme.colorScheme.error,
+                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                                    modifier = Modifier.padding(top = 6.dp)
+                                )
+                            }
                         }
                     }
+                )
 
-                    else -> {
-                        SuggestionChip(
-                            onClick = { },
-                            label = { Text(stringResource(R.string.no_suggestions_available)) },
-                            colors = SuggestionChipDefaults.suggestionChipColors(
-                                containerColor = MaterialTheme.colorScheme.onError.copy(alpha = 0.3f)
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Text(
+                    text = stringResource(R.string.suggestions),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    when {
+                        !loadedOnce -> {
+                            Text("Loading suggestions...")
+                            CircularProgressIndicator()
+                        }
+
+                        suggestions.isNotEmpty() -> {
+                            suggestions.forEach { suggestion ->
+                                SuggestionChip(
+                                    onClick = { listName = suggestion },
+                                    label = { Text(suggestion) })
+                            }
+                        }
+
+                        else -> {
+                            SuggestionChip(
+                                onClick = { },
+                                label = { Text(stringResource(R.string.no_suggestions_available)) },
+                                colors = SuggestionChipDefaults.suggestionChipColors(
+                                    containerColor = MaterialTheme.colorScheme.onError.copy(alpha = 0.3f)
+                                )
                             )
-                        )
+                        }
                     }
                 }
             }
 
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.Bottom,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Button(
-                    onClick = {
-                        if (listName.isNotBlank()) {
-                            viewModel.addList(listName)
-                            interstitialAd?.let { ad ->
-                                ad.show(context as Activity)
-                                ad.fullScreenContentCallback = object : FullScreenContentCallback() {
-                                    override fun onAdDismissedFullScreenContent() {
-                                        navController.popBackStack()
-                                    }
+            // Botão de salvar no final
+            Button(
+                onClick = {
+                    if (listName.isNotBlank()) {
+                        viewModel.addList(listName)
+                        interstitialAd?.let { ad ->
+                            ad.show(context as Activity)
+                            ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+                                override fun onAdDismissedFullScreenContent() {
+                                    navController.popBackStack()
                                 }
-                            } ?: navController.popBackStack()
-                        }
-                    },
-                    enabled = enable,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                        disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(
-                            alpha = 0.38f
-                        ),
-                        disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                            alpha = 0.38f
-                        ),
+                            }
+                        } ?: navController.popBackStack()
+                    }
+                },
+                enabled = enable,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(
+                        alpha = 0.38f
                     ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(12.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.save),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(6.dp),
-                        color = if (enable) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                            alpha = 0.38f
-                        )
+                    disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                        alpha = 0.38f
+                    ),
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+                    .padding(bottom = 16.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.save).uppercase(),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(6.dp),
+                    color = if (enable) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                        alpha = 0.38f
                     )
-                }
+                )
             }
         }
     }
