@@ -36,18 +36,18 @@ import io.alexsander.shoplistly.data.model.Category
 
 @Composable
 fun CategoryItem(
+    modifier: Modifier = Modifier,
     category: Category,
-    isSelected: Boolean,
-    onSelect: () -> Unit,
-    onMenuClick: () -> Unit,
-    modifier: Modifier = Modifier
+    isSelected: Boolean? = false,
+    onSelect: (() -> Unit)? = null,
+    onMenuClick: () -> Unit
 ) {
     val categoryColor = Color(android.graphics.Color.parseColor(category.color))
 
     // Calcula a luminosidade da cor (0 = preto, 1 = branco)
     val isDarkColor = categoryColor.luminance() < 0.5f
 
-    val backgroundColor = if (isSelected) {
+    val backgroundColor = if (isSelected == true) {
         MaterialTheme.colorScheme.primaryContainer
     } else {
         categoryColor // Usa a cor da categoria como fundo
@@ -71,7 +71,7 @@ fun CategoryItem(
                 color = Color.Black.copy(alpha = 0.4f).compositeOver(categoryColor),
                 shape = MaterialTheme.shapes.medium
             )
-            .clickable(onClick = onSelect)
+            .clickable(enabled = onSelect != null, onClick = { onSelect?.invoke() })
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         Row(
@@ -99,7 +99,7 @@ fun CategoryItem(
                 modifier = Modifier.weight(1f)
             )
 
-            if (isSelected) {
+            if (isSelected == true) {
                 Icon(
                     imageVector = Icons.Default.Check,
                     contentDescription = "Selected",
