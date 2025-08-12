@@ -1,120 +1,132 @@
 <resources>
     <!-- App Name and General -->
     <string name="app_name">ShopListly</string>
-    <string name="categories">Categories</string>
-    <string name="home">List</string>
-    <string name="settings">Settings</string>
-    <string name="my_lists">My Lists</string>
-    <string name="save">Save</string>
-    <string name="back">Back</string>
+    <string name="categories">Categorías</string>
+    <string name="home">Lista</string>
+    <string name="settings">Ajustes</string>
+    <string name="my_lists">Mis Listas</string>
+    <string name="save">Guardar</string>
+    <string name="back">Atras</string>
 
     <!-- Lists -->
-    <string name="new_list">New List</string>
-    <string name="empty_list">Empty list</string>
-    <string name="add_new_list">Tap the + button to add your first list</string>
-    <string name="no_list">No List</string>
-    <string name="name_of_the_list">Name of the list</string>
-    <string name="no_empty_name">Name cannot be empty</string>
-    <string name="list_name">List Name</string>
+    <string name="new_list">Nueva Lista</string>
+    <string name="empty_list">Lista Vacía</string>
+    <string
+        name="add_new_list"
+    >Dale al + para hacer tu primera lista</string>
+    <string name="no_list">No hay lista</string>
+    <string name="name_of_the_list">Nombre de la lista</string>
+    <string name="no_empty_name">El nombre no debe de estar vacío</string>
+    <string name="list_name">Nombre de la lista</string>
 
     <!-- List Items -->
-    <string name="add_item">Add Item</string>
-    <string name="edit_item">Edit Item</string>
-    <string name="item_name">Item Name</string>
-    <string name="category">Category</string>
-    <string name="quantity">Quantity</string>
-    <string name="price">Price (Optional)</string>
-    <string name="notes">Notes (optional)</string>
-    <string name="delete_item">Delete Item</string>
-    <string name="items_completed">%1$d/%2$d items completed</string>
-    <string name="list_items_empty">No items in this list</string>
-    <string name="add_new_item_in_list">Tap the + button to add your first item</string>
+    <string name="add_item">Añadir Objeto</string>
+    <string name="edit_item">Editar Objeto</string>
+    <string name="item_name">Nombre del Ojeto</string>
+    <string name="category">Categoría</string>
+    <string name="quantity">Cantidad</string>
+    <string name="price">Precio (Opcional)</string>
+    <string name="notes">Notas (Opcional)</string>
+    <string name="delete_item">Eliminar Objeto</string>
+    <string name="items_completed">%1$d/%2$d objetos completados</string>
+    <string name="list_items_empty">No hay objetos en esta lista</string>
+    <string
+        name="add_new_item_in_list"
+    >Dale al + para añadir tu primer objeto</string>
 
     <!-- Confirmations and Alerts -->
-    <string name="delete_this_item">Delete this item?</string>
-    <string name="item_deletion_warning">This will permanently remove the item from your list</string>
-    <string name="cancel">Cancel</string>
-    <string name="delete">Delete</string>
+    <string name="delete_this_item">¿Quieres eliminar este objeto?</string>
+    <string
+        name="item_deletion_warning"
+    >Se eliminará este objeto permanentemente de esta lista</string>
+    <string name="cancel">Cancelar</string>
+    <string name="delete">Eliminar</string>
 
     <!-- Suggestions -->
-    <string name="no_suggestions_available">No suggestions available</string>
-    <string name="suggestions">Suggestions:</string>
+    <string name="no_suggestions_available">No hay sugerencias</string>
+    <string name="suggestions">Sugerencias:</string>
 
     <!-- Images -->
-    <string name="select_image_source">Select Image Source</string>
-    <string name="take_photo">Take Photo</string>
-    <string name="gallery">Gallery</string>
+    <string name="select_image_source">Seleccionar Imagen</string>
+    <string name="take_photo">Tomar una Foto</string>
+    <string name="gallery">Galería</string>
 
     <!-- List Menu -->
-    <string name="search_in_list">Search in List</string>
-    <string name="sort_by">Sort by: %1$s</string>
-    <string name="show_prices">Show prices</string>
-    <string name="mark_all_items">Mark all items</string>
-    <string name="unmark_all_items">Unmark all items</string>
-    <string name="delete_checked_items">Delete checked items</string>
+    <string name="search_in_list">Buscar en esta Lista</string>
+    <string name="sort_by">Filtrar por: %1$s</string>
+    <string name="show_prices">Mostrar precios</string>
+    <string name="mark_all_items">Marcar todos los objetos</string>
+    <string name="unmark_all_items">Desenmarcar todos los objetos</string>
+    <string
+        name="delete_checked_items"
+    >Eliminar los objetos seleccionados</string>
 
     <!-- List Management -->
-    <string name="manage_list">Manage %1$s</string>
-    <string name="edit_list">Edit List</string>
-    <string name="copy_list">Copy List</string>
-    <string name="delete_list">Delete List</string>
-    <string name="edit_list_name">Edit List Name</string>
+    <string name="manage_list">Gestionar %1$s</string>
+    <string name="edit_list">Editar Lista</string>
+    <string name="copy_list">Copiar Lista</string>
+    <string name="delete_list">Eliminar Lista</string>
+    <string name="edit_list_name">Editar el nombre de la Lista</string>
 
     <!-- Measurement Units -->
-    <string name="unit">Unit</string>
-    <string name="kilogram">Kilogram</string>
-    <string name="gram">Gram</string>
-    <string name="liter">Liter</string>
-    <string name="milliliter">Milliliter</string>
+    <string name="unit">Unidades</string>
+    <string name="kilogram">Kilogramos</string>
+    <string name="gram">Gramos</string>
+    <string name="liter">Litros</string>
+    <string name="milliliter">Mililitross</string>
 
     <!-- Default Categories -->
     <string name="general">General</string>
-    <string name="my_categories">My Categories</string>
-    <string name="bakery">Bakery</string>
-    <string name="fruits">Fruits</string>
-    <string name="vegetables">Vegetables</string>
-    <string name="drinks">Drinks</string>
-    <string name="meat">Meats</string>
-    <string name="dairy">Dairy</string>
-    <string name="hygiene">Hygiene</string>
-    <string name="cleaning">Cleaning</string>
-    <string name="frozen">Frozen</string>
-    <string name="healthy">Healthy</string>
-    <string name="beauty">Beauty</string>
-    <string name="pet_care">Pet Care</string>
-    <string name="seafood">Seafood</string>
-    <string name="electronics">Electronics</string>
-    <string name="alcoholic_drinks">Alcoholic Drinks</string>
-    <string name="canned_goods">Canned Goods</string>
-    <string name="snacks">Snacks</string>
-    <string name="sweets_desserts">Sweets &amp; Desserts</string>
-    <string name="sauces_spices">Sauces &amp; Spices</string>
-    <string name="grains_cereals">Grains &amp; Cereals</string>
-    <string name="baking">Baking</string>
-    <string name="baby_care">Baby Care</string>
-    <string name="pharmacy_health">Pharmacy &amp; Health</string>
-    <string name="household">Household</string>
-    <string name="office_school">Office &amp; School</string>
-    <string name="clothing_accessories">Clothing &amp; Accessories</string>
-    <string name="toys_games">Toys &amp; Games</string>
-    <string name="books_magazines">Books &amp; Magazines</string>
-    <string name="gardening">Gardening</string>
-    <string name="diy_tools">DIY &amp; Tools</string>
-    <string name="automotive">Automotive</string>
+    <string name="my_categories">Mis Categorías</string>
+    <string name="bakery">Panadería</string>
+    <string name="fruits">Frutas</string>
+    <string name="vegetables">Verduras</string>
+    <string name="drinks">Bebidas</string>
+    <string name="meat">Carnes</string>
+    <string name="dairy">Lácteos</string>
+    <string name="hygiene">Higiene</string>
+    <string name="cleaning">Limpieza</string>
+    <string name="frozen">Congelados</string>
+    <string name="healthy">Saludable</string>
+    <string name="beauty">Belleza</string>
+    <string name="pet_care">Mascotas</string>
+    <string name="seafood">Pescados</string>
+    <string name="electronics">Electrónica</string>
+    <string name="alcoholic_drinks">Bebidas Alcohólicas</string>
+    <string name="canned_goods">Productos Enlatados</string>
+    <string name="snacks">Aperitivos</string>
+    <string name="sweets_desserts">Dulces &amp; Postres</string>
+    <string name="sauces_spices">Salsas &amp; Especias</string>
+    <string name="grains_cereals">Granos &amp; Cereales</string>
+    <string name="baking">Pastelería</string>
+    <string name="baby_care">Cuidado de Bebés</string>
+    <string name="pharmacy_health">Farmacía &amp; Salud</string>
+    <string name="household">Hogar</string>
+    <string name="office_school">Oficina &amp; Escuela</string>
+    <string name="clothing_accessories">Ropa &amp; Accesorios</string>
+    <string name="toys_games">Juguetes &amp; Juegos</string>
+    <string name="books_magazines">Libros &amp; Revistas</string>
+    <string name="gardening">Jardinería</string>
+    <string name="diy_tools">Bricolaje &amp; Herramientas</string>
+    <string name="automotive"Automovilística</string>
 
-    <string name="add_new_category">Create new category</string>
-    <string name="add_category">Add category</string>
-    <string name="select_category">Select the category</string>
-    <string name="category_name">Category name</string>
-    <string name="new_category">New category</string>
+    <string name="add_new_category">Crear nueva Categoría</string>
+    <string name="add_category">Añadir Categoría</string>
+    <string name="select_category">Seleccionar una Categoría</string>
+    <string name="category_name">Nombre de la Categoría</string>
+    <string name="new_category">Nueva Categoría</string>
 
     <!-- Error Messages -->
-    <string name="error_when_creating_category">Error when creating category: %1$s</string>
-    <string name="category_name_is_mandatory">The name of the category is mandatory</string>
+    <string
+        name="error_when_creating_category"
+    >Error creando Categoría: %1$s</string>
+    <string
+        name="category_name_is_mandatory"
+    >Debes de añadir un nombre a la Categoría</string>
 
     <!-- Editing operations and category deletion -->
-    <string name="edit_category">Edit Category</string>
-    <string name="delete_category">Delete category</string>
+    <string name="edit_category">Editar Categoryía</string>
+    <string name="delete_category">Eliminar Categoría</string>
     <string name="popular">Popular</string>
 
 </resources>
