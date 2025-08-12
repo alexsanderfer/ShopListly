@@ -41,4 +41,10 @@ class EmojiRepositoryImpl @Inject constructor(
             Log.d("EmojiRepo", "Emojis inseridos no banco de dados")
         }
     }
+
+    override suspend fun getEmojiCount(): Int {
+        return dao.getEmojiCount().also { count ->
+            Log.d("EmojiRepo", "Total de emojis no banco: $count")
+        }
+    }
 }

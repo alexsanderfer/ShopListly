@@ -68,8 +68,10 @@ import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.data.model.Category
+import io.alexsander.shoplistly.data.repository.EmojiRepository
 import io.alexsander.shoplistly.navigation.Destination
 import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
@@ -110,6 +112,7 @@ fun AddCategoryScreen(
                     )
                     interstitialAd = null
                 }
+
             }
         )
     }
@@ -342,7 +345,7 @@ private fun EmojiSection(
             columns = GridCells.Fixed(7),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.height(120.dp)
+            modifier = Modifier.height(220.dp)
         ) {
             items(items = emojis, key = { it }) { emoji ->
                 Box(

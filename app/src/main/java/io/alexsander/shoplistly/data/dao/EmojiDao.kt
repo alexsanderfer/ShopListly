@@ -14,4 +14,9 @@ interface EmojiDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(emojis: List<Emoji>)
+
+    @Query("SELECT COUNT(*) FROM emojis")
+    suspend fun getEmojiCount(): Int
+
+
 }

@@ -128,7 +128,7 @@ fun CategoriesScreen(
             )
         },
         floatingActionButton = {
-            if (selectedTabIndex == 1) {
+            if (selectedTabIndex == 0) {
                 ExtendedFloatingActionButton(
                     onClick = {
                         navController.navigate(Destination.AddCategory)
@@ -158,96 +158,20 @@ fun CategoriesScreen(
                 .fillMaxSize()
         ) {
 
-            // TabRow
-            TabRow(
-                selectedTabIndex = selectedTabIndex,
-                modifier = Modifier.fillMaxWidth()
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .navigationBarsPadding()
             ) {
-                tabTitles.forEachIndexed { index, title ->
-                    Tab(
-                        selected = selectedTabIndex == index,
-                        onClick = { selectedTabIndex = index },
-                        text = { Text(title) }
+                items(sortedCategories) { category ->
+                    CategoryItem(
+                        category = category,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        onMenuClick = {
+                            selectedCategoryForModal = category
+                            showCategoryModal = true
+                        },
                     )
-                }
-            }
-
-            // Conteúdo das abas
-            when (selectedTabIndex) {
-                0 -> {
-                    // Aba Geral - Lista atual de categorias
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .navigationBarsPadding()
-                    ) {
-                        items(sortedCategories) { category ->
-                            CategoryItem(
-                                category = category,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                                onMenuClick = {
-                                    selectedCategoryForModal = category
-                                    showCategoryModal = true
-                                },
-                            )
-                        }
-                    }
-                }
-
-                1 -> {
-                    // Aba Personalizadas
-                    if (customCategories.isEmpty()) {
-                        // Estado vazio - Mostrar mensagem e botão
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(16.dp),
-                            verticalArrangement = Arrangement.Center,
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                text = "Personalized Categories",
-                                style = MaterialTheme.typography.headlineSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = "You have not created any personalized category yet.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 16.dp)
-                            )
-                            Spacer(modifier = Modifier.height(24.dp))
-                        }
-                    } else {
-                        // Lista de categorias personalizadas
-                        val sortedCustomCategories = if (isSortedAlphabetically) {
-                            customCategories.sortedBy { it.name }
-                        } else {
-                            customCategories
-                        }
-
-                        LazyColumn(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .navigationBarsPadding()
-                        ) {
-                            items(sortedCustomCategories) { category ->
-                                CategoryItem(
-                                    category = category,
-                                    modifier = Modifier
-                                        .padding(
-                                            horizontal = 16.dp,
-                                            vertical = 8.dp,
-                                        ),
-                                    onMenuClick = {
-                                        selectedCategoryForModal = category
-                                        showCategoryModal = true
-                                    }
-                                )
-                            }
-                        }
-                    }
                 }
             }
 

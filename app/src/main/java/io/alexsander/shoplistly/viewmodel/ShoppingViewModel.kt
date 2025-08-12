@@ -44,6 +44,7 @@ class ShoppingViewModel @Inject constructor(
 ) : ViewModel() {
 
 
+
     private val _defaultEmojis = MutableStateFlow<List<String>>(emptyList())
     private val _popularEmojis = MutableStateFlow<List<String>>(emptyList())
 
@@ -53,9 +54,22 @@ class ShoppingViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             emojiRepository.initializeEmojis()
-            loadAllEmojis()
+
+            combine(
+                emojiRepository.getDefaultEmojis().map { it.map { e -> e.emoji } },
+                emojiRepository.getPopularEmojis().map { it.map { e -> e.emoji } }
+            ) { default, popular ->
+                _defaultEmojis.value = default
+                _popularEmojis.value = popular
+
+                _uiState.value = _uiState.value.copy(
+                    defaultEmojis = default,
+                    popularEmojis = popular
+                )
+            }.collect()
         }
     }
+
 
     private fun loadAllEmojis() {
         viewModelScope.launch {

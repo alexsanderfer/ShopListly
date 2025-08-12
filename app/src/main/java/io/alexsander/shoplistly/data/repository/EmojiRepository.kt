@@ -11,4 +11,7 @@ interface EmojiRepository {
 
     suspend fun initializeEmojis()
 
+    suspend fun getEmojiCount(): Int
+
+
 }

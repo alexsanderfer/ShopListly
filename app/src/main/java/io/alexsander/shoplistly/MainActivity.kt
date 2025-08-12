@@ -45,6 +45,7 @@ import io.alexsander.shoplistly.navigation.isBottomNavVisible
 import io.alexsander.shoplistly.ui.screens.HomeScreen
 import io.alexsander.shoplistly.ui.theme.ShopListlyTheme
 import androidx.compose.ui.Alignment
+import io.alexsander.shoplistly.data.repository.EmojiRepository
 
 @ExperimentalMaterial3Api
 @ExperimentalLayoutApi
@@ -93,7 +94,7 @@ class MainActivity : ComponentActivity() {
                             navController = navController,
                             modifier = Modifier.padding(innerPadding),
                             startDestination = Destination.Home,
-                            isAdLoaded = isAdLoaded
+                            isAdLoaded = isAdLoaded,
                         )
                         if (showBannerAd) {
                             Column(

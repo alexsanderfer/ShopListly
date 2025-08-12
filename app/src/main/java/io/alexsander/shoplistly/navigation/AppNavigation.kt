@@ -10,6 +10,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import io.alexsander.shoplistly.data.repository.EmojiRepository
+import io.alexsander.shoplistly.data.repository.EmojiRepositoryImpl
 import io.alexsander.shoplistly.ui.screens.*
 
 @ExperimentalMaterial3Api
@@ -101,7 +103,8 @@ fun AppNavigation(
                         categoryName
                     )
                     navController.popBackStack()
-                }
+                },
+
             )
         }
 
@@ -116,7 +119,7 @@ fun AppNavigation(
                         categoryName
                     )
                     navController.popBackStack()
-                }
+                },
             )
         }
 
