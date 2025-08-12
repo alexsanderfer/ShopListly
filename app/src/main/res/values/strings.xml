@@ -108,6 +108,9 @@
     <string name="category_name">Category name</string>
     <string name="new_category">New category</string>
 
+    <string name="personalized_categories">Personalized Categories</string>
+    <string name="no_personalized_categories">You don\'t have any personalized categories yet.</string>
+
     <!-- Error Messages -->
     <string name="error_when_creating_category">Error when creating category: %1$s</string>
     <string name="category_name_is_mandatory">The name of the category is mandatory</string>

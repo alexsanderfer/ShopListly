@@ -259,13 +259,13 @@ fun SelectCategoryScreen(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
-                                text = "Categorias Personalizadas",
+                                text = stringResource(R.string.personalized_categories),
                                 style = MaterialTheme.typography.headlineSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Você ainda não criou nenhuma categoria personalizada.",
+                                text = stringResource(R.string.no_personalized_categories),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 16.dp)
