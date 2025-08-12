@@ -184,8 +184,6 @@ fun CategoriesScreen(
                         items(sortedCategories) { category ->
                             CategoryItem(
                                 category = category,
-                                isSelected = category.name == selectedCategory,
-                                onSelect = { onCategorySelected(category.name) },
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                                 onMenuClick = {
                                     selectedCategoryForModal = category
@@ -237,8 +235,6 @@ fun CategoriesScreen(
                             items(sortedCustomCategories) { category ->
                                 CategoryItem(
                                     category = category,
-                                    isSelected = category.name == selectedCategory,
-                                    onSelect = {},
                                     modifier = Modifier
                                         .padding(
                                             horizontal = 16.dp,
