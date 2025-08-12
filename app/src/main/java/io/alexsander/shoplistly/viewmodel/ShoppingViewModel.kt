@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
@@ -42,26 +43,32 @@ class ShoppingViewModel @Inject constructor(
     private val emojiRepository: EmojiRepository
 ) : ViewModel() {
 
+
+    private val _defaultEmojis = MutableStateFlow<List<String>>(emptyList())
+    private val _popularEmojis = MutableStateFlow<List<String>>(emptyList())
+
+    val defaultEmojis: StateFlow<List<String>> = _defaultEmojis.asStateFlow()
+    val popularEmojis: StateFlow<List<String>> = _popularEmojis.asStateFlow()
+
     init {
         viewModelScope.launch {
             emojiRepository.initializeEmojis()
+            loadAllEmojis()
         }
     }
 
-    val getPopularEmojis = emojiRepository.getPopularEmojis()
-        .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5000),
-            emptyList()
-        )
-
-    val getDefaultEmojis = emojiRepository.getDefaultEmojis()
-        .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5000),
-            emptyList()
-        )
-
+    private fun loadAllEmojis() {
+        viewModelScope.launch {
+            // Combina os dois flows de emojis
+            combine(
+                emojiRepository.getDefaultEmojis(),
+                emojiRepository.getPopularEmojis()
+            ) { default, popular ->
+                _defaultEmojis.value = default.map { it.emoji }
+                _popularEmojis.value = popular.map { it.emoji }
+            }.collect()
+        }
+    }
 
     // Estados da UI
     private val _saveState = MutableStateFlow<SaveItemUiState>(SaveItemUiState.Idle)
@@ -72,23 +79,16 @@ class ShoppingViewModel @Inject constructor(
 
     fun loadScreenData(categoryId: Int?) {
         viewModelScope.launch {
-            // Inicia com o estado de loading
             _uiState.value = AddCategoryUiState(isLoading = true)
 
             try {
-                val categoryDeferred = async { if (categoryId != null) getCategoryById(categoryId) else null }
-                val defaultEmojisDeferred = async { getDefaultEmojis.first().map { it.emoji } }
-                val popularEmojisDeferred = async { getPopularEmojis.first().map { it.emoji } }
-
-                val category = categoryDeferred.await()
-                val defaultEmojis = defaultEmojisDeferred.await()
-                val popularEmojis = popularEmojisDeferred.await()
+                val category = if (categoryId != null) getCategoryById(categoryId) else null
 
                 _uiState.value = AddCategoryUiState(
                     isLoading = false,
                     category = category,
-                    defaultEmojis = defaultEmojis,
-                    popularEmojis = popularEmojis
+                    defaultEmojis = _defaultEmojis.value,
+                    popularEmojis = _popularEmojis.value
                 )
             } catch (e: Exception) {
                 _uiState.value = AddCategoryUiState(isLoading = false, error = "Falha ao carregar dados.")

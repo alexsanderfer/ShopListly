@@ -74,8 +74,8 @@ import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 object AddCategoryScreen {
-    val interstitialID = "ca-app-pub-3940256099942544/1033173712"
-    val TAG = "AddCategoryScreen"
+    const val interstitialID = "ca-app-pub-3940256099942544/1033173712"
+    const val TAG = "AddCategoryScreen"
 }
 
 @ExperimentalMaterial3Api
@@ -136,8 +136,6 @@ fun AddCategoryScreen(
         }
     }
 
-    val popularEmojis by viewModel.getPopularEmojis.collectAsState(initial = emptyList())
-    val defaultEmojis by viewModel.getDefaultEmojis.collectAsState(initial = emptyList())
     val scrollState = rememberScrollState()
 
     val executeActionWithAd: (suspend () -> Unit) -> Unit = { action ->

@@ -1,5 +1,6 @@
 package io.alexsander.shoplistly.data.repository
 
+import android.util.Log
 import io.alexsander.shoplistly.data.dao.EmojiDao
 import io.alexsander.shoplistly.data.model.Emoji
 import kotlinx.coroutines.flow.Flow
@@ -30,13 +31,14 @@ class EmojiRepositoryImpl @Inject constructor(
     }
 
     override suspend fun initializeEmojis() {
-        val existingEmojis = dao.getEmojisByCategory("default").first() +
-                dao.getEmojisByCategory("popular").first()
+        val existingDefault = dao.getEmojisByCategory("default").first()
+        val existingPopular = dao.getEmojisByCategory("popular").first()
 
-        if (existingEmojis.isEmpty()) {
+        if (existingDefault.isEmpty() && existingPopular.isEmpty()) {
             val defaultEmojiEntities = defaultEmojis.map { Emoji(it, "default") }
             val popularEmojiEntities = popularEmojis.map { Emoji(it, "popular") }
             dao.insertAll(defaultEmojiEntities + popularEmojiEntities)
+            Log.d("EmojiRepo", "Emojis inseridos no banco de dados")
         }
     }
 }
