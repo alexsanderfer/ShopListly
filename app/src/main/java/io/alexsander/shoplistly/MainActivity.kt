@@ -98,8 +98,8 @@ class MainActivity : ComponentActivity() {
                         if (showBannerAd) {
                             Column(
                                 modifier = Modifier
-                                    .align(Alignment.BottomCenter) // Fixa o Column na parte inferior
-                                    .padding(bottom = innerPadding.calculateBottomPadding()) // Adiciona padding para não sobrepor o bottombar
+                                    .align(Alignment.BottomCenter)
+                                    .padding(bottom = innerPadding.calculateBottomPadding())
                                     .fillMaxWidth()
                             ) {
                                 AndroidView(

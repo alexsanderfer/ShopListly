@@ -1,8 +1,10 @@
 package io.alexsander.shoplistly.ui.screens
 
+import android.app.Activity
 import android.content.ContentValues.TAG
 import android.content.Context
 import android.util.Log
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -59,6 +61,7 @@ import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.interstitial.InterstitialAd
@@ -75,6 +78,7 @@ object NewListScreen {
     val TAG = "MainActivity"
 }
 
+@ExperimentalFoundationApi
 @ExperimentalLayoutApi
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -89,6 +93,26 @@ fun NewListScreen(
     val enable = listName.isNotBlank()
 
     var loadedOnce by remember { mutableStateOf(false) }
+    var interstitialAd by remember { mutableStateOf<InterstitialAd?>(null) }
+
+    LaunchedEffect(Unit) {
+        InterstitialAd.load(
+            context,
+            NewListScreen.interstitialID,
+            AdRequest.Builder().build(),
+            object : InterstitialAdLoadCallback() {
+                override fun onAdLoaded(ad: InterstitialAd) {
+                    interstitialAd = ad
+                    Log.d(TAG, "Interstitial ad was loaded.")
+                }
+
+                override fun onAdFailedToLoad(adError: LoadAdError) {
+                    Log.d(TAG, "Interstitial ad failed to load: ${adError.message}")
+                    interstitialAd = null
+                }
+            }
+        )
+    }
 
     LaunchedEffect(allLists.map { it }) {
         val names = allLists.map { it.list.name }
@@ -97,8 +121,6 @@ fun NewListScreen(
     }
 
     val suggestions by viewModel.suggestions
-
-    Log.d(TAG, "NewListScreen: Suggestions: $suggestions")
 
     Scaffold(
         topBar = {
@@ -131,7 +153,6 @@ fun NewListScreen(
                 .padding(16.dp)
                 .fillMaxSize()
         ) {
-            // Campo de texto para o nome da lista
             OutlinedTextField(
                 value = listName,
                 onValueChange = { listName = it },
@@ -147,7 +168,7 @@ fun NewListScreen(
                     onDone = {
                         if (listName.isNotBlank()) {
                             viewModel.addList(shoppingList = listName)
-                            navController.popBackStack()
+                            interstitialAd?.show(context as Activity) ?: navController.popBackStack()
                         }
                     }
                 ),
@@ -184,12 +205,10 @@ fun NewListScreen(
                         }
                     }
                 }
-
             )
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Sugestões de nomes populares
             Text(
                 text = stringResource(R.string.suggestions),
                 style = MaterialTheme.typography.titleMedium,
@@ -236,8 +255,14 @@ fun NewListScreen(
                     onClick = {
                         if (listName.isNotBlank()) {
                             viewModel.addList(listName)
-                            //ShowAdAfterAddingNewList(context)
-                            navController.popBackStack()
+                            interstitialAd?.let { ad ->
+                                ad.show(context as Activity)
+                                ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+                                    override fun onAdDismissedFullScreenContent() {
+                                        navController.popBackStack()
+                                    }
+                                }
+                            } ?: navController.popBackStack()
                         }
                     },
                     enabled = enable,
@@ -266,31 +291,5 @@ fun NewListScreen(
                 }
             }
         }
-
-
     }
-}
-
-
-@Composable
-fun ShowAdAfterAddingNewList(context: Context, modifier: Modifier = Modifier) {
-    Column(
-        modifier = Modifier
-    ) {
-        InterstitialAd.load(
-            context,
-            NewListScreen.interstitialID,
-            AdRequest.Builder().build(),
-            object : InterstitialAdLoadCallback() {
-                override fun onAdLoaded(ad: InterstitialAd) {
-                    Log.d(TAG, "Ad was loaded.")
-                }
-
-                override fun onAdFailedToLoad(adError: LoadAdError) {
-                    Log.d(TAG, adError.message)
-                }
-            },
-        )
-    }
-
 }
