@@ -23,6 +23,7 @@
     <string name="item_name">Item Name</string>
     <string name="category">Category</string>
     <string name="quantity">Quantity</string>
+    <string name="total">Total: %1$s</string>
     <string name="price">Price (Optional)</string>
     <string name="notes">Notes (optional)</string>
     <string name="delete_item">Delete Item</string>
@@ -119,5 +120,7 @@
     <string name="edit_category">Edit Category</string>
     <string name="delete_category">Delete category</string>
     <string name="popular">Popular</string>
+
+
 
 </resources>

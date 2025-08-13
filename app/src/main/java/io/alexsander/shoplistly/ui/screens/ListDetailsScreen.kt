@@ -66,6 +66,7 @@ fun ListDetailsScreen(
     listId: Int,
     navController: NavController,
     viewModel: ShoppingListViewModel = hiltViewModel(),
+    isAdLoaded: Boolean
 ) {
 
     // Estados existentes
@@ -176,7 +177,7 @@ fun ListDetailsScreen(
                 elevation = FloatingActionButtonDefaults.elevation(
                     defaultElevation = 6.dp
                 ),
-                modifier = Modifier.padding(bottom = 16.dp)
+                modifier = Modifier.padding(bottom = if (isAdLoaded) 80.dp else 80.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -185,11 +186,7 @@ fun ListDetailsScreen(
                     Icon(
                         Icons.Default.Add,
                         contentDescription = stringResource(R.string.add_item),
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Text(
-                        stringResource(R.string.add_item),
-                        style = MaterialTheme.typography.labelLarge
+                        modifier = Modifier.size(36.dp)
                     )
                 }
             }

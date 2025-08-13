@@ -25,6 +25,7 @@
     <string name="item_name">Nombre del Ojeto</string>
     <string name="category">Categoría</string>
     <string name="quantity">Cantidad</string>
+    <string name="total">Total: %1$s</string>
     <string name="price">Precio (Opcional)</string>
     <string name="notes">Notas (Opcional)</string>
     <string name="delete_item">Eliminar Objeto</string>
@@ -131,5 +132,7 @@
     <string name="edit_category">Editar Categoryía</string>
     <string name="delete_category">Eliminar Categoría</string>
     <string name="popular">Popular</string>
+
+
 
 </resources>

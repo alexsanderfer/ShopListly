@@ -81,6 +81,7 @@ fun CategoriesScreen(
     modifier: Modifier = Modifier,
     navController: NavController,
     viewModel: ShoppingViewModel = hiltViewModel(),
+    isAdLoaded: Boolean,
     onCategorySelected: (String) -> Unit,
     selectedCategory: String,
 ) {
@@ -140,7 +141,7 @@ fun CategoriesScreen(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
-                    modifier = Modifier.padding(bottom = 80.dp)
+                    modifier = Modifier.padding(bottom = if (isAdLoaded) 160.dp else 80.dp)
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

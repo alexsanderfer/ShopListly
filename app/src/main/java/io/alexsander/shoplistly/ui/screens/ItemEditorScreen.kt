@@ -165,6 +165,12 @@ fun ItemEditorScreen(
     var showEmojiPicker by remember { mutableStateOf(false) }
     var selectedIcon by remember { mutableStateOf("🛒") }
 
+    // Função para calcular o total
+    fun calculateTotal(): Double {
+        val price = itemPrice.toDoubleOrNull() ?: 0.0
+        return itemQtd * price
+    }
+
     // Launcher para tirar foto e salvar na URI
     val takePictureLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture()
@@ -386,11 +392,7 @@ fun ItemEditorScreen(
                     Icon(
                         Icons.Default.Check,
                         contentDescription = null,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Text(
-                        stringResource(R.string.save),
-                        style = MaterialTheme.typography.labelLarge
+                        modifier = Modifier.size(36.dp)
                     )
                 }
             }
@@ -578,44 +580,70 @@ fun ItemEditorScreen(
                     )
                 }
 
-                // Quantity Controls
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 8.dp),
-                    horizontalArrangement = Arrangement.End
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    FilledIconButton(
-                        onClick = { if (itemQtd > 1) itemQtd-- },
-                        enabled = itemQtd > 1,
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = MaterialTheme.colorScheme.primary,
-                            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(
-                                alpha = 0.38f
+                    // Total Text
+                    if (itemQtd > 1 && itemPrice != "0.00") {
+                        Text(
+                            text = stringResource(
+                                R.string.total,
+                                currencyFormat.format(calculateTotal())
                             ),
-                            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                                alpha = 0.38f
-                            )
-                        ),
-                        modifier = Modifier.size(40.dp)
-                    ) {
-                        Icon(Icons.Default.Remove, contentDescription = "Decrease")
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontWeight = FontWeight.SemiBold
+                            ),
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 8.dp)
+                        )
                     }
 
-                    Spacer(modifier = Modifier.width(8.dp))
 
-                    FilledIconButton(
-                        onClick = { itemQtd++ },
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = MaterialTheme.colorScheme.primary
-                        ),
-                        modifier = Modifier.size(40.dp)
+                    // Quantity Controls
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        horizontalArrangement = Arrangement.End
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = "Increase")
+
+                        FilledIconButton(
+                            onClick = { if (itemQtd > 1) itemQtd-- },
+                            enabled = itemQtd > 1,
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                contentColor = MaterialTheme.colorScheme.primary,
+                                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(
+                                    alpha = 0.38f
+                                ),
+                                disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                                    alpha = 0.38f
+                                )
+                            ),
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            Icon(Icons.Default.Remove, contentDescription = "Decrease")
+                        }
+
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        FilledIconButton(
+                            onClick = { itemQtd++ },
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                contentColor = MaterialTheme.colorScheme.primary
+                            ),
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            Icon(Icons.Default.Add, contentDescription = "Increase")
+                        }
                     }
                 }
+
 
                 // Price Field
                 OutlinedTextField(

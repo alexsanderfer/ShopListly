@@ -24,6 +24,7 @@
     <string name="edit_item">Editar Item</string>
     <string name="item_name">Nome do Item</string>
     <string name="quantity">Quantidade</string>
+    <string name="total">Total: %1$s</string>
     <string name="price">Preço (Opcional)</string>
     <string name="notes">Notas (Opcional)</string>
     <string name="delete_item">Apagar Item</string>

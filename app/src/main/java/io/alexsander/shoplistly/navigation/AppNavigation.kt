@@ -48,6 +48,7 @@ fun AppNavigation(
                     )
                     navController.navigateUp()
                 },
+                isAdLoaded = isAdLoaded,
                 selectedCategory = navController.previousBackStackEntry
                     ?.savedStateHandle
                     ?.get<String>("selected_category") ?: "",
@@ -66,7 +67,8 @@ fun AppNavigation(
             val args = backStackEntry.toRoute<Destination.ListDetails>()
             ListDetailsScreen(
                 listId = args.listId,
-                navController = navController
+                navController = navController,
+                isAdLoaded = isAdLoaded,
             )
         }
 
