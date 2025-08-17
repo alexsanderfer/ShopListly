@@ -13,6 +13,7 @@ import androidx.navigation.toRoute
 import io.alexsander.shoplistly.data.repository.EmojiRepository
 import io.alexsander.shoplistly.data.repository.EmojiRepositoryImpl
 import io.alexsander.shoplistly.ui.screens.*
+import io.alexsander.shoplistly.viewmodel.PremiumViewModel
 
 @ExperimentalMaterial3Api
 @ExperimentalLayoutApi
@@ -23,6 +24,8 @@ fun AppNavigation(
     navController: NavHostController,
     startDestination: Destination = Destination.Home,
     isAdLoaded: Boolean = false,
+    isPremium: Boolean = false,
+    premiumViewModel: PremiumViewModel,
 ) {
     NavHost(
         navController = navController,
@@ -35,6 +38,8 @@ fun AppNavigation(
                 navController = navController,
                 shoppingListViewModel = hiltViewModel(),
                 isAdLoaded = isAdLoaded,
+                isPremium = isPremium,
+                premiumViewModel = premiumViewModel,
             )
         }
 
@@ -52,6 +57,8 @@ fun AppNavigation(
                 selectedCategory = navController.previousBackStackEntry
                     ?.savedStateHandle
                     ?.get<String>("selected_category") ?: "",
+                isPremium = isPremium,
+                premiumViewModel = premiumViewModel,
             )
         }
 

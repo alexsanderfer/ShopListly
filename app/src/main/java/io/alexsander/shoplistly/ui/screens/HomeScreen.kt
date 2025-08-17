@@ -77,6 +77,10 @@ import io.alexsander.shoplistly.data.model.ShoppingItem
 import io.alexsander.shoplistly.navigation.Destination
 import io.alexsander.shoplistly.viewmodel.ShoppingListViewModel
 import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
+import io.alexsander.shoplistly.viewmodel.PremiumViewModel
+import io.alexsander.shoplistly.ui.components.PremiumTestCard
+import io.alexsander.shoplistly.ui.components.ShoppingListWrapper
+import io.alexsander.shoplistly.utils.PremiumStatusHelper
 import kotlinx.coroutines.launch
 
 @ExperimentalFoundationApi
@@ -88,23 +92,28 @@ fun HomeScreen(
     shoppingListViewModel: ShoppingListViewModel = hiltViewModel(),
     navController: NavController,
     isAdLoaded: Boolean,
+    isPremium: Boolean,
+    premiumViewModel: PremiumViewModel,
 ) {
     val searchQuery by viewModel.searchQuery.collectAsState()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val coroutineScope = rememberCoroutineScope()
     var isSearchItemOpen by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     Scaffold(
         modifier = Modifier,
         floatingActionButton = {
-            ExtendedFloatingActionButton(
+            FloatingActionButton(
                 onClick = {
                     navController.navigate(Destination.NewList)
                 },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
-                modifier = Modifier.padding(bottom = if (isAdLoaded) 160.dp else 80.dp)
+                modifier = Modifier.padding(
+                    bottom = if (!isPremium) 130.dp else 80.dp
+                )
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -117,7 +126,6 @@ fun HomeScreen(
                     )
                 }
             }
-
         },
         topBar = {
             TopAppBar(
@@ -132,14 +140,25 @@ fun HomeScreen(
                 },
                 actions = {
                     IconButton(
-                        onClick = {  },
+                        onClick = {
+                            if (isPremium) {
+                                premiumViewModel.removePremium()
+                                PremiumStatusHelper.showPremiumRemovedToast(context)
+                            } else {
+                                premiumViewModel.purchasePremium()
+                                PremiumStatusHelper.showPremiumPurchaseToast(context)
+                            }
+                        },
                         colors = IconButtonDefaults.iconButtonColors(
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            contentColor = if (isPremium)
+                                MaterialTheme.colorScheme.primary
+                            else
+                                MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     ) {
                         Icon(
                             painter = painterResource(id = R.drawable.no_ads_icon),
-                            contentDescription = stringResource(R.string.back)
+                            contentDescription = if (isPremium) "Remove Premium" else "Buy Premium"
                         )
                     }
                 },
@@ -147,15 +166,15 @@ fun HomeScreen(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                 )
             )
-
         }
     ) { padding ->
-        Column(modifier = Modifier.padding(padding)) {
-            ShoppingListScreen(
-                viewModel = shoppingListViewModel,
-                navController = navController,
-            )
-        }
+        // Aplicando o padding diretamente no ShoppingListScreen
+        ShoppingListScreen(
+            modifier = Modifier.padding(padding),
+            viewModel = shoppingListViewModel,
+            navController = navController,
+            isAdLoaded = isAdLoaded, // Passando isAdLoaded para o ShoppingListScreen
+        )
 
         if (isSearchItemOpen) {
             ModalBottomSheet(

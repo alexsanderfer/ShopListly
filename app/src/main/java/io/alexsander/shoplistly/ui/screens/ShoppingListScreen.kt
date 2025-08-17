@@ -1,5 +1,7 @@
 package io.alexsander.shoplistly.ui.screens
 
+import android.app.Activity
+import android.util.Log
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -10,6 +12,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -55,6 +58,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.google.android.gms.ads.MobileAds
+import com.google.android.gms.ads.interstitial.InterstitialAd
 import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.data.model.ShoppingList
 import io.alexsander.shoplistly.data.model.ShoppingListWithItems
@@ -66,28 +71,58 @@ import io.alexsander.shoplistly.utils.draggableItems
 import io.alexsander.shoplistly.utils.rememberDragDropState
 import io.alexsander.shoplistly.viewmodel.ShoppingListViewModel
 import kotlinx.coroutines.delay
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.FullScreenContentCallback
+import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
+import io.alexsander.shoplistly.ui.screens.ShoppingListScreen.TAG
+import io.alexsander.shoplistly.utils.AdUtils
+
+object ShoppingListScreen {
+    val bannerID = "ca-app-pub-3940256099942544/6300978111"
+    val interstitialID = "ca-app-pub-3940256099942544/1033173712"
+    val nativeID = "ca-app-pub-3940256099942544/2247696110"
+    val rewardedID = "ca-app-pub-3940256099942544/5224354917"
+    val TAG = "ShoppingListScreen"
+}
 
 class ManualReorderState {
     var isManualReorder by mutableStateOf(false)
     var pendingReorder by mutableStateOf<Pair<Int, Int>?>(null)
 }
 
-
 @ExperimentalFoundationApi
 @Composable
 fun ShoppingListScreen(
+    modifier: Modifier = Modifier,
     viewModel: ShoppingListViewModel = hiltViewModel(),
     navController: NavController,
+    isAdLoaded: Boolean = false,
 ) {
+    val context = LocalContext.current
+    MobileAds.initialize(context)
     val listsWithItems by viewModel.listsWithItems.collectAsState()
     val showEditDialog = remember { mutableStateOf(false) }
     var listToEdit by remember { mutableStateOf<ShoppingListWithItems?>(null) }
     var showCompletedLists by remember { mutableStateOf(true) }
 
+    var loadedOnce by remember { mutableStateOf(false) }
+    var interstitialAd by remember { mutableStateOf<InterstitialAd?>(null) }
+
+
+    LaunchedEffect(Unit) {
+        AdUtils.loadInterstitialAd(
+            context = context,
+            onAdLoaded = { ad ->
+                interstitialAd = ad
+            },
+            onAdFailedToLoad = { _ ->
+                interstitialAd = null
+            }
+        )
+    }
+
     // Separate lists into completed and incomplete
-
-
-
     val (completedLists, incompleteLists) = remember(listsWithItems) {
         listsWithItems.partition { it.totalItems > 0 && it.completedItems == it.totalItems }
             .let { (completed, incomplete) ->
@@ -140,29 +175,29 @@ fun ShoppingListScreen(
         displayedLists = incompleteLists
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(top = 16.dp)
-    ) {
+// Aplicando o modifier recebido da HomeScreen mas controlando o padding
+    Box(modifier = modifier) {
         if (listsWithItems.isEmpty()) {
-            EmptyListPlaceholder(navController)
+            EmptyListPlaceholder(
+                modifier = Modifier.fillMaxSize(),
+                navController = navController
+            )
         } else {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
                     .dragContainer(dragDropState),
                 state = lazyListState,
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                contentPadding = PaddingValues(top = 16.dp) // Agora controlamos o padding interno
             ) {
                 // Incomplete lists section
                 draggableItems(
                     items = displayedLists,
                     dragDropState = dragDropState,
-                ) { modifier, listWithItems ->
+                ) { itemModifier, listWithItems ->
                     ShoppingListItem(
-                        modifier = modifier,
+                        modifier = itemModifier,
                         listWithItems = listWithItems,
                         isDragged = dragDropState.draggingItemIndex == displayedLists.indexOf(
                             listWithItems
@@ -179,6 +214,14 @@ fun ShoppingListScreen(
                         },
                         onCopyClick = { toCopy ->
                             viewModel.duplicateList(toCopy)
+                            interstitialAd?.let { ad ->
+                                ad.show(context as Activity)
+                                ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+                                    override fun onAdDismissedFullScreenContent() {
+                                        navController.popBackStack()
+                                    }
+                                }
+                            }
                         }
                     )
                 }
@@ -210,9 +253,21 @@ fun ShoppingListScreen(
                                 },
                                 onCopyClick = { toCopy ->
                                     viewModel.duplicateList(toCopy)
+
                                 }
                             )
                         }
+                    }
+                    if (isAdLoaded) {
+                        item {
+                            Spacer(modifier = Modifier.height(90.dp))
+                        }
+                    }
+                }
+
+                if (isAdLoaded) {
+                    item {
+                        Spacer(modifier = Modifier.height(16.dp))
                     }
                 }
             }
@@ -283,7 +338,6 @@ fun ShoppingListItem(
                 detectTapGestures(
                     onTap = {
                         onItemClick(list.id)
-
                     },
                 )
             }
@@ -372,8 +426,6 @@ fun ShoppingListItem(
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
-
-
 
                     // menu de três pontos tradicional
                     IconButton(
@@ -479,7 +531,7 @@ private fun CompletedListsHeader(
 }
 
 @Composable
-private fun EmptyListPlaceholder(navController: NavController) {
+private fun EmptyListPlaceholder(modifier: Modifier, navController: NavController) {
     Column(
         modifier = Modifier
             .fillMaxSize()

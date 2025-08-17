@@ -16,9 +16,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,7 +47,9 @@ import io.alexsander.shoplistly.navigation.isBottomNavVisible
 import io.alexsander.shoplistly.ui.screens.HomeScreen
 import io.alexsander.shoplistly.ui.theme.ShopListlyTheme
 import androidx.compose.ui.Alignment
+import androidx.core.view.WindowCompat
 import io.alexsander.shoplistly.data.repository.EmojiRepository
+import io.alexsander.shoplistly.viewmodel.PremiumViewModel
 
 @ExperimentalMaterial3Api
 @ExperimentalLayoutApi
@@ -66,6 +70,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ShopListlyTheme {
+                val premiumViewModel: PremiumViewModel = hiltViewModel()
+                val isPremium by premiumViewModel.isPremium.collectAsState()
+
                 MobileAds.initialize(this) {
                     Log.d(TAG, "Mobile Ads SDK initialized successfully")
                 }
@@ -74,11 +81,14 @@ class MainActivity : ComponentActivity() {
                 val currentRoute = navBackStackEntry?.destination?.route
                 val currentDestination = navBackStackEntry?.destination
 
-                val showBannerAd = currentDestination?.hierarchy?.any {
-                    it.hasRoute(Destination.Home::class) || it.hasRoute(Destination.ListDetails::class)
+                val showBannerAd = !isPremium && currentDestination?.hierarchy?.any {
+                    it.hasRoute(Destination.Home::class) || it.hasRoute(Destination.ListDetails::class) || it.hasRoute(
+                        Destination.Categories::class)
                 } == true
 
                 var isAdLoaded by remember { mutableStateOf(false) }
+                val bannerHeight = 65.dp
+                val bottomNavHeight = 80.dp
 
                 Scaffold(
                     modifier = Modifier
@@ -95,13 +105,18 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.padding(innerPadding),
                             startDestination = Destination.Home,
                             isAdLoaded = isAdLoaded,
+                            isPremium = isPremium,
+                            premiumViewModel = premiumViewModel,
                         )
-                        if (showBannerAd) {
+
+                        if (showBannerAd && !isPremium) {
                             Column(
                                 modifier = Modifier
                                     .align(Alignment.BottomCenter)
-                                    .padding(bottom = innerPadding.calculateBottomPadding())
+                                    .padding(bottom = if (isBottomNavVisible(currentRoute)) bottomNavHeight else 16.dp)
                                     .fillMaxWidth()
+                                    .height(bannerHeight),
+                                horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 AndroidView(
                                     modifier = Modifier

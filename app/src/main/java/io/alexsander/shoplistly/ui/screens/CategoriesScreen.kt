@@ -33,6 +33,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -71,6 +72,7 @@ import io.alexsander.shoplistly.ui.components.ActionsBottomSheet
 import io.alexsander.shoplistly.ui.components.CategoriesModalBottomSheet
 import io.alexsander.shoplistly.ui.components.CategoryItem
 import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
+import io.alexsander.shoplistly.viewmodel.PremiumViewModel
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 import kotlin.text.ifEmpty
@@ -82,6 +84,8 @@ fun CategoriesScreen(
     navController: NavController,
     viewModel: ShoppingViewModel = hiltViewModel(),
     isAdLoaded: Boolean,
+    isPremium: Boolean,
+    premiumViewModel: PremiumViewModel,
     onCategorySelected: (String) -> Unit,
     selectedCategory: String,
 ) {
@@ -134,14 +138,16 @@ fun CategoriesScreen(
         },
         floatingActionButton = {
             if (selectedTabIndex == 0) {
-                ExtendedFloatingActionButton(
+                FloatingActionButton(
                     onClick = {
                         navController.navigate(Destination.AddCategory)
                     },
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
-                    modifier = Modifier.padding(bottom = if (isAdLoaded) 160.dp else 80.dp)
+                    modifier = Modifier.padding(
+                        bottom = if (!isPremium) 130.dp else 80.dp
+                    )
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -162,11 +168,8 @@ fun CategoriesScreen(
                 .padding(innerPadding)
                 .fillMaxSize()
         ) {
-
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .navigationBarsPadding()
+                modifier = Modifier.fillMaxSize()
             ) {
                 items(sortedCategories) { category ->
                     CategoryItem(
@@ -177,6 +180,12 @@ fun CategoriesScreen(
                             showCategoryModal = true
                         },
                     )
+                }
+
+                if (isAdLoaded) {
+                    item {
+                        Spacer(modifier = Modifier.height(140.dp))
+                    }
                 }
             }
 
