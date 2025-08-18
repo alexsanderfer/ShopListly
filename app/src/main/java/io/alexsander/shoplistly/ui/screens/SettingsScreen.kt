@@ -1,476 +1,591 @@
 package io.alexsander.shoplistly.ui.screens
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.*
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberTopAppBarState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import io.alexsander.shoplistly.R
-import io.alexsander.shoplistly.utils.AppVersion
+import kotlinx.coroutines.launch
 
-data class SettingsState(
-    val currency: String = "BRL",
-    val language: String = "pt-BR",
-    val theme: String = "system",
-    val notifications: Boolean = true,
-    val showPrices: Boolean = true,
-    val autoCalculateTotal: Boolean = true,
-    val defaultCategory: String = "Geral",
-    val sortBy: String = "manual",
-    val deleteConfirmation: Boolean = true
-)
-
-@OptIn(ExperimentalMaterial3Api::class)
+@ExperimentalMaterial3Api
 @Composable
 fun SettingsScreen(
-    onNavigateBack: () -> Unit = {},
-    settingsState: SettingsState = SettingsState(),
-    onSettingsChange: (SettingsState) -> Unit = {}
+    modifier: Modifier,
+    navController: NavController,
+    onActionButtonClick: () -> Unit = {}
 ) {
-    var currentSettings by remember { mutableStateOf(settingsState) }
-    var showCurrencyDialog by remember { mutableStateOf(false) }
-    var showLanguageDialog by remember { mutableStateOf(false) }
-    var showThemeDialog by remember { mutableStateOf(false) }
-    var showCategoryDialog by remember { mutableStateOf(false) }
-    var showSortDialog by remember { mutableStateOf(false) }
-
-    val currencies = listOf(
-        "BRL" to "Real (R$)",
-        "USD" to "Dólar ($)",
-        "EUR" to "Euro (€)",
-        "GBP" to "Libra (£)"
-    )
-
-    val languages = listOf(
-        "pt-BR" to "Português (Brasil)",
-        "en-US" to "English (US)",
-        "es-ES" to "Español",
-        "fr-FR" to "Français"
-    )
-
-    val themes = listOf(
-        "light" to "Claro",
-        "dark" to "Escuro",
-        "system" to "Sistema"
-    )
-
-    val categories = listOf(
-        "Geral", "Alimentação", "Limpeza", "Higiene", "Casa", "Bebidas"
-    )
-
-    val sortOptions = listOf(
-        "manual" to "Manual",
-        "alphabetical" to "Alfabética",
-        "category" to "Por categoria",
-        "price" to "Por preço"
-    )
-
-    fun updateSettings(update: SettingsState.() -> SettingsState) {
-        currentSettings = currentSettings.update()
-        onSettingsChange(currentSettings)
-    }
-
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier,
         topBar = {
             TopAppBar(
                 title = {
                     Text(
-                        "Configurações",
-                        fontWeight = FontWeight.Medium,
+                        text = "Configurações",
                         style = MaterialTheme.typography.headlineSmall.copy(
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary
                         )
                     )
                 },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface
                 )
             )
         }
     ) { paddingValues ->
+        SettingsScreenContent(
+            modifier = Modifier.padding(paddingValues),
+            navController = navController
+        )
+    }
+}
 
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            // Seção: Aparência
-            item {
-                SectionHeader(title = "Aparência")
-            }
 
-            item {
-                SettingsCard {
-                    Column {
-                        SettingsItem(
-                            icon = Icons.Default.Palette,
-                            title = "Tema",
-                            subtitle = themes.find { it.first == currentSettings.theme }?.second
-                                ?: "Sistema",
-                            onClick = { showThemeDialog = true }
-                        )
-
-                        Divider(modifier = Modifier.padding(start = 56.dp))
-
-                        SettingsItem(
-                            icon = Icons.Default.Language,
-                            title = "Idioma",
-                            subtitle = languages.find { it.first == currentSettings.language }?.second
-                                ?: "Português (Brasil)",
-                            onClick = { showLanguageDialog = true }
-                        )
-                    }
+@ExperimentalMaterial3Api
+@Composable
+fun SettingsScreenContent(
+    modifier: Modifier = Modifier,
+    navController: NavController
+) {
+    LazyColumn(
+        modifier = modifier,
+        contentPadding = PaddingValues(vertical = 8.dp)
+    ) {
+        item {
+            AppearanceOptionsUI(
+                onThemeClick = {
+                    // Navegar para seleção de tema
+                },
+                onLanguageClick = {
+                    // Navegar para seleção de idioma
                 }
-            }
+            )
+        }
 
-            // Seção: Compras
-            item {
-                SectionHeader(title = "Compras")
-            }
-
-            item {
-                SettingsCard {
-                    Column {
-                        SettingsItem(
-                            icon = Icons.Default.AttachMoney,
-                            title = "Moeda",
-                            subtitle = currencies.find { it.first == currentSettings.currency }?.second
-                                ?: "Real (R$)",
-                            onClick = { showCurrencyDialog = true }
-                        )
-
-                        Divider(modifier = Modifier.padding(start = 56.dp))
-
-                        SettingsItem(
-                            icon = Icons.Default.Category,
-                            title = "Categoria padrão",
-                            subtitle = currentSettings.defaultCategory,
-                            onClick = { showCategoryDialog = true }
-                        )
-
-                        Divider(modifier = Modifier.padding(start = 56.dp))
-
-                        SettingsSwitchItem(
-                            icon = Icons.Default.PriceCheck,
-                            title = "Mostrar preços",
-                            subtitle = "Exibir campo de preço nos itens",
-                            checked = currentSettings.showPrices,
-                            onCheckedChange = { updateSettings { copy(showPrices = it) } }
-                        )
-
-                        Divider(modifier = Modifier.padding(start = 56.dp))
-
-                        SettingsSwitchItem(
-                            icon = Icons.Default.Calculate,
-                            title = "Calcular total automaticamente",
-                            subtitle = "Soma automática dos preços",
-                            checked = currentSettings.autoCalculateTotal,
-                            onCheckedChange = { updateSettings { copy(autoCalculateTotal = it) } }
-                        )
-
-                        Divider(modifier = Modifier.padding(start = 56.dp))
-
-                        SettingsItem(
-                            icon = Icons.Default.Sort,
-                            title = "Ordenação padrão",
-                            subtitle = sortOptions.find { it.first == currentSettings.sortBy }?.second
-                                ?: "Manual",
-                            onClick = { showSortDialog = true }
-                        )
-                    }
+        item {
+            ShoppingOptionsUI(
+                onCurrencyClick = {
+                    // Navegar para seleção de moeda
+                },
+                onDefaultCategoryClick = {
+                    // Navegar para seleção de categoria padrão
+                },
+                onPriceSettingsClick = {
+                    // Navegar para configurações de preço
+                },
+                onSortingClick = {
+                    // Navegar para configurações de ordenação
                 }
-            }
+            )
+        }
 
-            // Seção: Notificações
-            item {
-                SectionHeader(title = "Notificações")
-            }
-
-            item {
-                SettingsCard {
-                    SettingsSwitchItem(
-                        icon = Icons.Default.Notifications,
-                        title = "Notificações push",
-                        subtitle = "Receber lembretes e avisos",
-                        checked = currentSettings.notifications,
-                        onCheckedChange = { updateSettings { copy(notifications = it) } }
-                    )
+        item {
+            GeneralOptionsUI(
+                onNotificationsClick = {
+                    // Navegar para configurações de notificação
                 }
-            }
+            )
+        }
 
-            // Seção: Segurança
-            item {
-                SectionHeader(title = "Segurança")
-            }
-
-            item {
-                SettingsCard {
-                    SettingsSwitchItem(
-                        icon = Icons.Default.DeleteForever,
-                        title = "Confirmação ao excluir",
-                        subtitle = "Pedir confirmação antes de excluir itens",
-                        checked = currentSettings.deleteConfirmation,
-                        onCheckedChange = { updateSettings { copy(deleteConfirmation = it) } }
-                    )
+        item {
+            SupportOptionsUI(
+                onAboutClick = {
+                },
+                onSecurityClick = {
+                    // Navegar para configurações de segurança
+                },
+                navigateToLogin = {
                 }
-            }
+            )
+        }
 
-            item {
-                AppVersion()
-            }
+        item {
+            AppVersion()
+        }
 
-            // Espaço final
-            item {
-                Spacer(modifier = Modifier.height(80.dp))
-            }
+        item {
+            Spacer(modifier = Modifier.height(90.dp))
         }
     }
+}
 
-    // Diálogos de seleção
-    if (showCurrencyDialog) {
-        SelectionDialog(
-            title = "Selecionar moeda",
-            options = currencies,
-            currentSelection = currentSettings.currency,
-            onSelectionChange = { updateSettings { copy(currency = it) } },
-            onDismiss = { showCurrencyDialog = false }
+@Composable
+fun AppVersion() {
+    val context = LocalContext.current
+    val versionName = getAppVersion(context)
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = versionName,
+            color = MaterialTheme.colorScheme.secondary,
+            fontSize = 10.sp,
         )
     }
 
-    if (showLanguageDialog) {
-        SelectionDialog(
-            title = "Selecionar idioma",
-            options = languages,
-            currentSelection = currentSettings.language,
-            onSelectionChange = { updateSettings { copy(language = it) } },
-            onDismiss = { showLanguageDialog = false }
-        )
-    }
+}
 
-    if (showThemeDialog) {
-        SelectionDialog(
-            title = "Selecionar tema",
-            options = themes,
-            currentSelection = currentSettings.theme,
-            onSelectionChange = { updateSettings { copy(theme = it) } },
-            onDismiss = { showThemeDialog = false }
-        )
-    }
-
-    if (showCategoryDialog) {
-        SelectionDialog(
-            title = "Categoria padrão",
-            options = categories.map { it to it },
-            currentSelection = currentSettings.defaultCategory,
-            onSelectionChange = { updateSettings { copy(defaultCategory = it) } },
-            onDismiss = { showCategoryDialog = false }
-        )
-    }
-
-    if (showSortDialog) {
-        SelectionDialog(
-            title = "Ordenação padrão",
-            options = sortOptions,
-            currentSelection = currentSettings.sortBy,
-            onSelectionChange = { updateSettings { copy(sortBy = it) } },
-            onDismiss = { showSortDialog = false }
-        )
+fun getAppVersion(context: Context): String {
+    return try {
+        val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+        packageInfo.versionName
+            ?: context.getString(R.string.unknown_version)
+    } catch (e: PackageManager.NameNotFoundException) {
+        context.getString(R.string.unknown_version)
     }
 }
 
 @Composable
-fun SectionHeader(title: String) {
-    Text(
-        text = title,
-        fontSize = 14.sp,
-        fontWeight = FontWeight.Medium,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
-    )
-}
-
-@Composable
-fun SettingsCard(
-    content: @Composable () -> Unit
+fun ProfileCardUI(
+    modifier: Modifier = Modifier,
+    onViewProfileClick: () -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-    ) {
-        content()
-    }
-}
-
-@Composable
-fun SettingsItem(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit
-) {
-    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(16.dp), colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        )
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(24.dp)
-        )
-
-        Spacer(modifier = Modifier.width(16.dp))
-
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = 8.dp)
+        Row(
+            modifier = Modifier.padding(20.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = title,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = subtitle,
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
-        Icon(
-            imageVector = Icons.Default.ChevronRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(20.dp)
-        )
-    }
-}
-
-@Composable
-fun SettingsSwitchItem(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(24.dp)
-        )
-
-        Spacer(modifier = Modifier.width(16.dp))
-
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = 8.dp)
-        ) {
-            Text(
-                text = title,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = subtitle,
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange
-        )
-    }
-}
-
-@Composable
-fun SelectionDialog(
-    title: String,
-    options: List<Pair<String, String>>,
-    currentSelection: String,
-    onSelectionChange: (String) -> Unit,
-    onDismiss: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = title,
-                fontWeight = FontWeight.Medium
-            )
-        },
-        text = {
             Column {
-                options.forEach { (value, label) ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .selectable(
-                                selected = currentSelection == value,
-                                onClick = {
-                                    onSelectionChange(value)
-                                    onDismiss()
-                                }
-                            )
-                            .padding(vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(
-                            selected = currentSelection == value,
-                            onClick = {
-                                onSelectionChange(value)
-                                onDismiss()
-                            }
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = label,
-                            fontSize = 16.sp
-                        )
-                    }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = "Olá, ",
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+
+                Button(
+                    modifier = Modifier.padding(top = 10.dp),
+                    onClick = {
+                        onViewProfileClick()
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        contentColor = MaterialTheme.colorScheme.primary
+                    ),
+                    contentPadding = PaddingValues(horizontal = 30.dp),
+                ) {
+                    Text(
+                        text = "Visualizar",
+                        color = MaterialTheme.colorScheme.onSecondary,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancelar")
-            }
+            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.width(15.dp))
+            Image(
+                painter = painterResource(id = R.drawable.ic_profile_card_image),
+                contentDescription = "",
+                modifier = Modifier.height(140.dp),
+            )
         }
-    )
+    }
+}
+
+@Composable
+fun AppearanceOptionsUI(
+    onThemeClick: () -> Unit,
+    onLanguageClick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .padding(horizontal = 14.dp)
+    ) {
+        Text(
+            text = "Aparência",
+            color = MaterialTheme.colorScheme.secondary,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(vertical = 8.dp)
+        )
+        AccountOptionsItem(
+            icon = R.drawable.ic_rounded_notification, // Usar ícone de tema quando disponível
+            mainText = "Tema",
+            subText = "Claro, escuro ou automático",
+            onClick = {
+                onThemeClick()
+            }
+        )
+        AccountOptionsItem(
+            icon = R.drawable.ic_about, // Usar ícone de idioma quando disponível
+            mainText = "Idioma",
+            subText = "Português, inglês, espanhol, francês",
+            onClick = {
+                onLanguageClick()
+            }
+        )
+    }
+}
+
+@Composable
+fun ShoppingOptionsUI(
+    onCurrencyClick: () -> Unit,
+    onDefaultCategoryClick: () -> Unit,
+    onPriceSettingsClick: () -> Unit,
+    onSortingClick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .padding(horizontal = 14.dp)
+            .padding(top = 10.dp)
+    ) {
+        Text(
+            text = "Compras",
+            color = MaterialTheme.colorScheme.secondary,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(vertical = 8.dp)
+        )
+        AccountOptionsItem(
+            icon = R.drawable.ic_premium, // Usar ícone de moeda quando disponível
+            mainText = "Moeda",
+            subText = "Real (R$), Dólar ($), Euro (€), Libra (£)",
+            onClick = {
+                onCurrencyClick()
+            }
+        )
+        AccountOptionsItem(
+            icon = R.drawable.ic_more,
+            mainText = "Categoria padrão",
+            subText = "Categoria para novos itens",
+            onClick = {
+                onDefaultCategoryClick()
+            }
+        )
+        AccountOptionsItem(
+            icon = R.drawable.baseline_person_24, // Usar ícone de preço quando disponível
+            mainText = "Configurações de preço",
+            subText = "Mostrar preços e cálculo automático",
+            onClick = {
+                onPriceSettingsClick()
+            }
+        )
+        AccountOptionsItem(
+            icon = R.drawable.ic_more,
+            mainText = "Ordenação",
+            subText = "Como organizar os itens da lista",
+            onClick = {
+                onSortingClick()
+            }
+        )
+    }
+}
+
+@Composable
+fun AccountOptionsItem(
+    icon: Int, mainText: String, subText: String, onClick: () -> Unit
+) {
+    Card(
+        onClick = { onClick() },
+        modifier = Modifier
+            .padding(bottom = 8.dp)
+            .fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(vertical = 10.dp, horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                ) {
+                    Icon(
+                        painter = painterResource(id = icon),
+                        contentDescription = "",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(8.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(14.dp))
+                Column(
+                    modifier = Modifier.offset(y = (2).dp)
+                ) {
+                    Text(
+                        text = mainText,
+                        color = MaterialTheme.colorScheme.secondary,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+
+                    Text(
+                        text = subText,
+                        color = Color.Gray,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.offset(y = (-4).dp)
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.weight(1f))
+            Icon(
+                painter = painterResource(id = R.drawable.ic_right_arrow),
+                contentDescription = "",
+                modifier = Modifier.size(16.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
+
+        }
+    }
+}
+
+
+@Composable
+fun GeneralOptionsUI(
+    onNotificationsClick: () -> Unit
+) {
+
+    Column(
+        modifier = Modifier
+            .padding(horizontal = 14.dp)
+            .padding(top = 10.dp)
+    ) {
+        Text(
+            text = "Notificações",
+            color = MaterialTheme.colorScheme.secondary,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(vertical = 8.dp)
+        )
+        GeneralSettingItem(
+            icon = R.drawable.ic_rounded_notification,
+            mainText = "Notificações push",
+            subText = "Receber lembretes e avisos",
+            onClick = {
+                onNotificationsClick()
+            }
+        )
+    }
+}
+
+@Composable
+fun GeneralSettingItem(
+    icon: Int, mainText: String, subText: String, onClick: () -> Unit
+) {
+    Card(
+        onClick = { onClick() },
+        modifier = Modifier
+            .padding(bottom = 8.dp)
+            .fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(vertical = 10.dp, horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                ) {
+                    Icon(
+                        painter = painterResource(id = icon),
+                        contentDescription = "",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(8.dp),
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(14.dp))
+                Column(
+                    modifier = Modifier.offset(y = (2).dp)
+                ) {
+                    Text(
+                        text = mainText,
+                        color = MaterialTheme.colorScheme.secondary,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+
+                    Text(
+                        text = subText,
+                        color = Color.Gray,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.offset(y = (-4).dp)
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.weight(1f))
+            Icon(
+                painter = painterResource(id = R.drawable.ic_right_arrow),
+                contentDescription = "",
+                modifier = Modifier.size(16.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
+        }
+    }
+}
+
+@Composable
+fun SupportOptionsUI(
+    onAboutClick: () -> Unit,
+    onSecurityClick: () -> Unit,
+    navigateToLogin: () -> Unit
+) {
+
+    val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
+
+    Column(
+        modifier = Modifier
+            .padding(horizontal = 12.dp)
+            .padding(top = 10.dp)
+    ) {
+        Text(
+            text = "Suporte e Segurança",
+            color = MaterialTheme.colorScheme.secondary,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(vertical = 8.dp)
+        )
+        SupportItem(
+            icon = R.drawable.security,
+            mainText = "Segurança",
+            onClick = {
+                onSecurityClick()
+            }
+        )
+        SupportItem(
+            icon = R.drawable.ic_contact,
+            mainText = stringResource(R.string.contact),
+            onClick = {}
+        )
+        SupportItem(
+            icon = R.drawable.ic_feedback,
+            mainText = stringResource(R.string.feedback),
+            onClick = {}
+        )
+        SupportItem(
+            icon = R.drawable.ic_feedback,
+            mainText = stringResource(R.string.rate_us),
+            onClick = {}
+        )
+        SupportItem(
+            icon = R.drawable.ic_about,
+            mainText = stringResource(R.string.about),
+            onClick = {
+                onAboutClick()
+            }
+        )
+    }
+}
+
+@Composable
+fun SupportItem(icon: Int, mainText: String, onClick: () -> Unit) {
+    Card(
+        onClick = { onClick() },
+        modifier = Modifier
+            .padding(bottom = 8.dp)
+            .height(50.dp)
+            .fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(vertical = 10.dp, horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                ) {
+                    Icon(
+                        painter = painterResource(id = icon),
+                        contentDescription = "",
+                        modifier = Modifier.padding(6.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(14.dp))
+
+                Text(
+                    text = mainText,
+                    color = MaterialTheme.colorScheme.secondary,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            Spacer(modifier = Modifier.weight(1f))
+            Icon(
+                painter = painterResource(id = R.drawable.ic_right_arrow),
+                contentDescription = "",
+                modifier = Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
+
+        }
+    }
 }

@@ -124,5 +124,25 @@
     <!-- Versions -->
     <string name="unknown_version">Unknown Version</string>
 
+    <!-- Settings Screen -->
+    <string name="logout">Logout</string>
+    <string name="about">About</string>
+    <string name="rate_us">Rate Us</string>
+    <string name="feedback">Feedback</string>
+    <string name="contact">Contact</string>
+    <string name="support">Support</string>
+    <string name="account">Account</string>
+    <string name="view_and_edit_account">View and edit your account settings</string>
+    <string name="security">Security</string>
+    <string name="more_security">Change your password</string>
+    <string name="privacy_and_permissions">Privacy and permissions</string>
+    <string name="view_and_edit_privacy_and_permissions">View and edit your privacy and permissions</string>
+    <string name="notifications">Notifications</string>
+    <string name="customize_notifications">Customize notifications</string>
+
+    <string name="more_customization">More Customizations</string>
+    <string name="customize_it_moro">Customize it more to fit your usage</string>
+
+
 
 </resources>

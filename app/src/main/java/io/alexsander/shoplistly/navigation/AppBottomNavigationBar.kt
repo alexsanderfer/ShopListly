@@ -55,17 +55,20 @@ fun AppBottomNavigation(navController: NavController, modifier: Modifier = Modif
         return
     }
 
+    // Estilo Nubank - NavigationBar flutuante com bordas bem arredondadas
     Surface(
         modifier = modifier
             .navigationBarsPadding()
-            .padding(horizontal = 86.dp)
+            .padding(horizontal = 20.dp, vertical = 16.dp) // Margem generosa para flutuar
             .fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        tonalElevation = 8.dp,
-        shadowElevation = 8.dp
+        shape = RoundedCornerShape(28.dp), // Bordas bem arredondadas como no Nubank
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 3.dp,
+        shadowElevation = 12.dp // Sombra mais pronunciada
     ) {
         NavigationBar(
+            modifier = Modifier
+                .height(72.dp), // Altura um pouco maior para ficar mais elegante
             containerColor = Color.Transparent,
             tonalElevation = 0.dp
         ) {
@@ -75,7 +78,6 @@ fun AppBottomNavigation(navController: NavController, modifier: Modifier = Modif
             bottomNavItems.forEach { screen ->
                 val isSelected =
                     currentDestination?.hierarchy?.any { it.route == screen.destination::class.qualifiedName } == true
-
                 NavigationBarItem(
                     selected = isSelected,
                     onClick = {
@@ -90,56 +92,37 @@ fun AppBottomNavigation(navController: NavController, modifier: Modifier = Modif
                         }
                     },
                     icon = {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(if (isSelected) 56.dp else 40.dp) // Indicador maior
-                                    .animateContentSize(
-                                        animationSpec = spring(
-                                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                                            stiffness = Spring.StiffnessLow
-                                        )
+                        Box(
+                            modifier = Modifier
+                                .size(32.dp) // Ícones um pouco maiores
+                                .animateContentSize(
+                                    animationSpec = spring(
+                                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                                        stiffness = Spring.StiffnessLow
                                     )
-                                    // Background gradient para o item selecionado
-                                    .background(
-                                        if (isSelected) {
-                                            Brush.radialGradient(
-                                                colors = listOf(
-                                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
-                                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)
-                                                )
-                                            )
-                                        } else {
-                                            SolidColor(Color.Transparent)
-                                        },
-                                        shape = CircleShape // Forma circular para o indicador
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = ImageVector.vectorResource(screen.icon),
-                                    contentDescription = stringResource(id = screen.nameResId),
-                                    modifier = Modifier
-                                        .size(if (isSelected) 28.dp else 24.dp)
-                                        .graphicsLayer {
-                                            scaleX = if (isSelected) 1.1f else 1f
-                                            scaleY = if (isSelected) 1.1f else 1f
-                                        },
-                                    tint = if (isSelected) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                                    }
-                                )
-                            }
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = ImageVector.vectorResource(screen.icon),
+                                contentDescription = stringResource(id = screen.nameResId),
+                                modifier = Modifier
+                                    .size(if (isSelected) 28.dp else 24.dp)
+                                    .graphicsLayer {
+                                        scaleX = if (isSelected) 1.1f else 1f
+                                        scaleY = if (isSelected) 1.1f else 1f
+                                    },
+                                tint = if (isSelected) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                                }
+                            )
                         }
                     },
                     label = {
                         AnimatedVisibility(
-                            visible = false,
+                            visible = true,
                             enter = fadeIn(animationSpec = tween(300)) + slideInVertically(),
                             exit = fadeOut(animationSpec = tween(300)) + slideOutVertically()
                         ) {
@@ -147,12 +130,13 @@ fun AppBottomNavigation(navController: NavController, modifier: Modifier = Modif
                                 text = stringResource(id = screen.nameResId),
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    letterSpacing = if (isSelected) 0.2.sp else 0.1.sp
+                                    letterSpacing = if (isSelected) 0.3.sp else 0.2.sp,
+                                    fontSize = 11.sp
                                 ),
                                 color = if (isSelected) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                                 },
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -163,13 +147,14 @@ fun AppBottomNavigation(navController: NavController, modifier: Modifier = Modif
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = MaterialTheme.colorScheme.primary,
                         selectedTextColor = MaterialTheme.colorScheme.primary,
-                        indicatorColor = Color.Transparent, // Remove o indicador padrão
-                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                        indicatorColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                     ),
                     modifier = Modifier
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(20.dp)) // Bordas arredondadas nos itens também
                         .animateContentSize()
+                        .padding(horizontal = 4.dp) // Espaçamento interno
                 )
             }
         }

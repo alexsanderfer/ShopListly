@@ -64,7 +64,8 @@ fun AppNavigation(
 
         composable<Destination.Settings> {
             SettingsScreen(
-                onNavigateBack = { navController.navigateUp() },
+                modifier = modifier,
+                navController = navController,
             )
         }
 
