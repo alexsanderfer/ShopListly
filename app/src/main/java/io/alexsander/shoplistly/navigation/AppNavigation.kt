@@ -63,7 +63,9 @@ fun AppNavigation(
         }
 
         composable<Destination.Settings> {
-            SettingsScreen(navController = navController)
+            SettingsScreen(
+                onNavigateBack = { navController.navigateUp() },
+            )
         }
 
         composable<Destination.NewList> {

@@ -133,6 +133,8 @@
     <string name="delete_category">Eliminar Categoría</string>
     <string name="popular">Popular</string>
 
+    <!-- Versions -->
+    <string name="unknown_version">Unknown version</string>
 
 
 </resources>

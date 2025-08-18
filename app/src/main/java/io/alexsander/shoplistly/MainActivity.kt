@@ -1,7 +1,6 @@
 package io.alexsander.shoplistly
 
 import android.content.ContentValues.TAG
-import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -47,6 +46,7 @@ import io.alexsander.shoplistly.navigation.isBottomNavVisible
 import io.alexsander.shoplistly.ui.screens.HomeScreen
 import io.alexsander.shoplistly.ui.theme.ShopListlyTheme
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.core.view.WindowCompat
 import io.alexsander.shoplistly.data.repository.EmojiRepository
 import io.alexsander.shoplistly.viewmodel.PremiumViewModel
@@ -83,7 +83,8 @@ class MainActivity : ComponentActivity() {
 
                 val showBannerAd = !isPremium && currentDestination?.hierarchy?.any {
                     it.hasRoute(Destination.Home::class) || it.hasRoute(Destination.ListDetails::class) || it.hasRoute(
-                        Destination.Categories::class)
+                        Destination.Categories::class
+                    )
                 } == true
 
                 var isAdLoaded by remember { mutableStateOf(false) }
@@ -94,9 +95,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier
                         .fillMaxSize(),
                     bottomBar = {
-                        if (isBottomNavVisible(currentRoute)) {
-                            AppBottomNavigation(navController)
-                        }
+                        AppBottomNavigation(navController)
                     },
                 ) { innerPadding ->
                     Box(modifier = Modifier.fillMaxSize()) {
@@ -122,9 +121,7 @@ class MainActivity : ComponentActivity() {
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(bottom = 16.dp)
-                                        .background(
-                                            MaterialTheme.colorScheme.surface
-                                        ),
+                                        .background(Color.Transparent),
                                     factory = { context ->
                                         AdView(context).apply {
                                             setAdSize(AdSize.BANNER)

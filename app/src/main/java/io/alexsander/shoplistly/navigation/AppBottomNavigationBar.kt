@@ -38,6 +38,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.*
 import androidx.compose.ui.text.style.TextAlign
@@ -53,93 +55,123 @@ fun AppBottomNavigation(navController: NavController, modifier: Modifier = Modif
         return
     }
 
-    NavigationBar(
-        modifier = modifier.navigationBarsPadding(),
+    Surface(
+        modifier = modifier
+            .navigationBarsPadding()
+            .padding(horizontal = 86.dp)
+            .fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        tonalElevation = 8.dp,
+        shadowElevation = 8.dp
     ) {
-        val currentDestination = navBackStackEntry?.destination
-        val hapticFeedback = LocalHapticFeedback.current
+        NavigationBar(
+            containerColor = Color.Transparent,
+            tonalElevation = 0.dp
+        ) {
+            val currentDestination = navBackStackEntry?.destination
+            val hapticFeedback = LocalHapticFeedback.current
 
+            bottomNavItems.forEach { screen ->
+                val isSelected =
+                    currentDestination?.hierarchy?.any { it.route == screen.destination::class.qualifiedName } == true
 
-        bottomNavItems.forEach { screen ->
-            val isSelected =
-                currentDestination?.hierarchy?.any { it.route == screen.destination::class.qualifiedName } == true
-            NavigationBarItem(
-                selected = isSelected,
-                onClick = {
-                    // Haptic feedback para melhor UX
-                    hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                NavigationBarItem(
+                    selected = isSelected,
+                    onClick = {
+                        hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
 
-                    navController.navigate(screen.destination::class.qualifiedName!!) {
-                        popUpTo(navController.graph.findStartDestination().id) {
-                            saveState = true
-                        }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
-                icon = {
-                    Box(
-                        modifier = Modifier
-                            .size(24.dp)
-                            .animateContentSize(
-                                animationSpec = spring(
-                                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                                    stiffness = Spring.StiffnessLow
-                                )
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = ImageVector.vectorResource(screen.icon),
-                            contentDescription = stringResource(id = screen.nameResId),
-                            modifier = Modifier
-                                .size(if (isSelected) 26.dp else 24.dp)
-                                .graphicsLayer {
-                                    scaleX = if (isSelected) 1.1f else 1f
-                                    scaleY = if (isSelected) 1.1f else 1f
-                                },
-                            tint = if (isSelected) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                        navController.navigate(screen.destination::class.qualifiedName!!) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
                             }
-                        )
-                    }
-                },
-                label = {
-                    AnimatedVisibility(
-                        visible = true,
-                        enter = fadeIn(animationSpec = tween(300)) + slideInVertically(),
-                        exit = fadeOut(animationSpec = tween(300)) + slideOutVertically()
-                    ) {
-                        Text(
-                            text = stringResource(id = screen.nameResId),
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                                letterSpacing = if (isSelected) 0.2.sp else 0.1.sp
-                            ),
-                            color = if (isSelected) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-                            },
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-                ),
-                modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
-                    .animateContentSize()
-            )
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    icon = {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(if (isSelected) 56.dp else 40.dp) // Indicador maior
+                                    .animateContentSize(
+                                        animationSpec = spring(
+                                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                                            stiffness = Spring.StiffnessLow
+                                        )
+                                    )
+                                    // Background gradient para o item selecionado
+                                    .background(
+                                        if (isSelected) {
+                                            Brush.radialGradient(
+                                                colors = listOf(
+                                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
+                                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)
+                                                )
+                                            )
+                                        } else {
+                                            SolidColor(Color.Transparent)
+                                        },
+                                        shape = CircleShape // Forma circular para o indicador
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = ImageVector.vectorResource(screen.icon),
+                                    contentDescription = stringResource(id = screen.nameResId),
+                                    modifier = Modifier
+                                        .size(if (isSelected) 28.dp else 24.dp)
+                                        .graphicsLayer {
+                                            scaleX = if (isSelected) 1.1f else 1f
+                                            scaleY = if (isSelected) 1.1f else 1f
+                                        },
+                                    tint = if (isSelected) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                                    }
+                                )
+                            }
+                        }
+                    },
+                    label = {
+                        AnimatedVisibility(
+                            visible = false,
+                            enter = fadeIn(animationSpec = tween(300)) + slideInVertically(),
+                            exit = fadeOut(animationSpec = tween(300)) + slideOutVertically()
+                        ) {
+                            Text(
+                                text = stringResource(id = screen.nameResId),
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                    letterSpacing = if (isSelected) 0.2.sp else 0.1.sp
+                                ),
+                                color = if (isSelected) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                                },
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        indicatorColor = Color.Transparent, // Remove o indicador padrão
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                    ),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(16.dp))
+                        .animateContentSize()
+                )
+            }
         }
     }
 }
