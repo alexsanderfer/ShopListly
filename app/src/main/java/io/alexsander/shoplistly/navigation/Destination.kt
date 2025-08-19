@@ -27,6 +27,12 @@ sealed class Destination {
     data class EditCategory(val categoryId: Int) : Destination()
 
     @Serializable
+    object ThemeSelectionScreen : Destination()
+
+    @Serializable
+    object LanguageSelectionScreen : Destination()
+
+    @Serializable
     data class ListDetails(val listId: Int, val itemId: List<Int>? = null) : Destination()
 
     @Serializable

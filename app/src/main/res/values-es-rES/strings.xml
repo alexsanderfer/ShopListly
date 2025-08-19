@@ -7,6 +7,7 @@
     <string name="my_lists">Mis Listas</string>
     <string name="save">Guardar</string>
     <string name="back">Atras</string>
+    <string name="ok">Ok</string>
 
     <!-- Lists -->
     <string name="new_list">Nueva Lista</string>
@@ -140,7 +141,7 @@
     <string name="rate_us">Rate Us</string>
     <string name="feedback">Feedback</string>
     <string name="contact">Contact</string>
-    <string name="support">Suport</string>
+    <string name="support">Support</string>
     <string name="account">Account</string>
     <string name="view_and_edit_account">View and edit your account settings</string>
     <string name="security">Security</string>
@@ -153,6 +154,25 @@
     <string name="more_customization">More Customizations</string>
     <string name="customize_it_moro">Customize it more to fit your usage</string>
 
+    <!-- Theme -->
+    <string name="theme">Theme</string>
+    <string name="select_theme">Select the theme</string>
+    <string name="theme_automatic">Automatic (System Default)</string>
+    <string name="light_mode">Light Mode</string>
+    <string name="dark_mode">Dark Mode</string>
+    <string name="changing_theme">Changing Theme</string>
+    <string name="please_wait_changing_theme">Please wait while the theme is changed…</string>
 
+    <!-- Language Selection -->
+    <string name="language_selection">Language Selection</string>
+    <string name="language">Language and region</string>
+    <string name="language_default">Device Language</string>
+    <string name="language_english">English (US)</string>
+    <string name="language_brazilian_portuguese">Português do Brasil</string>
+    <string name="language_portugal_portuguese">Português de Portugal</string>
+    <string name="language_spanish">Español</string>
+    <string name="changing_language">Changing Language</string>
+    <string name="please_wait_changing_language">Please wait while we change the app language…</string>
+    <string name="more_languages_soon" >More languages soon</string>
 
 </resources>

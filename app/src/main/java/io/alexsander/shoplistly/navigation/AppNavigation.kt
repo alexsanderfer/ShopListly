@@ -135,5 +135,18 @@ fun AppNavigation(
             )
         }
 
+        composable<Destination.ThemeSelectionScreen> {
+            ThemeScreen(
+                navController = navController,
+            )
+        }
+
+        composable<Destination.LanguageSelectionScreen> {
+            LanguageSelectionScreen(
+                navController = navController,
+            )
+        }
+
+
     }
 }

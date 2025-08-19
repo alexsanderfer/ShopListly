@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,9 +48,15 @@ import io.alexsander.shoplistly.ui.screens.HomeScreen
 import io.alexsander.shoplistly.ui.theme.ShopListlyTheme
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import io.alexsander.shoplistly.data.repository.EmojiRepository
+import io.alexsander.shoplistly.utils.UserPreferences
 import io.alexsander.shoplistly.viewmodel.PremiumViewModel
+import io.alexsander.shoplistly.viewmodel.ThemeViewModel
 
 @ExperimentalMaterial3Api
 @ExperimentalLayoutApi
@@ -65,11 +72,27 @@ class MainActivity : ComponentActivity() {
         val TAG = "MainActivity"
     }
 
+    private lateinit var userPreferences: UserPreferences
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        userPreferences = UserPreferences(this)
+
         setContent {
-            ShopListlyTheme {
+            val context = LocalContext.current
+            val configuration = LocalConfiguration.current
+
+            val themeViewModel: ThemeViewModel = viewModel()
+            val isDarkTheme by themeViewModel.isDarkTheme.collectAsStateWithLifecycle()
+
+            DisposableEffect(configuration) {
+                themeViewModel.onSystemThemeChanged()
+                onDispose {}
+            }
+
+            ShopListlyTheme(darkTheme = isDarkTheme) {
                 val premiumViewModel: PremiumViewModel = hiltViewModel()
                 val isPremium by premiumViewModel.isPremium.collectAsState()
 
@@ -88,7 +111,7 @@ class MainActivity : ComponentActivity() {
                 } == true
 
                 var isAdLoaded by remember { mutableStateOf(false) }
-                val bannerHeight = 65.dp
+                val bannerHeight = 75.dp
                 val bottomNavHeight = 80.dp
 
                 Scaffold(

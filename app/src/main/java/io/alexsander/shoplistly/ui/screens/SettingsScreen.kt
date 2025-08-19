@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import io.alexsander.shoplistly.R
+import io.alexsander.shoplistly.navigation.Destination
 import kotlinx.coroutines.launch
 
 @ExperimentalMaterial3Api
@@ -103,10 +104,10 @@ fun SettingsScreenContent(
         item {
             AppearanceOptionsUI(
                 onThemeClick = {
-                    // Navegar para seleção de tema
+                    navController.navigate(Destination.ThemeSelectionScreen)
                 },
                 onLanguageClick = {
-                    // Navegar para seleção de idioma
+                    navController.navigate(Destination.LanguageSelectionScreen)
                 }
             )
         }
@@ -256,14 +257,14 @@ fun AppearanceOptionsUI(
             .padding(horizontal = 14.dp)
     ) {
         Text(
-            text = "Aparência",
+            text = "General",
             color = MaterialTheme.colorScheme.secondary,
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(vertical = 8.dp)
         )
         AccountOptionsItem(
-            icon = R.drawable.ic_rounded_notification, // Usar ícone de tema quando disponível
+            icon = R.drawable.ic_sun,
             mainText = "Tema",
             subText = "Claro, escuro ou automático",
             onClick = {
@@ -271,7 +272,7 @@ fun AppearanceOptionsUI(
             }
         )
         AccountOptionsItem(
-            icon = R.drawable.ic_about, // Usar ícone de idioma quando disponível
+            icon = R.drawable.ic_language,
             mainText = "Idioma",
             subText = "Português, inglês, espanhol, francês",
             onClick = {
