@@ -33,6 +33,8 @@ sealed class Destination {
     object LanguageSelectionScreen : Destination()
 
     @Serializable
+    object CurrencySelectionScreen : Destination()
+    @Serializable
     data class ListDetails(val listId: Int, val itemId: List<Int>? = null) : Destination()
 
     @Serializable

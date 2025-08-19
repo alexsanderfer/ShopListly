@@ -86,12 +86,11 @@ fun LanguageSelectionScreen(navController: NavController) {
     if (showInfoDialog) {
         AlertDialog(
             onDismissRequest = { showInfoDialog = false },
-            title = { Text("Conteúdo produzido por IA") },
-            text = { Text("Alguns dos idiomas listados, foram traduzidos por IA, se você encontrou um erro, por favor me envie um feedback, contendo um screenshot e a tradução correta.") },
+            title = { Text(stringResource(R.string.ai_language)) },
+            text = { Text(stringResource(R.string.ai_language_warning)) },
             confirmButton = {
                 TextButton(onClick = {
                     showInfoDialog = false
-                    //navController.navigate(FeedbackScreen)
                 }) {
                     Text(text = "Enviar feedback".uppercase())
                 }
@@ -158,7 +157,6 @@ fun LanguageSelectionContent(modifier: Modifier, navController: NavController) {
 
             val selected = when (languageCode) {
                 "system" -> {
-                    // Se o idioma salvo for "system", então usamos o Locale do sistema
                     currentLanguage == Locale.getDefault().language
                 }
 
@@ -205,7 +203,9 @@ fun LanguageSelectionContent(modifier: Modifier, navController: NavController) {
                         Image(
                             painter = painterResource(id = iconToDisplay),
                             contentDescription = null,
-                            modifier = Modifier.size(24.dp).padding(end = 8.dp)
+                            modifier = Modifier
+                                .size(24.dp)
+                                .padding(end = 8.dp)
                         )
                         Column {
                             Text(
@@ -253,7 +253,10 @@ fun LanguageSelectionContent(modifier: Modifier, navController: NavController) {
 
         Text(
             text = stringResource(id = R.string.more_languages_soon),
-            modifier = Modifier.padding().padding(16.dp).fillMaxWidth(),
+            modifier = Modifier
+                .padding()
+                .padding(16.dp)
+                .fillMaxWidth(),
             style = MaterialTheme.typography.bodySmall,
             textAlign = TextAlign.Center
         )

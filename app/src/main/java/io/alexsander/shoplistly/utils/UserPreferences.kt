@@ -28,6 +28,7 @@ class UserPreferences(private val context: Context) {
         private val LANGUAGE_KEY = stringPreferencesKey("app_language")
         private val THEME_KEY = stringPreferencesKey("theme_preference")
         private val ONBOARDING_COMPLETED_KEY = booleanPreferencesKey("onboarding_completed")
+        private val CURRENCY_KEY = stringPreferencesKey("currency_preference")
     }
 
     // Salva o estado de conclusão do onboarding
@@ -81,7 +82,6 @@ class UserPreferences(private val context: Context) {
             preferences[WEIGHT_UNIT_KEY]
         }
     }
-
 
     // --- NOVOS MÉTODOS PARA GERENCIAR LISTAS DE STRINGS (SETS) ---
 
@@ -163,6 +163,18 @@ class UserPreferences(private val context: Context) {
     suspend fun saveLanguagePreference(languageCode: String) {
         context.dataStore.edit { preferences ->
             preferences[LANGUAGE_KEY] = languageCode
+        }
+    }
+
+    // Preferência de Moeda
+    fun getCurrencyPreference(): Flow<String> = context.dataStore.data
+        .map { preferences ->
+            preferences[CURRENCY_KEY] ?: "system"
+        }
+
+    suspend fun saveCurrencyPreference(currencyCode: String) {
+        context.dataStore.edit { preferences ->
+            preferences[CURRENCY_KEY] = currencyCode
         }
     }
 }

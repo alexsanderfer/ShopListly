@@ -69,7 +69,7 @@ fun SettingsScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Configurações",
+                        text = stringResource(R.string.settings),
                         style = MaterialTheme.typography.headlineSmall.copy(
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary
@@ -115,7 +115,7 @@ fun SettingsScreenContent(
         item {
             ShoppingOptionsUI(
                 onCurrencyClick = {
-                    // Navegar para seleção de moeda
+                    navController.navigate(Destination.CurrencySelectionScreen)
                 },
                 onDefaultCategoryClick = {
                     // Navegar para seleção de categoria padrão
@@ -257,7 +257,7 @@ fun AppearanceOptionsUI(
             .padding(horizontal = 14.dp)
     ) {
         Text(
-            text = "General",
+            text = stringResource(R.string.general),
             color = MaterialTheme.colorScheme.secondary,
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
@@ -265,16 +265,16 @@ fun AppearanceOptionsUI(
         )
         AccountOptionsItem(
             icon = R.drawable.ic_sun,
-            mainText = "Tema",
-            subText = "Claro, escuro ou automático",
+            mainText = stringResource(R.string.theme),
+            subText = stringResource(R.string.light_dark_or_automatic),
             onClick = {
                 onThemeClick()
             }
         )
         AccountOptionsItem(
             icon = R.drawable.ic_language,
-            mainText = "Idioma",
-            subText = "Português, inglês, espanhol, francês",
+            mainText = stringResource(R.string.language),
+            subText = stringResource(R.string.languages_subtext),
             onClick = {
                 onLanguageClick()
             }
@@ -302,7 +302,7 @@ fun ShoppingOptionsUI(
             modifier = Modifier.padding(vertical = 8.dp)
         )
         AccountOptionsItem(
-            icon = R.drawable.ic_premium, // Usar ícone de moeda quando disponível
+            icon = R.drawable.ic_premium,
             mainText = "Moeda",
             subText = "Real (R$), Dólar ($), Euro (€), Libra (£)",
             onClick = {

@@ -147,6 +147,13 @@ fun AppNavigation(
             )
         }
 
+        composable<Destination.CurrencySelectionScreen> {
+            CurrencySelectionScreen(
+                navController = navController,
+            )
+        }
+
+
 
     }
 }

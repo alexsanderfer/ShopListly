@@ -145,6 +145,7 @@
 
     <!-- Tema -->
     <string name="theme">Tema</string>
+    <string name="light_dark_or_automatic">Claro, escuro ou automático</string>
     <string name="select_theme">Selecione o tema</string>
     <string name="theme_automatic">Automático (Padrão do Sistema)</string>
     <string name="light_mode">Modo Claro</string>
@@ -153,8 +154,9 @@
     <string name="please_wait_changing_theme">Por favor aguarde enquanto aplicamos o novo tema…</string>
 
     <!-- Seleção de Idioma -->
+    <string name="language">Idioma</string>
     <string name="language_selection">Selecione o Idioma</string>
-    <string name="language"><![CDATA[Idioma & Região]]></string>
+    <string name="language_and_region"><![CDATA[Idioma & Região]]></string>
     <string name="language_default">Idioma do Dispositvo</string>
     <string name="language_english">English (US)</string>
     <string name="language_brazilian_portuguese">Português do Brasil</string>
@@ -163,5 +165,11 @@
     <string name="changing_language">Alterando o idioma</string>
     <string name="please_wait_changing_language">Por favor aguarde enquanto aplicamos o novo idioma…</string>
     <string name="more_languages_soon" >Mais idiomas em breve</string>
+    <string name="ai_language">Conteúdo produzido por IA</string>
+    <string name="ai_language_warning">Alguns dos idiomas listados, foram traduzidos por IA, se você encontrou um erro, por favor me envie um feedback, contendo um screenshot e a tradução correta.</string>
+    <string name="languages_subtext">Português, inglês, espanhol…</string>
+    <string name="currency_selection">Select the currency</string>
+    <string name="currency">Currency</string>
+    <string name="more_currencies_soon">More currencies soon</string>
 
 </resources>
