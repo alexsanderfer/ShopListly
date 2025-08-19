@@ -111,7 +111,7 @@ fun LanguageSelectionContent(modifier: Modifier, navController: NavController) {
     val context = LocalContext.current
     val userPreferences = remember { UserPreferences(context) }
     val scope = rememberCoroutineScope()
-    val activity = (LocalActivity.current as? Activity)
+    val activity = LocalActivity.current
 
     val currentLanguage by userPreferences.getLanguagePreference()
         .collectAsStateWithLifecycle(initialValue = Locale.getDefault().language)
@@ -120,7 +120,7 @@ fun LanguageSelectionContent(modifier: Modifier, navController: NavController) {
     val languageFlagMap = mapOf(
         "en" to R.drawable.flag_us,
         "pt-BR" to R.drawable.flag_br,
-        "pt-PT" to R.drawable.flag_pt,
+        "es-ES" to R.drawable.flag_spain,
     )
 
     val availableLanguages = listOf(
@@ -129,13 +129,20 @@ fun LanguageSelectionContent(modifier: Modifier, navController: NavController) {
             "system",
             R.drawable.ic_language
         ),
-        Triple(stringResource(id = R.string.language_english), "en", R.drawable.flag_us),
+        Triple(
+            stringResource(id = R.string.language_english),
+            "en",
+            R.drawable.flag_us),
         Triple(
             stringResource(id = R.string.language_brazilian_portuguese),
             "pt-BR",
             R.drawable.flag_br
         ),
-        Triple(stringResource(id = R.string.language_portugal_portuguese), "pt-PT", R.drawable.flag_pt),
+        Triple(
+            stringResource(id = R.string.language_spanish),
+            "es-ES",
+            R.drawable.flag_spain
+        ),
     )
 
     Column(modifier = modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {

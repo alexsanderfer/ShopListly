@@ -1,6 +1,7 @@
 package io.alexsander.shoplistly
 
 import android.content.ContentValues.TAG
+import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -54,9 +55,13 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.alexsander.shoplistly.data.repository.EmojiRepository
+import io.alexsander.shoplistly.utils.LocaleContextWrapper
 import io.alexsander.shoplistly.utils.UserPreferences
 import io.alexsander.shoplistly.viewmodel.PremiumViewModel
 import io.alexsander.shoplistly.viewmodel.ThemeViewModel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import java.util.Locale
 
 @ExperimentalMaterial3Api
 @ExperimentalLayoutApi
@@ -165,5 +170,17 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun attachBaseContext(newBase: Context) {
+        val prefs = UserPreferences(newBase)
+        val lang = runBlocking { prefs.getLanguagePreference().first() }
+        val locale = when (lang) {
+            "system" -> Locale.getDefault()
+            "pt-BR" -> Locale("pt", "BR")
+            "es-ES" -> Locale("es", "ES")
+            else -> Locale(lang)
+        }
+        super.attachBaseContext(LocaleContextWrapper.wrap(newBase, locale))
     }
 }
