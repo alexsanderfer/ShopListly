@@ -1,6 +1,11 @@
+/*
+ * Copyright (c) 2025. Created by Alexsander at 8/20. All rights reserved.
+ * GitHub: https://github.com/alexsanderfer/
+ * Portfolio: https://alexsanderfer.netlify.app/
+ */
+
 package io.alexsander.shoplistly.ui.screens
 
-import android.app.Activity
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -131,7 +136,8 @@ fun LanguageSelectionContent(modifier: Modifier, navController: NavController) {
         Triple(
             stringResource(id = R.string.language_english),
             "en",
-            R.drawable.flag_us),
+            R.drawable.flag_us
+        ),
         Triple(
             stringResource(id = R.string.language_brazilian_portuguese),
             "pt-BR",
