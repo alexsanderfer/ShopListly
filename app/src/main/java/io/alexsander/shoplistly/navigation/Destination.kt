@@ -1,6 +1,11 @@
+/*
+ * Copyright (c) 2025. Created by Alexsander at 8/22. All rights reserved.
+ * GitHub: https://github.com/alexsanderfer/
+ * Portfolio: https://alexsanderfer.netlify.app/
+ */
+
 package io.alexsander.shoplistly.navigation
 
-import io.alexsander.shoplistly.data.model.Category
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -34,6 +39,11 @@ sealed class Destination {
 
     @Serializable
     object CurrencySelectionScreen : Destination()
+
+
+    @Serializable
+    object UnitSelectionScreen : Destination()
+
     @Serializable
     data class ListDetails(val listId: Int, val itemId: List<Int>? = null) : Destination()
 

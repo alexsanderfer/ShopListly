@@ -1,3 +1,9 @@
+<!--
+  ~ Copyright (c) 2025. Created by Alexsander at 8/22. All rights reserved.
+  ~ GitHub: https://github.com/alexsanderfer/
+  ~ Portfolio: https://alexsanderfer.netlify.app/
+  -->
+
 <resources>
     <!-- App Name and General -->
     <string name="app_name">ShopListly</string>
@@ -5,6 +11,7 @@
     <string name="home">Lista</string>
     <string name="settings">Ajustes</string>
     <string name="my_lists">Mis Listas</string>
+    <string name="system_default">System Default</string>
     <string name="save">Guardar</string>
     <string name="back">Atras</string>
     <string name="ok">Ok</string>
@@ -12,9 +19,7 @@
     <!-- Lists -->
     <string name="new_list">Nueva Lista</string>
     <string name="empty_list">Lista Vacía</string>
-    <string
-        name="add_new_list"
-    >Dale al + para hacer tu primera lista</string>
+    <string name="add_new_list">Dale al + para hacer tu primera lista</string>
     <string name="no_list">No hay lista</string>
     <string name="name_of_the_list">Nombre de la lista</string>
     <string name="no_empty_name">El nombre no debe de estar vacío</string>
@@ -32,15 +37,11 @@
     <string name="delete_item">Eliminar Objeto</string>
     <string name="items_completed">%1$d/%2$d objetos completados</string>
     <string name="list_items_empty">No hay objetos en esta lista</string>
-    <string
-        name="add_new_item_in_list"
-    >Dale al + para añadir tu primer objeto</string>
+    <string name="add_new_item_in_list">Dale al + para añadir tu primer objeto</string>
 
     <!-- Confirmations and Alerts -->
     <string name="delete_this_item">¿Quieres eliminar este objeto?</string>
-    <string
-        name="item_deletion_warning"
-    >Se eliminará este objeto permanentemente de esta lista</string>
+    <string name="item_deletion_warning">Se eliminará este objeto permanentemente de esta lista</string>
     <string name="cancel">Cancelar</string>
     <string name="delete">Eliminar</string>
 
@@ -59,9 +60,7 @@
     <string name="show_prices">Mostrar precios</string>
     <string name="mark_all_items">Marcar todos los objetos</string>
     <string name="unmark_all_items">Desenmarcar todos los objetos</string>
-    <string
-        name="delete_checked_items"
-    >Eliminar los objetos seleccionados</string>
+    <string name="delete_checked_items">Eliminar los objetos seleccionados</string>
 
     <!-- List Management -->
     <string name="manage_list">Gestionar %1$s</string>
@@ -122,12 +121,8 @@
     <string name="no_personalized_categories">You don\'t have any personalized categories yet.</string>
 
     <!-- Error Messages -->
-    <string
-    name="error_when_creating_category"
-    >Error creando Categoría: %1$s</string>
-    <string
-    name="category_name_is_mandatory"
-    >Debes de añadir un nombre a la Categoría</string>
+    <string name="error_when_creating_category">Error creando Categoría: %1$s</string>
+    <string name="category_name_is_mandatory">Debes de añadir un nombre a la Categoría</string>
 
     <!-- Editing operations and category deletion -->
     <string name="edit_category">Editar Categoryía</string>
@@ -175,13 +170,16 @@
     <string name="language_spanish">Español</string>
     <string name="changing_language">Changing Language</string>
     <string name="please_wait_changing_language">Please wait while we change the app language…</string>
-    <string name="more_languages_soon" >More languages soon</string>
+    <string name="more_languages_soon">More languages soon</string>
     <string name="ai_language">AI-produced content</string>
     <string name="ai_language_warning">Some of the listed languages were translated by AI. If you find an error, please send me feedback with a screenshot and the correct translation.</string>
     <string name="languages_subtext">Portuguese, english, spanish…</string>
     <string name="currency_selection">Select the currency</string>
     <string name="currency">Currency</string>
     <string name="more_currencies_soon">More currencies soon</string>
+    <string name="system_language">Automatic (System Language)</string>
+    <string name="preferences">Preferences</string>
+    <string name="default_unit">Unidade padrão</string>
 
 
 </resources>

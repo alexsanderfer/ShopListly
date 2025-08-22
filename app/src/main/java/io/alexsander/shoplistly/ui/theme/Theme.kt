@@ -1,6 +1,11 @@
+/*
+ * Copyright (c) 2025. Created by Alexsander at 8/22. All rights reserved.
+ * GitHub: https://github.com/alexsanderfer/
+ * Portfolio: https://alexsanderfer.netlify.app/
+ */
+
 package io.alexsander.shoplistly.ui.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -51,14 +56,14 @@ fun ShopListlyTheme(
         else -> LightColorScheme
     }
 
-    val customColorScheme = colorScheme.copy(
+    colorScheme.copy(
         background = if (darkTheme) Color.Black else Color.White,
         surface = if (darkTheme) Color.Black else Color.White,
         surfaceVariant = if (darkTheme) Color.White else Color.Black
     )
 
     MaterialTheme(
-        colorScheme = customColorScheme,
+        colorScheme = colorScheme,
         typography = Typography,
         content = content
     )

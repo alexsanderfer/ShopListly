@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2025. Created by Alexsander at 8/22. All rights reserved.
+ * GitHub: https://github.com/alexsanderfer/
+ * Portfolio: https://alexsanderfer.netlify.app/
+ */
+
 package io.alexsander.shoplistly.utils
 
 import android.content.Context
@@ -7,6 +13,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import io.alexsander.shoplistly.data.model.MeasurementUnit
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -16,8 +23,7 @@ class UserPreferences(private val context: Context) {
 
     // Keys for preferences
     private companion object {
-        private val DISTANCE_UNIT_KEY = stringPreferencesKey("distance_unit")
-        private val WEIGHT_UNIT_KEY = stringPreferencesKey("weight_unit")
+        private val MEASUREMENT_UNIT_KEY = stringPreferencesKey("measurement_unit")
         private val LANGUAGE_KEY = stringPreferencesKey("app_language")
         private val THEME_KEY = stringPreferencesKey("theme_preference")
         private val ONBOARDING_COMPLETED_KEY = booleanPreferencesKey("onboarding_completed")
@@ -43,32 +49,27 @@ class UserPreferences(private val context: Context) {
             }
     }
 
-    // --- Methods for Distance Unit (Keep as String) ---
-    suspend fun saveDistanceUnit(unit: String) {
+    // --- Methods for MeasurementUnit ---
+    suspend fun saveMeasurementUnit(unit: MeasurementUnit) {
         context.dataStore.edit { preferences ->
-            preferences[DISTANCE_UNIT_KEY] = unit
+            preferences[MEASUREMENT_UNIT_KEY] = unit.name
         }
     }
 
-    fun getDistanceUnit(): Flow<String?> {
+    fun getMeasurementUnit(): Flow<MeasurementUnit> {
         return context.dataStore.data.map { preferences ->
-            preferences[DISTANCE_UNIT_KEY]
+            val unitName = preferences[MEASUREMENT_UNIT_KEY]
+            try {
+                if (unitName != null) {
+                    MeasurementUnit.valueOf(unitName)
+                } else {
+                    MeasurementUnit.UNIT // Default
+                }
+            } catch (e: IllegalArgumentException) {
+                MeasurementUnit.UNIT // Fallback to default if invalid value
+            }
         }
     }
-
-    // --- Methods for Weight Unit (Keep as String) ---
-    suspend fun saveWeightUnit(unit: String) {
-        context.dataStore.edit { preferences ->
-            preferences[WEIGHT_UNIT_KEY] = unit
-        }
-    }
-
-    fun getWeightUnit(): Flow<String?> {
-        return context.dataStore.data.map { preferences ->
-            preferences[WEIGHT_UNIT_KEY]
-        }
-    }
-
 
     // Language Preference
     fun getLanguagePreference(): Flow<String> = context.dataStore.data

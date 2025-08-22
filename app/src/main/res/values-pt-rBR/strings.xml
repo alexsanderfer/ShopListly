@@ -1,4 +1,9 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ Copyright (c) 2025. Created by Alexsander at 8/22. All rights reserved.
+  ~ GitHub: https://github.com/alexsanderfer/
+  ~ Portfolio: https://alexsanderfer.netlify.app/
+  -->
+
 <resources>
     <!-- Nome do App e Geral -->
     <string name="app_name">Shop Listly</string>
@@ -7,6 +12,7 @@
     <string name="home">Listas</string>
     <string name="settings">Configurações</string>
     <string name="my_lists">Minhas Listas</string>
+    <string name="system_default">Automatico (Padrão do Dispositivo)</string>
     <string name="save">Salvar</string>
     <string name="back">Voltar</string>
     <string name="ok">Ok</string>
@@ -164,12 +170,16 @@
     <string name="language_spanish">Español</string>
     <string name="changing_language">Alterando o idioma</string>
     <string name="please_wait_changing_language">Por favor aguarde enquanto aplicamos o novo idioma…</string>
-    <string name="more_languages_soon" >Mais idiomas em breve</string>
+    <string name="more_languages_soon">Mais idiomas em breve</string>
     <string name="ai_language">Conteúdo produzido por IA</string>
     <string name="ai_language_warning">Alguns dos idiomas listados, foram traduzidos por IA, se você encontrou um erro, por favor me envie um feedback, contendo um screenshot e a tradução correta.</string>
     <string name="languages_subtext">Português, inglês, espanhol…</string>
-    <string name="currency_selection">Select the currency</string>
-    <string name="currency">Currency</string>
-    <string name="more_currencies_soon">More currencies soon</string>
+    <string name="currency_selection">Selecione a moeda</string>
+    <string name="currency">Moeda</string>
+    <string name="more_currencies_soon">Mais moedas em breve</string>
+    <string name="system_language">Automatico (Idioma do Dispositivo)</string>
+    <string name="preferences">Preferences</string>
+    <string name="default_unit">Unidade padrão</string>
+
 
 </resources>

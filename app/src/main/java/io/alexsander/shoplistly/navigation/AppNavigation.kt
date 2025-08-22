@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2025. Created by Alexsander at 8/22. All rights reserved.
+ * GitHub: https://github.com/alexsanderfer/
+ * Portfolio: https://alexsanderfer.netlify.app/
+ */
+
 package io.alexsander.shoplistly.navigation
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -10,9 +16,18 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
-import io.alexsander.shoplistly.data.repository.EmojiRepository
-import io.alexsander.shoplistly.data.repository.EmojiRepositoryImpl
-import io.alexsander.shoplistly.ui.screens.*
+import io.alexsander.shoplistly.ui.screens.AddCategoryScreen
+import io.alexsander.shoplistly.ui.screens.CategoriesScreen
+import io.alexsander.shoplistly.ui.screens.CurrencySelectionScreen
+import io.alexsander.shoplistly.ui.screens.HomeScreen
+import io.alexsander.shoplistly.ui.screens.ItemEditorScreen
+import io.alexsander.shoplistly.ui.screens.LanguageSelectionScreen
+import io.alexsander.shoplistly.ui.screens.ListDetailsScreen
+import io.alexsander.shoplistly.ui.screens.NewListScreen
+import io.alexsander.shoplistly.ui.screens.SelectCategoryScreen
+import io.alexsander.shoplistly.ui.screens.SettingsScreen
+import io.alexsander.shoplistly.ui.screens.ThemeScreen
+import io.alexsander.shoplistly.ui.screens.UnitSelectionScreen
 import io.alexsander.shoplistly.viewmodel.PremiumViewModel
 
 @ExperimentalMaterial3Api
@@ -22,14 +37,14 @@ import io.alexsander.shoplistly.viewmodel.PremiumViewModel
 fun AppNavigation(
     modifier: Modifier = Modifier,
     navController: NavHostController,
-    startDestination: Destination = Destination.Home,
+    startDestination: Destination = Destination.Settings,
     isAdLoaded: Boolean = false,
     isPremium: Boolean = false,
     premiumViewModel: PremiumViewModel,
 ) {
     NavHost(
         navController = navController,
-        startDestination = startDestination,
+        startDestination = Destination.Settings,
     ) {
         composable<Destination.Home> {
             HomeScreen(
@@ -117,7 +132,7 @@ fun AppNavigation(
                     navController.popBackStack()
                 },
 
-            )
+                )
         }
 
         composable<Destination.EditCategory> { backStackEntry ->
@@ -153,6 +168,11 @@ fun AppNavigation(
             )
         }
 
+        composable<Destination.UnitSelectionScreen> {
+            UnitSelectionScreen(
+                navController = navController,
+            )
+        }
 
 
     }
