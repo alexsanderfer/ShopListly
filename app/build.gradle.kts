@@ -87,6 +87,10 @@ dependencies {
     implementation("com.google.android.gms:play-services-ads:24.5.0")
     implementation(libs.androidx.datastore.preferences)
 
+    implementation(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+    implementation(libs.androidx.material3.adaptive.navigation3)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

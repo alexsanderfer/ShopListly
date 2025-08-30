@@ -1,3 +1,4 @@
+/*
 package io.alexsander.shoplistly.navigation
 
 import androidx.compose.animation.AnimatedVisibility
@@ -75,7 +76,7 @@ fun AppBottomNavigation(navController: NavController, modifier: Modifier = Modif
             val currentDestination = navBackStackEntry?.destination
             val hapticFeedback = LocalHapticFeedback.current
 
-            bottomNavItems.forEach { screen ->
+            bottomBarItems.forEach { screen ->
                 val isSelected =
                     currentDestination?.hierarchy?.any { it.route == screen.destination::class.qualifiedName } == true
                 NavigationBarItem(
@@ -168,4 +169,4 @@ fun isBottomNavVisible(currentRoute: String?): Boolean {
         Destination.Settings::class.qualifiedName
     )
     return currentRoute in bottomNavRoutes
-}
+}*/

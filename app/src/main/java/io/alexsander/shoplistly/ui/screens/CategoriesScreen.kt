@@ -109,7 +109,7 @@ fun CategoriesScreen(
     )
 
     Scaffold(
-        modifier = modifier,
+        modifier = Modifier,
         topBar = {
             TopAppBar(
                 title = {
@@ -146,7 +146,7 @@ fun CategoriesScreen(
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
                     modifier = Modifier.padding(
-                        bottom = if (!isPremium) 130.dp else 80.dp
+                        bottom = if (!isPremium && isAdLoaded) 130.dp else 80.dp
                     )
                 ) {
                     Row(
@@ -184,7 +184,11 @@ fun CategoriesScreen(
 
                 if (isAdLoaded) {
                     item {
-                        Spacer(modifier = Modifier.height(140.dp))
+                        Spacer(modifier = Modifier.height(280.dp))
+                    }
+                } else {
+                    item {
+                        Spacer(modifier = Modifier.height(80.dp))
                     }
                 }
             }

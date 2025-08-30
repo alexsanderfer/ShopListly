@@ -94,6 +94,7 @@ fun HomeScreen(
     isAdLoaded: Boolean,
     isPremium: Boolean,
     premiumViewModel: PremiumViewModel,
+    navigateToNewList: () -> Unit,
 ) {
     val searchQuery by viewModel.searchQuery.collectAsState()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -106,13 +107,13 @@ fun HomeScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
-                    navController.navigate(Destination.NewList)
+                    navigateToNewList()
                 },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
                 modifier = Modifier.padding(
-                    bottom = if (!isPremium) 130.dp else 80.dp
+                    bottom = if (!isPremium && isAdLoaded) 130.dp else 80.dp
                 )
             ) {
                 Row(
@@ -165,12 +166,11 @@ fun HomeScreen(
             )
         }
     ) { padding ->
-        // Aplicando o padding diretamente no ShoppingListScreen
         ShoppingListScreen(
             modifier = Modifier.padding(padding),
             viewModel = shoppingListViewModel,
             navController = navController,
-            isAdLoaded = isAdLoaded, // Passando isAdLoaded para o ShoppingListScreen
+            isAdLoaded = isAdLoaded,
         )
 
         if (isSearchItemOpen) {

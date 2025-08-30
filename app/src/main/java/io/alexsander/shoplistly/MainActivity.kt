@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,10 +53,8 @@ import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.MobileAds
 import dagger.hilt.android.AndroidEntryPoint
-import io.alexsander.shoplistly.navigation.AppBottomNavigation
-import io.alexsander.shoplistly.navigation.AppNavigation
 import io.alexsander.shoplistly.navigation.Destination
-import io.alexsander.shoplistly.navigation.isBottomNavVisible
+import io.alexsander.shoplistly.presentation.NestedGraph
 import io.alexsander.shoplistly.ui.theme.ShopListlyTheme
 import io.alexsander.shoplistly.utils.LocaleContextWrapper
 import io.alexsander.shoplistly.utils.UserPreferences
@@ -118,43 +117,49 @@ class MainActivity : ComponentActivity() {
                 MobileAds.initialize(this) {
                     Log.d(TAG, "Mobile Ads SDK initialized successfully")
                 }
+
                 val navController = rememberNavController()
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
-                val currentRoute = navBackStackEntry?.destination?.route
-                val currentDestination = navBackStackEntry?.destination
-
-                val showBannerAd = !isPremium && currentDestination?.hierarchy?.any {
-                    it.hasRoute(Destination.Home::class) || it.hasRoute(Destination.ListDetails::class) || it.hasRoute(
-                        Destination.Categories::class
-                    )
-                } == true
-
+                var showBannerAd by remember { mutableStateOf(false) }
                 var isAdLoaded by remember { mutableStateOf(false) }
+
+                LaunchedEffect(navBackStackEntry, isPremium) {
+                    val currentDestination = navBackStackEntry?.destination
+                    Log.d(TAG, "LaunchedEffect - currentDestination: $currentDestination")
+
+                    showBannerAd = !isPremium && currentDestination?.hierarchy?.any { destination ->
+                        Log.d(TAG, "Checking destination: ${destination}, Route: ${destination.route}")
+                        val matches = destination == Destination.Home ||
+                                destination == Destination.Categories ||
+                                (destination.route?.startsWith("ListDetails") == true)
+                        Log.d(TAG, "Destination matches: $matches")
+                        matches
+                    } == true
+
+                    Log.d(TAG, "LaunchedEffect - showBannerAd: $showBannerAd")
+                }
+
                 val bannerHeight = 75.dp
                 val bottomNavHeight = 80.dp
 
                 Scaffold(
-                    modifier = Modifier
-                        .fillMaxSize(),
-                    bottomBar = {
-                        AppBottomNavigation(navController)
-                    },
+                    modifier = Modifier.fillMaxSize(),
                 ) { innerPadding ->
                     Box(modifier = Modifier.fillMaxSize()) {
-                        AppNavigation(
+                        NestedGraph(
                             navController = navController,
-                            modifier = Modifier.padding(innerPadding),
+                            modifier = Modifier,
                             startDestination = Destination.Home,
                             isAdLoaded = isAdLoaded,
                             isPremium = isPremium,
                             premiumViewModel = premiumViewModel,
                         )
 
-                        if (showBannerAd && !isPremium) {
+                        if (showBannerAd) {
                             Column(
-                                modifier = Modifier
+                                modifier = Modifier.padding(innerPadding)
                                     .align(Alignment.BottomCenter)
-                                    .padding(bottom = if (isBottomNavVisible(currentRoute)) bottomNavHeight else 16.dp)
+                                    .padding(bottom = bottomNavHeight)
                                     .fillMaxWidth()
                                     .height(bannerHeight),
                                 horizontalAlignment = Alignment.CenterHorizontally
@@ -162,7 +167,6 @@ class MainActivity : ComponentActivity() {
                                 AndroidView(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(bottom = 16.dp)
                                         .background(Color.Transparent),
                                     factory = { context ->
                                         AdView(context).apply {

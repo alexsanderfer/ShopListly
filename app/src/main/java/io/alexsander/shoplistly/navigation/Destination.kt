@@ -6,10 +6,11 @@
 
 package io.alexsander.shoplistly.navigation
 
+import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
 @Serializable
-sealed class Destination {
+sealed class Destination: NavKey {
     @Serializable
     object Home : Destination()
 
@@ -39,7 +40,6 @@ sealed class Destination {
 
     @Serializable
     object CurrencySelectionScreen : Destination()
-
 
     @Serializable
     object UnitSelectionScreen : Destination()

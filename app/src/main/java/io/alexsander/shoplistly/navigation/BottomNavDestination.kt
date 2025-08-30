@@ -1,33 +1,47 @@
 package io.alexsander.shoplistly.navigation
 
+import androidx.compose.runtime.saveable.Saver
+import androidx.navigation3.runtime.NavKey
 import io.alexsander.shoplistly.R
+import kotlinx.serialization.Serializable
 
-sealed interface BottomNavDestination {
-    val destination: Destination
-    val nameResId: Int
+val bottomBarItems = listOf(
+    BottomBarScreen.Home,
+    BottomBarScreen.Categories,
+    BottomBarScreen.Settings
+)
+
+@Serializable
+sealed class BottomBarScreen(
+    val title: Int,
     val icon: Int
+) : NavKey {
+    @Serializable
+    data object Home: BottomBarScreen(
+        title = R.string.home,
+        icon = R.drawable.ic_home
+    )
+
+    @Serializable
+    data object Categories: BottomBarScreen(
+        title = R.string.categories,
+        icon = R.drawable.ic_category)
+
+    @Serializable
+    data object Settings: BottomBarScreen(
+        title = R.string.settings,
+        icon = R.drawable.ic_settings,
+    )
 }
 
-object HomeDestination : BottomNavDestination {
-    override val destination: Destination = Destination.Home
-    override val nameResId = R.string.home
-    override val icon = R.drawable.ic_home
-}
-
-object CategoriesDestination : BottomNavDestination {
-    override val destination: Destination = Destination.Categories
-    override val nameResId = R.string.categories
-    override val icon = R.drawable.ic_category
-}
-
-object SettingsDestination : BottomNavDestination {
-    override val destination: Destination = Destination.Settings
-    override val nameResId = R.string.settings
-    override val icon = R.drawable.ic_settings
-}
-
-val bottomNavItems = listOf(
-    HomeDestination,
-    CategoriesDestination,
-    SettingsDestination
+val BottomBarScreenSaver = Saver<BottomBarScreen, String>(
+    save = { it::class.simpleName ?: "Unknown" },
+    restore = {
+        when (it) {
+            BottomBarScreen.Home::class.simpleName -> BottomBarScreen.Home
+            BottomBarScreen.Categories::class.simpleName -> BottomBarScreen.Categories
+            BottomBarScreen.Settings::class.simpleName -> BottomBarScreen.Settings
+            else -> BottomBarScreen.Home
+        }
+    }
 )

@@ -2,7 +2,8 @@
  * Copyright (c) 2025. Created by Alexsander at 8/22. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
- */
+ *//*
+
 
 package io.alexsander.shoplistly.navigation
 
@@ -55,6 +56,7 @@ fun AppNavigation(
                 isAdLoaded = isAdLoaded,
                 isPremium = isPremium,
                 premiumViewModel = premiumViewModel,
+                navigateToNewList = { navController.navigate(Destination.NewList) },
             )
         }
 
@@ -176,4 +178,4 @@ fun AppNavigation(
 
 
     }
-}
+}*/

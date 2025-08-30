@@ -87,7 +87,8 @@ object NewListScreen {
 @Composable
 fun NewListScreen(
     viewModel: ShoppingListViewModel = hiltViewModel(),
-    navController: NavController
+    navController: NavController,
+    onBack: () -> Unit,
 ) {
     val context = LocalContext.current
     MobileAds.initialize(context)
@@ -140,7 +141,7 @@ fun NewListScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
+                    IconButton(onClick = { onBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
