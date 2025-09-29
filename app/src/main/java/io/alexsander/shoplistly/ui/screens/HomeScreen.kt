@@ -95,6 +95,7 @@ fun HomeScreen(
     isPremium: Boolean,
     premiumViewModel: PremiumViewModel,
     navigateToNewList: () -> Unit,
+    onNavigateToNewList: () -> Unit = {}
 ) {
     val searchQuery by viewModel.searchQuery.collectAsState()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -171,6 +172,7 @@ fun HomeScreen(
             viewModel = shoppingListViewModel,
             navController = navController,
             isAdLoaded = isAdLoaded,
+            onNavigateToNewList = onNavigateToNewList
         )
 
         if (isSearchItemOpen) {

@@ -1,7 +1,6 @@
 package io.alexsander.shoplistly.ui.screens
 
 import android.app.Activity
-import android.util.Log
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -61,7 +60,6 @@ import androidx.navigation.NavController
 import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import io.alexsander.shoplistly.R
-import io.alexsander.shoplistly.data.model.ShoppingList
 import io.alexsander.shoplistly.data.model.ShoppingListWithItems
 import io.alexsander.shoplistly.navigation.Destination
 import io.alexsander.shoplistly.ui.components.ActionsBottomSheet
@@ -70,12 +68,7 @@ import io.alexsander.shoplistly.utils.dragContainer
 import io.alexsander.shoplistly.utils.draggableItems
 import io.alexsander.shoplistly.utils.rememberDragDropState
 import io.alexsander.shoplistly.viewmodel.ShoppingListViewModel
-import kotlinx.coroutines.delay
-import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
-import com.google.android.gms.ads.LoadAdError
-import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
-import io.alexsander.shoplistly.ui.screens.ShoppingListScreen.TAG
 import io.alexsander.shoplistly.utils.AdUtils
 
 object ShoppingListScreen {
@@ -98,6 +91,7 @@ fun ShoppingListScreen(
     viewModel: ShoppingListViewModel = hiltViewModel(),
     navController: NavController,
     isAdLoaded: Boolean = false,
+    onNavigateToNewList: () -> Unit = {}
 ) {
     val context = LocalContext.current
     MobileAds.initialize(context)
@@ -175,13 +169,12 @@ fun ShoppingListScreen(
         displayedLists = incompleteLists
     }
 
-// Aplicando o modifier recebido da HomeScreen mas controlando o padding
     Box(modifier = modifier) {
         if (listsWithItems.isEmpty()) {
             EmptyListPlaceholder(
                 modifier = Modifier.fillMaxSize(),
-                navController = navController
-            )
+                onNavigateToNewList = onNavigateToNewList
+                )
         } else {
             LazyColumn(
                 modifier = Modifier
@@ -189,7 +182,7 @@ fun ShoppingListScreen(
                     .dragContainer(dragDropState),
                 state = lazyListState,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
-                contentPadding = PaddingValues(top = 16.dp) // Agora controlamos o padding interno
+                contentPadding = PaddingValues(top = 16.dp)
             ) {
                 // Incomplete lists section
                 draggableItems(
@@ -531,7 +524,10 @@ private fun CompletedListsHeader(
 }
 
 @Composable
-private fun EmptyListPlaceholder(modifier: Modifier, navController: NavController) {
+private fun EmptyListPlaceholder(
+    modifier: Modifier,
+    onNavigateToNewList: () -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -540,7 +536,7 @@ private fun EmptyListPlaceholder(modifier: Modifier, navController: NavControlle
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         IconButton(
-            onClick = { navController.navigate(Destination.NewList) },
+            onClick = onNavigateToNewList,
             colors = IconButtonDefaults.iconButtonColors(
                 contentColor = MaterialTheme.colorScheme.onSurfaceVariant
             )

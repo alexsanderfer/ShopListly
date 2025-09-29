@@ -69,6 +69,7 @@ fun NestedGraph(
     isAdLoaded: Boolean = false,
     isPremium: Boolean = false,
     premiumViewModel: PremiumViewModel,
+    onNavigateToNewList: () -> Unit = {}
 ) {
     val backStack = rememberNavBackStack<BottomBarScreen>(BottomBarScreen.Home)
 
@@ -126,7 +127,8 @@ fun NestedGraph(
                         isAdLoaded = isAdLoaded,
                         isPremium = isPremium,
                         premiumViewModel = premiumViewModel,
-                        navigateToNewList = { backStack.add(Destination.NewList) }
+                        navigateToNewList = { backStack.add(Destination.NewList) },
+                        onNavigateToNewList = { backStack.add(Destination.NewList) }
                     )
                 }
                 entry<BottomBarScreen.Categories> {
