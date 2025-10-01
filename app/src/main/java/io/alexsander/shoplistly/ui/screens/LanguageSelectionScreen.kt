@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 8/20. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/1. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -53,7 +53,10 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LanguageSelectionScreen(navController: NavController) {
+fun LanguageSelectionScreen(
+    navController: NavController,
+    onBack: () -> Unit = { navController.navigateUp() },
+) {
     var showInfoDialog by remember { mutableStateOf(false) }
     Scaffold(
         topBar = {

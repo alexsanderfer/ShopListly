@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2025. Created by Alexsander at 10/1. All rights reserved.
+ * GitHub: https://github.com/alexsanderfer/
+ * Portfolio: https://alexsanderfer.netlify.app/
+ */
+
 package io.alexsander.shoplistly.ui.screens
 
 import android.app.Activity
@@ -57,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import io.alexsander.shoplistly.R
@@ -64,12 +71,11 @@ import io.alexsander.shoplistly.data.model.ShoppingListWithItems
 import io.alexsander.shoplistly.navigation.Destination
 import io.alexsander.shoplistly.ui.components.ActionsBottomSheet
 import io.alexsander.shoplistly.ui.components.EditListModal
+import io.alexsander.shoplistly.utils.AdUtils
 import io.alexsander.shoplistly.utils.dragContainer
 import io.alexsander.shoplistly.utils.draggableItems
 import io.alexsander.shoplistly.utils.rememberDragDropState
 import io.alexsander.shoplistly.viewmodel.ShoppingListViewModel
-import com.google.android.gms.ads.FullScreenContentCallback
-import io.alexsander.shoplistly.utils.AdUtils
 
 object ShoppingListScreen {
     val bannerID = "ca-app-pub-3940256099942544/6300978111"
@@ -91,7 +97,10 @@ fun ShoppingListScreen(
     viewModel: ShoppingListViewModel = hiltViewModel(),
     navController: NavController,
     isAdLoaded: Boolean = false,
-    onNavigateToNewList: () -> Unit = {}
+    onNavigateToNewList: () -> Unit = {},
+    onNavigateToListDetails: (Int) -> Unit = { listId ->
+        navController.navigate(Destination.ListDetails(listId))
+    }
 ) {
     val context = LocalContext.current
     MobileAds.initialize(context)
@@ -100,7 +109,6 @@ fun ShoppingListScreen(
     var listToEdit by remember { mutableStateOf<ShoppingListWithItems?>(null) }
     var showCompletedLists by remember { mutableStateOf(true) }
 
-    var loadedOnce by remember { mutableStateOf(false) }
     var interstitialAd by remember { mutableStateOf<InterstitialAd?>(null) }
 
 
@@ -174,7 +182,7 @@ fun ShoppingListScreen(
             EmptyListPlaceholder(
                 modifier = Modifier.fillMaxSize(),
                 onNavigateToNewList = onNavigateToNewList
-                )
+            )
         } else {
             LazyColumn(
                 modifier = Modifier
@@ -196,7 +204,7 @@ fun ShoppingListScreen(
                             listWithItems
                         ),
                         onItemClick = { listId ->
-                            navController.navigate(Destination.ListDetails(listId))
+                            onNavigateToListDetails(listId)
                         },
                         onDeleteClick = { toDelete ->
                             viewModel.deleteList(toDelete.list)
@@ -209,11 +217,11 @@ fun ShoppingListScreen(
                             viewModel.duplicateList(toCopy)
                             interstitialAd?.let { ad ->
                                 ad.show(context as Activity)
-                                ad.fullScreenContentCallback = object : FullScreenContentCallback() {
-                                    override fun onAdDismissedFullScreenContent() {
-                                        navController.popBackStack()
+                                ad.fullScreenContentCallback =
+                                    object : FullScreenContentCallback() {
+                                        override fun onAdDismissedFullScreenContent() {
+                                        }
                                     }
-                                }
                             }
                         }
                     )
@@ -296,7 +304,7 @@ fun ShoppingListItem(
     onEditClick: (ShoppingListWithItems) -> Unit,
     onCopyClick: (ShoppingListWithItems) -> Unit
 ) {
-    val context = LocalContext.current
+    LocalContext.current
     var showActions by remember { mutableStateOf(false) }
     var offsetY by remember { mutableFloatStateOf(0f) }
 

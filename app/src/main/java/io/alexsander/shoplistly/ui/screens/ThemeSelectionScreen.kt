@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 8/22. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/1. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -64,7 +64,8 @@ const val THEME_DARK = "dark"
 fun ThemeScreen(
     modifier: Modifier = Modifier,
     navController: NavController,
-    onActionButtonClick: () -> Unit = {}
+    onActionButtonClick: () -> Unit = {},
+    onBack: () -> Unit = { navController.navigateUp() }
 ) {
     Scaffold(
         modifier = modifier.navigationBarsPadding(),

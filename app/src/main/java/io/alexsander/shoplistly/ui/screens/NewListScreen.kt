@@ -1,11 +1,15 @@
+/*
+ * Copyright (c) 2025. Created by Alexsander at 10/1. All rights reserved.
+ * GitHub: https://github.com/alexsanderfer/
+ * Portfolio: https://alexsanderfer.netlify.app/
+ */
+
 package io.alexsander.shoplistly.ui.screens
 
 import android.app.Activity
 import android.content.ContentValues.TAG
-import android.content.Context
 import android.util.Log
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -50,26 +54,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.AdSize
-import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
-import io.alexsander.shoplistly.MainActivity.MainActivity
 import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.viewmodel.ShoppingListViewModel
 
@@ -99,7 +99,17 @@ fun NewListScreen(
     var loadedOnce by remember { mutableStateOf(false) }
     var interstitialAd by remember { mutableStateOf<InterstitialAd?>(null) }
 
+    val focusRequester = remember { FocusRequester() }
+
     LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+    }
+
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(100)
+        focusRequester.requestFocus()
+
+        // Carregar o anúncio intersticial
         InterstitialAd.load(
             context,
             NewListScreen.interstitialID,
@@ -128,7 +138,8 @@ fun NewListScreen(
     val scrollState = rememberScrollState()
 
     Scaffold(
-        modifier = Modifier.imePadding(),
+        modifier = Modifier
+            .imePadding(),
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
@@ -157,21 +168,22 @@ fun NewListScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .verticalScroll(scrollState)
                 .imePadding()
         ) {
             // Conteúdo principal
             Column(
                 modifier = Modifier
-                    .padding(16.dp)
                     .weight(1f)
+                    .verticalScroll(scrollState)
+                    .padding(16.dp)
             ) {
                 OutlinedTextField(
                     value = listName,
                     onValueChange = { listName = it },
                     placeholder = { Text(stringResource(R.string.name_of_the_list)) },
                     modifier = Modifier
-                        .fillMaxWidth(),
+                        .fillMaxWidth()
+                        .focusRequester(focusRequester),
                     trailingIcon = { },
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Text,
@@ -183,12 +195,13 @@ fun NewListScreen(
                                 viewModel.addList(shoppingList = listName)
                                 interstitialAd?.let { ad ->
                                     ad.show(context as Activity)
-                                    ad.fullScreenContentCallback = object : FullScreenContentCallback() {
-                                        override fun onAdDismissedFullScreenContent() {
-                                            navController.popBackStack()
+                                    ad.fullScreenContentCallback =
+                                        object : FullScreenContentCallback() {
+                                            override fun onAdDismissedFullScreenContent() {
+                                                onBack()
+                                            }
                                         }
-                                    }
-                                } ?: navController.popBackStack()
+                                } ?: onBack()
                             }
                         }
                     ),
@@ -267,19 +280,19 @@ fun NewListScreen(
                 }
             }
 
-            // Botão de salvar no final
             Button(
                 onClick = {
                     if (listName.isNotBlank()) {
                         viewModel.addList(listName)
                         interstitialAd?.let { ad ->
                             ad.show(context as Activity)
-                            ad.fullScreenContentCallback = object : FullScreenContentCallback() {
-                                override fun onAdDismissedFullScreenContent() {
-                                    navController.popBackStack()
+                            ad.fullScreenContentCallback =
+                                object : FullScreenContentCallback() {
+                                    override fun onAdDismissedFullScreenContent() {
+                                        onBack()
+                                    }
                                 }
-                            }
-                        } ?: navController.popBackStack()
+                        } ?: onBack()
                     }
                 },
                 enabled = enable,
@@ -296,7 +309,6 @@ fun NewListScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp)
-                    .padding(bottom = 16.dp)
             ) {
                 Text(
                     text = stringResource(R.string.save).uppercase(),
@@ -307,6 +319,8 @@ fun NewListScreen(
                     )
                 )
             }
+
         }
+
     }
 }

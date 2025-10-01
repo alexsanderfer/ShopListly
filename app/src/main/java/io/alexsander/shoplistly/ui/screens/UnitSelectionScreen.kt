@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 8/22. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/1. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -52,7 +52,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun UnitSelectionScreen(
     navController: NavController,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onBack: () -> Unit = { navController.navigateUp() }
 ) {
     val context = LocalContext.current
     val userPreferences = UserPreferences(context)

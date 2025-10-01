@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2025. Created by Alexsander at 10/1. All rights reserved.
+ * GitHub: https://github.com/alexsanderfer/
+ * Portfolio: https://alexsanderfer.netlify.app/
+ */
+
 package io.alexsander.shoplistly.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
@@ -57,6 +63,7 @@ data class CurrencyInfo(
 fun CurrencySelectionScreen(
     modifier: Modifier = Modifier,
     navController: NavController,
+    onBack: () -> Unit = { navController.navigateUp() },
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var isSearchActive by remember { mutableStateOf(false) }

@@ -1,8 +1,12 @@
+/*
+ * Copyright (c) 2025. Created by Alexsander at 10/1. All rights reserved.
+ * GitHub: https://github.com/alexsanderfer/
+ * Portfolio: https://alexsanderfer.netlify.app/
+ */
+
 package io.alexsander.shoplistly.ui.screens
 
-import android.widget.Toast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,32 +15,22 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.List
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -48,15 +42,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -64,13 +55,9 @@ import androidx.navigation.NavController
 import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.data.model.Category
 import io.alexsander.shoplistly.navigation.Destination
-import io.alexsander.shoplistly.ui.components.ActionsBottomSheet
 import io.alexsander.shoplistly.ui.components.CategoriesModalBottomSheet
 import io.alexsander.shoplistly.ui.components.CategoryItem
 import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
-import kotlinx.coroutines.launch
-import kotlin.random.Random
-import kotlin.text.ifEmpty
 
 @ExperimentalMaterial3Api
 @Composable
@@ -80,6 +67,7 @@ fun SelectCategoryScreen(
     viewModel: ShoppingViewModel = hiltViewModel(),
     onCategorySelected: (String) -> Unit,
     selectedCategory: String,
+    onBack: () -> Unit = { navController.navigateUp() }
 ) {
     val categories by viewModel.categories.collectAsState(initial = emptyList())
     var isSortedAlphabetically by remember { mutableStateOf(true) }
@@ -293,10 +281,10 @@ fun SelectCategoryScreen(
                                             horizontal = 16.dp,
                                             vertical = 8.dp,
                                         )
-/*                                        .clickable {
-                                            selectedCategoryForModal = category
-                                            showCategoryModal = true
-                                        },*/,
+                                    /*                                        .clickable {
+                                                                                selectedCategoryForModal = category
+                                                                                showCategoryModal = true
+                                                                            },*/,
                                     onMenuClick = {
                                         selectedCategoryForModal = category
                                         showCategoryModal = true

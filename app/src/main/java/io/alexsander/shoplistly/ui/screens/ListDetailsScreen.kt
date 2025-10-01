@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2025. Created by Alexsander at 10/1. All rights reserved.
+ * GitHub: https://github.com/alexsanderfer/
+ * Portfolio: https://alexsanderfer.netlify.app/
+ */
+
 package io.alexsander.shoplistly.ui.screens
 
 import androidx.compose.foundation.background
@@ -66,7 +72,8 @@ fun ListDetailsScreen(
     listId: Int,
     navController: NavController,
     viewModel: ShoppingListViewModel = hiltViewModel(),
-    isAdLoaded: Boolean
+    isAdLoaded: Boolean,
+    onBack: () -> Unit = { navController.navigateUp() }
 ) {
 
     // Estados existentes
@@ -327,7 +334,8 @@ fun ListDetailsScreen(
 
                         if (showCompletedItems) {
                             items(completedItems) { item ->
-                                val itemCategory = categories.firstOrNull { it.id == item.categoryId }
+                                val itemCategory =
+                                    categories.firstOrNull { it.id == item.categoryId }
 
                                 ItemCard(
                                     item = item,

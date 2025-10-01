@@ -1,17 +1,20 @@
+/*
+ * Copyright (c) 2025. Created by Alexsander at 10/1. All rights reserved.
+ * GitHub: https://github.com/alexsanderfer/
+ * Portfolio: https://alexsanderfer.netlify.app/
+ */
+
 package io.alexsander.shoplistly.ui.screens
 
 import android.Manifest
 import android.content.ContentValues
-import android.content.ContentValues.TAG
 import android.net.Uri
 import android.provider.MediaStore
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,15 +24,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -38,14 +35,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -53,7 +46,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FloatingActionButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -86,7 +78,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
@@ -104,8 +95,6 @@ import io.alexsander.shoplistly.data.model.ShoppingItem
 import io.alexsander.shoplistly.navigation.Destination
 import io.alexsander.shoplistly.ui.components.ImageSourceModal
 import io.alexsander.shoplistly.ui.components.UnitSelector
-import io.alexsander.shoplistly.utils.emojiList
-import io.alexsander.shoplistly.utils.isEmoji
 import io.alexsander.shoplistly.viewmodel.SaveItemUiState
 import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
 import kotlinx.coroutines.launch
@@ -120,6 +109,7 @@ fun ItemEditorScreen(
     listId: Int,
     itemId: Int? = null,
     viewModel: ShoppingViewModel = hiltViewModel(),
+    onBack: () -> Unit = { navController.navigateUp() }
 ) {
     val context = LocalContext.current
     var isLoading by remember { mutableStateOf(false) }
@@ -140,30 +130,23 @@ fun ItemEditorScreen(
         )
     }
 
-    var selectedCategoryForModal by remember { mutableStateOf<Category?>(null) }
-
     var itemPrice by remember { mutableStateOf("0.00") }
     var itemNotes by remember { mutableStateOf("") }
     var openBottomSheet by remember { mutableStateOf(false) }
     var showImageSourceModal by remember { mutableStateOf(false) }
-    var itemToEdit by remember { mutableStateOf<ShoppingItem?>(null) }
 
     val bottomSheetState = rememberModalBottomSheetState(
         skipPartiallyExpanded = true
     )
 
-    var showCategoryModal by remember { mutableStateOf(false) }
     val categories by viewModel.categories.collectAsState(initial = emptyList())
 
     val currencyFormat = NumberFormat.getCurrencyInstance()
 
-    val allUnits = MeasurementUnit.entries.toTypedArray()
+    MeasurementUnit.entries.toTypedArray()
     var selectedUnit by remember { mutableStateOf(MeasurementUnit.UNIT) }
 
     val tempImageUri = remember { mutableStateOf<Uri?>(null) }
-
-    var showEmojiPicker by remember { mutableStateOf(false) }
-    var selectedIcon by remember { mutableStateOf("🛒") }
 
     // Função para calcular o total
     fun calculateTotal(): Double {

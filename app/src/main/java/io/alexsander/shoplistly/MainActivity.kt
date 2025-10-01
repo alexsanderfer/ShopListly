@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 8/22. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/1. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -43,7 +43,6 @@ import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -54,8 +53,9 @@ import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.MobileAds
 import dagger.hilt.android.AndroidEntryPoint
 import io.alexsander.shoplistly.navigation.Destination
-import io.alexsander.shoplistly.presentation.NestedGraph
+import io.alexsander.shoplistly.presentation.RootGraph
 import io.alexsander.shoplistly.ui.theme.ShopListlyTheme
+import io.alexsander.shoplistly.utils.AdViewModel
 import io.alexsander.shoplistly.utils.LocaleContextWrapper
 import io.alexsander.shoplistly.utils.UserPreferences
 import io.alexsander.shoplistly.viewmodel.PremiumViewModel
@@ -122,13 +122,17 @@ class MainActivity : ComponentActivity() {
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
                 var showBannerAd by remember { mutableStateOf(false) }
                 var isAdLoaded by remember { mutableStateOf(false) }
+                val adViewModel: AdViewModel = hiltViewModel()
 
                 LaunchedEffect(navBackStackEntry, isPremium) {
                     val currentDestination = navBackStackEntry?.destination
                     Log.d(TAG, "LaunchedEffect - currentDestination: $currentDestination")
 
                     showBannerAd = !isPremium && currentDestination?.hierarchy?.any { destination ->
-                        Log.d(TAG, "Checking destination: ${destination}, Route: ${destination.route}")
+                        Log.d(
+                            TAG,
+                            "Checking destination: ${destination}, Route: ${destination.route}"
+                        )
                         val matches = destination == Destination.Home ||
                                 destination == Destination.Categories ||
                                 (destination.route?.startsWith("ListDetails") == true)
@@ -146,18 +150,20 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                 ) { innerPadding ->
                     Box(modifier = Modifier.fillMaxSize()) {
-                        NestedGraph(
+                        RootGraph(
                             navController = navController,
                             modifier = Modifier,
                             startDestination = Destination.Home,
                             isAdLoaded = isAdLoaded,
                             isPremium = isPremium,
                             premiumViewModel = premiumViewModel,
+                            adViewModel = adViewModel
                         )
 
                         if (showBannerAd) {
                             Column(
-                                modifier = Modifier.padding(innerPadding)
+                                modifier = Modifier
+                                    .padding(innerPadding)
                                     .align(Alignment.BottomCenter)
                                     .padding(bottom = bottomNavHeight)
                                     .fillMaxWidth()
