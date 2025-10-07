@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/1. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/7. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -7,6 +7,7 @@
 package io.alexsander.shoplistly.ui.screens
 
 import android.app.Activity
+import android.util.Log
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -113,12 +114,14 @@ fun ShoppingListScreen(
 
 
     LaunchedEffect(Unit) {
-        AdUtils.loadInterstitialAd(
+        AdUtils.preload(
             context = context,
             onAdLoaded = { ad ->
                 interstitialAd = ad
+                Log.d("Ads", "Interstitial carregado com sucesso")
             },
-            onAdFailedToLoad = { _ ->
+            onAdFailedToLoad = { error ->
+                Log.e("Ads", "Falha ao carregar interstitial: $error")
                 interstitialAd = null
             }
         )

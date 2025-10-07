@@ -1,40 +1,89 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/1. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/7. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
 
 package io.alexsander.shoplistly.utils
 
+import android.app.Activity
 import android.content.Context
+import android.util.Log
 import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 
 object AdUtils {
-    fun loadInterstitialAd(
+    private var interstitialAd: InterstitialAd? = null
+    private const val TEST_INTERSTITIAL_ID = "ca-app-pub-3940256099942544/1033173712"
+    private const val TAG = "AdUtils"
+
+    /**
+     * Pré-carrega o anúncio intersticial e guarda internamente.
+     */
+    fun preload(
         context: Context,
-        onAdLoaded: (InterstitialAd) -> Unit,
-        onAdFailedToLoad: (String) -> Unit
+        onAdLoaded: ((InterstitialAd) -> Unit)? = null,
+        onAdFailedToLoad: ((String) -> Unit)? = null
     ) {
         val adRequest = AdRequest.Builder().build()
 
         InterstitialAd.load(
             context,
-            "ca-app-pub-3940256099942544/1033173712", // ID de teste
+            TEST_INTERSTITIAL_ID,
             adRequest,
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) {
-                    super.onAdLoaded(ad)
-                    onAdLoaded(ad)
+                    interstitialAd = ad
+                    Log.d(TAG, "Interstitial carregado com sucesso.")
+                    onAdLoaded?.invoke(ad)
                 }
 
                 override fun onAdFailedToLoad(loadAdError: LoadAdError) {
-                    super.onAdFailedToLoad(loadAdError)
-                    onAdFailedToLoad(loadAdError.message)
+                    interstitialAd = null
+                    Log.e(TAG, "Falha ao carregar interstitial: ${loadAdError.message}")
+                    onAdFailedToLoad?.invoke(loadAdError.message)
                 }
             }
         )
+    }
+
+    /**
+     * Exibe o anúncio intersticial, se disponível.
+     * Após exibir, recarrega automaticamente.
+     */
+    fun showIfAvailable(activity: Activity, onDismiss: () -> Unit = {}) {
+        val ad = interstitialAd
+
+        if (ad == null) {
+            Log.d(TAG, "Nenhum interstitial disponível.")
+            onDismiss()
+            return
+        }
+
+        ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+            override fun onAdDismissedFullScreenContent() {
+                Log.d(TAG, "Interstitial fechado.")
+                interstitialAd = null
+                onDismiss()
+                preload(activity.applicationContext) // recarrega automaticamente
+            }
+
+            override fun onAdFailedToShowFullScreenContent(adError: com.google.android.gms.ads.AdError) {
+                Log.e(TAG, "Falha ao exibir interstitial: ${adError.message}")
+                interstitialAd = null
+                onDismiss()
+                preload(activity.applicationContext)
+            }
+
+            override fun onAdShowedFullScreenContent() {
+                Log.d(TAG, "Interstitial exibido.")
+            }
+        }
+
+        ad.show(activity)
+        interstitialAd = null // evita reuso incorreto
     }
 }
