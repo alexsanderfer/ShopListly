@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/1. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/9. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -89,10 +89,9 @@ import androidx.lifecycle.asFlow
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import io.alexsander.shoplistly.R
-import io.alexsander.shoplistly.data.model.Category
 import io.alexsander.shoplistly.data.model.MeasurementUnit
 import io.alexsander.shoplistly.data.model.ShoppingItem
-import io.alexsander.shoplistly.navigation.Destination
+import io.alexsander.shoplistly.navigation.SelectCategoryRoute
 import io.alexsander.shoplistly.ui.components.ImageSourceModal
 import io.alexsander.shoplistly.ui.components.UnitSelector
 import io.alexsander.shoplistly.viewmodel.SaveItemUiState
@@ -444,7 +443,7 @@ fun ItemEditorScreen(
                             "current_category",
                             itemCategory
                         )
-                        navController.navigate(Destination.SelectCategory)
+                        navController.navigate(SelectCategoryRoute)
                     },
                     modifier = Modifier
                         .fillMaxWidth()

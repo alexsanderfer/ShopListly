@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/1. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/9. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -71,7 +71,7 @@ import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.data.model.Category
-import io.alexsander.shoplistly.navigation.Destination
+import io.alexsander.shoplistly.navigation.CategoriesRoute
 import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
 import kotlinx.coroutines.launch
 import kotlin.random.Random
@@ -151,10 +151,10 @@ fun AddCategoryScreen(
                     ad.show(context as Activity)
                     ad.fullScreenContentCallback = object : FullScreenContentCallback() {
                         override fun onAdDismissedFullScreenContent() {
-                            navController.navigate(Destination.Categories)
+                            navController.navigate(CategoriesRoute)
                         }
                     }
-                } ?: navController.navigate(Destination.Categories)
+                } ?: navController.navigate(CategoriesRoute)
             } catch (e: Exception) {
                 Toast.makeText(
                     context,

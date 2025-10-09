@@ -1,9 +1,8 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 8/22. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/9. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
- *//*
-
+ */
 
 package io.alexsander.shoplistly.navigation
 
@@ -12,24 +11,10 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.toRoute
-import io.alexsander.shoplistly.ui.screens.AddCategoryScreen
-import io.alexsander.shoplistly.ui.screens.CategoriesScreen
-import io.alexsander.shoplistly.ui.screens.CurrencySelectionScreen
-import io.alexsander.shoplistly.ui.screens.HomeScreen
-import io.alexsander.shoplistly.ui.screens.ItemEditorScreen
-import io.alexsander.shoplistly.ui.screens.LanguageSelectionScreen
-import io.alexsander.shoplistly.ui.screens.ListDetailsScreen
-import io.alexsander.shoplistly.ui.screens.NewListScreen
-import io.alexsander.shoplistly.ui.screens.SelectCategoryScreen
-import io.alexsander.shoplistly.ui.screens.SettingsScreen
-import io.alexsander.shoplistly.ui.screens.ThemeScreen
-import io.alexsander.shoplistly.ui.screens.UnitSelectionScreen
-import io.alexsander.shoplistly.viewmodel.PremiumViewModel
+import androidx.navigation.compose.rememberNavController
+import io.alexsander.shoplistly.ui.main.MainScreen
 
 @ExperimentalMaterial3Api
 @ExperimentalLayoutApi
@@ -37,17 +22,20 @@ import io.alexsander.shoplistly.viewmodel.PremiumViewModel
 @Composable
 fun AppNavigation(
     modifier: Modifier = Modifier,
-    navController: NavHostController,
-    startDestination: Destination = Destination.Settings,
-    isAdLoaded: Boolean = false,
-    isPremium: Boolean = false,
-    premiumViewModel: PremiumViewModel,
 ) {
+    val navController = rememberNavController()
+
     NavHost(
         navController = navController,
-        startDestination = Destination.Settings,
+        startDestination = HomeRoute,
     ) {
-        composable<Destination.Home> {
+
+        // MainRoute with screens with navigation bottom bar (wrapped with MainScreen)
+        composable<HomeRoute> {
+            MainScreen(rootNavController = navController)
+        }
+
+        /*composable<Routes.Home> {
             HomeScreen(
                 modifier = modifier,
                 viewModel = hiltViewModel(),
@@ -56,7 +44,7 @@ fun AppNavigation(
                 isAdLoaded = isAdLoaded,
                 isPremium = isPremium,
                 premiumViewModel = premiumViewModel,
-                navigateToNewList = { navController.navigate(Destination.NewList) },
+                navigateToNewList = { navController.navigate(Routes.NewList) },
             )
         }
 
@@ -174,8 +162,8 @@ fun AppNavigation(
             UnitSelectionScreen(
                 navController = navController,
             )
-        }
+        }*/
 
 
     }
-}*/
+}

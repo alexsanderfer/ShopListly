@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 8/22. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/9. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -55,7 +55,10 @@ import androidx.navigation.NavController
 import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.data.model.MeasurementUnit
 import io.alexsander.shoplistly.data.model.getDisplayName
-import io.alexsander.shoplistly.navigation.Destination
+import io.alexsander.shoplistly.navigation.CurrencySelectionScreenRoute
+import io.alexsander.shoplistly.navigation.LanguageSelectionScreenRoute
+import io.alexsander.shoplistly.navigation.ThemeSelectionScreenRoute
+import io.alexsander.shoplistly.navigation.UnitSelectionScreenRoute
 import io.alexsander.shoplistly.utils.UserPreferences
 
 @ExperimentalMaterial3Api
@@ -131,10 +134,10 @@ fun SettingsScreenContent(
                 currentTheme = currentTheme,
                 currentLanguage = currentLanguage,
                 onThemeClick = {
-                    navController.navigate(Destination.ThemeSelectionScreen)
+                    navController.navigate(ThemeSelectionScreenRoute)
                 },
                 onLanguageClick = {
-                    navController.navigate(Destination.LanguageSelectionScreen)
+                    navController.navigate(LanguageSelectionScreenRoute)
                 }
             )
         }
@@ -144,14 +147,14 @@ fun SettingsScreenContent(
                 currentUnit = currentUnit,
                 currentLanguage = currentLanguage,
                 onUnitClick = {
-                    navController.navigate(Destination.UnitSelectionScreen)
+                    navController.navigate(UnitSelectionScreenRoute)
                 },
                 onLanguageClick = {
-                    navController.navigate(Destination.LanguageSelectionScreen)
+                    navController.navigate(LanguageSelectionScreenRoute)
                 },
                 currentCurrency = currentCurrency,
                 onCurrencyClick = {
-                    navController.navigate(Destination.CurrencySelectionScreen)
+                    navController.navigate(CurrencySelectionScreenRoute)
                 },
                 onDefaultCategoryClick = {
                     // navController.navigate(Destination.DefaultCategorySelectionScreen)

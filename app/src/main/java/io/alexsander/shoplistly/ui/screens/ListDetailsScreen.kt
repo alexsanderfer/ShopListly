@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/1. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/9. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -58,7 +58,7 @@ import androidx.navigation.NavController
 import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.data.model.ShoppingItem
 import io.alexsander.shoplistly.data.model.ShoppingList
-import io.alexsander.shoplistly.navigation.Destination
+import io.alexsander.shoplistly.navigation.AddItemRoute
 import io.alexsander.shoplistly.ui.components.EditItemModal
 import io.alexsander.shoplistly.ui.components.EditListModal
 import io.alexsander.shoplistly.ui.components.ItemCard
@@ -178,7 +178,7 @@ fun ListDetailsScreen(
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = { navController.navigate(Destination.AddItem(listId)) },
+                onClick = { navController.navigate(AddItemRoute(listId)) },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 elevation = FloatingActionButtonDefaults.elevation(
@@ -253,7 +253,7 @@ fun ListDetailsScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     IconButton(
-                        onClick = { navController.navigate(Destination.AddItem(listId)) },
+                        onClick = { navController.navigate(AddItemRoute(listId)) },
                         colors = IconButtonDefaults.iconButtonColors(
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )

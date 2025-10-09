@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/7. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/9. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -69,7 +69,7 @@ import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.data.model.ShoppingListWithItems
-import io.alexsander.shoplistly.navigation.Destination
+import io.alexsander.shoplistly.navigation.ListDetailsRoute
 import io.alexsander.shoplistly.ui.components.ActionsBottomSheet
 import io.alexsander.shoplistly.ui.components.EditListModal
 import io.alexsander.shoplistly.utils.AdUtils
@@ -97,11 +97,9 @@ fun ShoppingListScreen(
     modifier: Modifier = Modifier,
     viewModel: ShoppingListViewModel = hiltViewModel(),
     navController: NavController,
-    isAdLoaded: Boolean = false,
-    onNavigateToNewList: () -> Unit = {},
-    onNavigateToListDetails: (Int) -> Unit = { listId ->
-        navController.navigate(Destination.ListDetails(listId))
-    }
+    isAdLoaded: Boolean,
+    onNavigateToNewList: () -> Unit,
+    onNavigateToListDetails: (Int) -> Unit
 ) {
     val context = LocalContext.current
     MobileAds.initialize(context)
@@ -246,7 +244,7 @@ fun ShoppingListScreen(
                                 modifier = Modifier,
                                 listWithItems = listWithItems,
                                 onItemClick = { listId ->
-                                    navController.navigate(Destination.ListDetails(listId))
+                                    navController.navigate(ListDetailsRoute(listId))
                                 },
                                 onDeleteClick = { toDelete ->
                                     viewModel.deleteList(toDelete.list)

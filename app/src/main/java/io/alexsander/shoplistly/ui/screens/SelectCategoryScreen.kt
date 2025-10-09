@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/1. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/9. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -54,7 +54,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.data.model.Category
-import io.alexsander.shoplistly.navigation.Destination
+import io.alexsander.shoplistly.navigation.AddCategoryRoute
+import io.alexsander.shoplistly.navigation.EditCategoryRoute
 import io.alexsander.shoplistly.ui.components.CategoriesModalBottomSheet
 import io.alexsander.shoplistly.ui.components.CategoryItem
 import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
@@ -115,7 +116,7 @@ fun SelectCategoryScreen(
             if (selectedTabIndex == 1) {
                 ExtendedFloatingActionButton(
                     onClick = {
-                        navController.navigate(Destination.AddCategory)
+                        navController.navigate(AddCategoryRoute)
                     },
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -301,7 +302,7 @@ fun SelectCategoryScreen(
                     CategoriesModalBottomSheet(
                         category = category,
                         onEditClick = {
-                            navController.navigate(Destination.EditCategory(category.id))
+                            navController.navigate(EditCategoryRoute(category.id))
                             showCategoryModal = false
                         },
                         onDeleteClick = {
