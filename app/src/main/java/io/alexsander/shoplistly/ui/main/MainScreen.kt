@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/9. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/10. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -33,17 +33,20 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.alexsander.shoplistly.R
+import io.alexsander.shoplistly.navigation.AddCategoryRoute
 import io.alexsander.shoplistly.navigation.CategoriesRoute
 import io.alexsander.shoplistly.navigation.HomeRoute
 import io.alexsander.shoplistly.navigation.ListDetailsRoute
 import io.alexsander.shoplistly.navigation.NewListRoute
 import io.alexsander.shoplistly.navigation.SettingsRoute
+import io.alexsander.shoplistly.ui.screens.CategoriesFloatingActionButton
 import io.alexsander.shoplistly.ui.screens.CategoriesScreen
 import io.alexsander.shoplistly.ui.screens.CategoriesTopBar
 import io.alexsander.shoplistly.ui.screens.HomeFloatingActionButton
 import io.alexsander.shoplistly.ui.screens.HomeScreen
 import io.alexsander.shoplistly.ui.screens.HomeTopBar
 import io.alexsander.shoplistly.ui.screens.SettingsScreen
+import io.alexsander.shoplistly.ui.screens.SettingsTopBar
 import io.alexsander.shoplistly.utils.AdViewModel
 import io.alexsander.shoplistly.viewmodel.PremiumViewModel
 import io.alexsander.shoplistly.viewmodel.ShoppingListViewModel
@@ -111,7 +114,7 @@ fun MainScreen(
                 currentRoute?.hasRoute(HomeRoute::class) == true -> {
                     HomeTopBar(
                         isPremium = isPremium,
-                        premiumViewModel = premiumViewModel
+                        premiumViewModel = premiumViewModel,
                     )
                 }
 
@@ -125,9 +128,9 @@ fun MainScreen(
                 }
 
                 currentRoute?.hasRoute(SettingsRoute::class) == true -> {
-                    SettingsScreen(
-                        modifier = Modifier,
-                        navController = navController
+                    SettingsTopBar(
+                        isPremium = isPremium,
+                        premiumViewModel = premiumViewModel
                     )
                 }
             }
@@ -160,18 +163,29 @@ fun MainScreen(
             }
         },
         floatingActionButton = {
-            // Mostra FAB apenas na Home (adicione outras condições se necessário)
             when {
+                // Show floating action button only on Home
                 currentRoute?.hasRoute(HomeRoute::class) == true -> {
                     HomeFloatingActionButton(
                         isPremium = isPremium,
                         isAdLoaded = isAdLoaded,
                         onNavigateToNewList = {
-                            // Navega usando o rootNavController para sair do grupo com bottom bar
                             rootNavController.navigate(NewListRoute)
                         }
                     )
                 }
+                // Show floating action button only on Categories
+                currentRoute?.hasRoute(CategoriesRoute::class) == true -> {
+                    CategoriesFloatingActionButton(
+                        isPremium = isPremium,
+                        isAdLoaded = isAdLoaded,
+                        onNavigateToNewList = {
+                            rootNavController.navigate(AddCategoryRoute)
+                        }
+                    )
+                }
+
+
             }
         },
         modifier = modifier

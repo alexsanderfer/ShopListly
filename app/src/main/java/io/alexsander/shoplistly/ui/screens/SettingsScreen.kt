@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/9. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/10. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,11 +30,11 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -43,12 +42,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -59,7 +58,9 @@ import io.alexsander.shoplistly.navigation.CurrencySelectionScreenRoute
 import io.alexsander.shoplistly.navigation.LanguageSelectionScreenRoute
 import io.alexsander.shoplistly.navigation.ThemeSelectionScreenRoute
 import io.alexsander.shoplistly.navigation.UnitSelectionScreenRoute
+import io.alexsander.shoplistly.utils.PremiumStatusHelper
 import io.alexsander.shoplistly.utils.UserPreferences
+import io.alexsander.shoplistly.viewmodel.PremiumViewModel
 
 @ExperimentalMaterial3Api
 @Composable
@@ -71,7 +72,6 @@ fun SettingsScreen(
     val context = LocalContext.current
     val userPreferences = UserPreferences(context)
 
-    // Coletando as preferências atuais do usuário
     val currentTheme by userPreferences.getThemePreference().collectAsState(initial = "system")
     val currentLanguage by userPreferences.getLanguagePreference()
         .collectAsState(initial = "system")
@@ -83,36 +83,16 @@ fun SettingsScreen(
     LocalActivity.current
         ?: throw IllegalStateException("LoginScreen must be hosted in an Activity")
 
-    Scaffold(
-        modifier = Modifier,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.settings),
-                        style = MaterialTheme.typography.headlineSmall.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface
-                )
-            )
-        },
-    ) { paddingValues ->
-        SettingsScreenContent(
-            modifier = Modifier.padding(paddingValues),
-            navController = navController,
-            currentTheme = getThemeDisplayName(currentTheme),
-            currentLanguage = getLanguageDisplayName(currentLanguage),
-            currentCurrency = getCurrencyDisplayName(currentCurrency),
-            currentUnit = currentUnit.getDisplayName()
-        )
-    }
+    SettingsScreenContent(
+        modifier = modifier,
+        navController = navController,
+        currentTheme = getThemeDisplayName(currentTheme),
+        currentLanguage = getLanguageDisplayName(currentLanguage),
+        currentCurrency = getCurrencyDisplayName(currentCurrency),
+        currentUnit = currentUnit.getDisplayName()
+    )
 }
+
 
 @ExperimentalMaterial3Api
 @Composable
@@ -145,14 +125,10 @@ fun SettingsScreenContent(
         item {
             PreferencesOptionsUI(
                 currentUnit = currentUnit,
-                currentLanguage = currentLanguage,
+                currentCurrency = currentCurrency,
                 onUnitClick = {
                     navController.navigate(UnitSelectionScreenRoute)
                 },
-                onLanguageClick = {
-                    navController.navigate(LanguageSelectionScreenRoute)
-                },
-                currentCurrency = currentCurrency,
                 onCurrencyClick = {
                     navController.navigate(CurrencySelectionScreenRoute)
                 },
@@ -191,7 +167,9 @@ fun SettingsScreenContent(
         item {
             AppVersion()
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -199,32 +177,26 @@ fun SettingsScreenContent(
                     text = "Termos de Uso",
                     color = MaterialTheme.colorScheme.primary,
                     textDecoration = TextDecoration.Underline,
-                    modifier = Modifier.clickable {
-
-                    }
+                    fontSize = 12.sp,
+                    modifier = Modifier.clickable { }
                 )
-                Spacer(modifier = Modifier.width(5.dp))
                 Text(
-                    text = "&",
+                    text = " & ",
+                    fontSize = 12.sp
                 )
-                Spacer(modifier = Modifier.width(5.dp))
                 Text(
-                    text = "Politica de Privacidade",
+                    text = "Política de Privacidade",
                     color = MaterialTheme.colorScheme.primary,
                     textDecoration = TextDecoration.Underline,
-                    modifier = Modifier.clickable {
-
-                    }
+                    fontSize = 12.sp,
+                    modifier = Modifier.clickable { }
                 )
-                Text(text = ".")
             }
         }
 
         item {
             Spacer(modifier = Modifier.height(90.dp))
         }
-
-
     }
 }
 
@@ -298,7 +270,8 @@ fun ProfileCardUI(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp), colors = CardDefaults.cardColors(
+            .padding(16.dp),
+        colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         )
     ) {
@@ -355,8 +328,7 @@ fun AppearanceOptionsUI(
     onLanguageClick: () -> Unit,
 ) {
     Column(
-        modifier = Modifier
-            .padding(horizontal = 14.dp)
+        modifier = Modifier.padding(horizontal = 14.dp)
     ) {
         Text(
             text = stringResource(R.string.general),
@@ -365,13 +337,13 @@ fun AppearanceOptionsUI(
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(vertical = 8.dp)
         )
-        AccountOptionsItemWithSelection(
+        SettingsItemWithSelection(
             icon = R.drawable.ic_sun,
             mainText = stringResource(R.string.theme),
             currentSelection = currentTheme,
             onClick = onThemeClick
         )
-        AccountOptionsItemWithSelection(
+        SettingsItemWithSelection(
             icon = R.drawable.ic_language,
             mainText = stringResource(R.string.language_and_region),
             currentSelection = currentLanguage,
@@ -383,10 +355,8 @@ fun AppearanceOptionsUI(
 @Composable
 fun PreferencesOptionsUI(
     currentUnit: String,
-    currentLanguage: String,
-    onUnitClick: () -> Unit,
-    onLanguageClick: () -> Unit,
     currentCurrency: String,
+    onUnitClick: () -> Unit,
     onCurrencyClick: () -> Unit,
     onDefaultCategoryClick: () -> Unit,
     onPriceSettingsClick: () -> Unit,
@@ -404,29 +374,29 @@ fun PreferencesOptionsUI(
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(vertical = 8.dp)
         )
-        AccountOptionsItemWithSelection(
+        SettingsItemWithSelection(
             icon = R.drawable.ic_double_arrow,
             mainText = stringResource(R.string.default_unit),
             currentSelection = currentUnit,
             onClick = onUnitClick
         )
-        AccountOptionsItemWithSelection(
+        SettingsItemWithSelection(
             icon = R.drawable.ic_premium,
-            mainText = "Currency",
+            mainText = "Moeda",
             currentSelection = currentCurrency,
             onClick = onCurrencyClick
         )
-        AccountOptionsItem(
+        SettingsItem(
             icon = R.drawable.ic_more,
             mainText = "Categoria padrão",
             onClick = onDefaultCategoryClick
         )
-        AccountOptionsItem(
-            icon = R.drawable.baseline_person_24, // Usar ícone de preço quando disponível
+        SettingsItem(
+            icon = R.drawable.baseline_person_24,
             mainText = "Configurações de preço",
             onClick = onPriceSettingsClick
         )
-        AccountOptionsItem(
+        SettingsItem(
             icon = R.drawable.ic_more,
             mainText = "Ordenação",
             onClick = onSortingClick
@@ -434,9 +404,9 @@ fun PreferencesOptionsUI(
     }
 }
 
-
+// Componente padronizado para itens sem seleção
 @Composable
-fun AccountOptionsItem(
+fun SettingsItem(
     icon: Int,
     mainText: String,
     onClick: () -> Unit
@@ -448,50 +418,51 @@ fun AccountOptionsItem(
             .fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.padding(vertical = 10.dp, horizontal = 14.dp),
+            modifier = Modifier.padding(vertical = 12.dp, horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
                 Box(
                     modifier = Modifier
                         .size(34.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(8.dp)),
+                    contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         painter = painterResource(id = icon),
-                        contentDescription = "",
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(8.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
 
                 Spacer(modifier = Modifier.width(14.dp))
-                Column(
-                    modifier = Modifier.offset(y = (2).dp)
-                ) {
-                    Text(
-                        text = mainText,
-                        color = MaterialTheme.colorScheme.secondary,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
+
+                Text(
+                    text = mainText,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                )
             }
-            Spacer(modifier = Modifier.weight(1f))
+
             Icon(
                 painter = painterResource(id = R.drawable.ic_right_arrow),
-                contentDescription = "",
+                contentDescription = null,
                 modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.primary
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
 }
 
-// Nova versão com seleção atual
+// Componente padronizado para itens com seleção atual
 @Composable
-fun AccountOptionsItemWithSelection(
+fun SettingsItemWithSelection(
     icon: Int,
     mainText: String,
     currentSelection: String,
@@ -504,54 +475,60 @@ fun AccountOptionsItemWithSelection(
             .fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.padding(vertical = 10.dp, horizontal = 14.dp),
+            modifier = Modifier.padding(vertical = 12.dp, horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Box(
                     modifier = Modifier
                         .size(34.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(8.dp)),
+                    contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         painter = painterResource(id = icon),
-                        contentDescription = "",
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(8.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
 
                 Spacer(modifier = Modifier.width(14.dp))
-                Column(
-                    modifier = Modifier.offset(y = (2).dp)
-                ) {
-                    Text(
-                        text = mainText,
-                        color = MaterialTheme.colorScheme.secondary,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
+
+                Text(
+                    text = mainText,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                )
             }
 
             Spacer(modifier = Modifier.weight(1f))
 
-            // Mostrar seleção atual
-            Text(
-                text = currentSelection,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier.padding(end = 8.dp)
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.End
+            ) {
+                Text(
+                    text = currentSelection,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Normal,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(end = 8.dp)
+                )
 
-            Icon(
-                painter = painterResource(id = R.drawable.ic_right_arrow),
-                contentDescription = "",
-                modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_right_arrow),
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }
@@ -572,7 +549,7 @@ fun GeneralOptionsUI(
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(vertical = 8.dp)
         )
-        GeneralSettingItem(
+        SettingsItemWithSubtext(
             icon = R.drawable.ic_rounded_notification,
             mainText = "Notificações push",
             subText = "Receber lembretes e avisos",
@@ -582,7 +559,7 @@ fun GeneralOptionsUI(
 }
 
 @Composable
-fun GeneralSettingItem(
+fun SettingsItemWithSubtext(
     icon: Int,
     mainText: String,
     subText: String,
@@ -595,50 +572,53 @@ fun GeneralSettingItem(
             .fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.padding(vertical = 10.dp, horizontal = 14.dp),
+            modifier = Modifier.padding(vertical = 12.dp, horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
                 Box(
                     modifier = Modifier
                         .size(34.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(8.dp)),
+                    contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         painter = painterResource(id = icon),
-                        contentDescription = "",
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(8.dp),
+                        modifier = Modifier.size(20.dp)
                     )
                 }
 
                 Spacer(modifier = Modifier.width(14.dp))
-                Column(
-                    modifier = Modifier.offset(y = (2).dp)
-                ) {
+
+                Column {
                     Text(
                         text = mainText,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Medium,
                     )
 
                     Text(
                         text = subText,
-                        color = Color.Gray,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.offset(y = (-4).dp)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Normal,
+                        modifier = Modifier.padding(top = 2.dp)
                     )
                 }
             }
-            Spacer(modifier = Modifier.weight(1f))
+
             Icon(
                 painter = painterResource(id = R.drawable.ic_right_arrow),
-                contentDescription = "",
+                contentDescription = null,
                 modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.primary
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -655,7 +635,7 @@ fun SupportOptionsUI(
 
     Column(
         modifier = Modifier
-            .padding(horizontal = 12.dp)
+            .padding(horizontal = 14.dp)
             .padding(top = 10.dp)
     ) {
         Text(
@@ -665,27 +645,27 @@ fun SupportOptionsUI(
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(vertical = 8.dp)
         )
-        SupportItem(
+        SettingsItem(
             icon = R.drawable.security,
             mainText = "Segurança",
             onClick = onSecurityClick
         )
-        SupportItem(
+        SettingsItem(
             icon = R.drawable.ic_contact,
             mainText = stringResource(R.string.contact),
             onClick = {}
         )
-        SupportItem(
+        SettingsItem(
             icon = R.drawable.ic_feedback,
             mainText = stringResource(R.string.feedback),
             onClick = {}
         )
-        SupportItem(
+        SettingsItem(
             icon = R.drawable.ic_feedback,
             mainText = stringResource(R.string.rate_us),
             onClick = {}
         )
-        SupportItem(
+        SettingsItem(
             icon = R.drawable.ic_about,
             mainText = stringResource(R.string.about),
             onClick = onAboutClick
@@ -693,52 +673,49 @@ fun SupportOptionsUI(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SupportItem(icon: Int, mainText: String, onClick: () -> Unit) {
-    Card(
-        onClick = { onClick() },
-        modifier = Modifier
-            .padding(bottom = 8.dp)
-            .height(50.dp)
-            .fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier.padding(vertical = 10.dp, horizontal = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
+fun SettingsTopBar(
+    isPremium: Boolean,
+    premiumViewModel: PremiumViewModel,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+
+    TopAppBar(
+        title = {
+            Text(
+                stringResource(R.string.settings),
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            )
+        },
+        actions = {
+            IconButton(
+                onClick = {
+                    if (isPremium) {
+                        premiumViewModel.removePremium()
+                        PremiumStatusHelper.showPremiumRemovedToast(context)
+                    } else {
+                        premiumViewModel.purchasePremium()
+                        PremiumStatusHelper.showPremiumPurchaseToast(context)
+                    }
+                },
+                colors = IconButtonDefaults.iconButtonColors(
+                    contentColor = if (isPremium)
+                        MaterialTheme.colorScheme.primary
+                    else
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                )
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                ) {
-                    Icon(
-                        painter = painterResource(id = icon),
-                        contentDescription = "",
-                        modifier = Modifier.padding(6.dp),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(14.dp))
-
-                Text(
-                    text = mainText,
-                    color = MaterialTheme.colorScheme.secondary,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
+                Icon(
+                    painter = painterResource(id = R.drawable.no_ads_icon),
+                    contentDescription = if (isPremium) "Remove Premium" else "Buy Premium"
                 )
             }
-            Spacer(modifier = Modifier.weight(1f))
-            Icon(
-                painter = painterResource(id = R.drawable.ic_right_arrow),
-                contentDescription = "",
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
-        }
-    }
+        },
+        modifier = modifier
+    )
 }

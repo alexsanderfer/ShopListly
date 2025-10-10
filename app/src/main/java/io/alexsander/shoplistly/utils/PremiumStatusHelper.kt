@@ -1,5 +1,10 @@
-package io.alexsander.shoplistly.utils
+/*
+ * Copyright (c) 2025. Created by Alexsander at 10/10. All rights reserved.
+ * GitHub: https://github.com/alexsanderfer/
+ * Portfolio: https://alexsanderfer.netlify.app/
+ */
 
+package io.alexsander.shoplistly.utils
 
 import android.content.Context
 import android.widget.Toast
@@ -9,7 +14,7 @@ object PremiumStatusHelper {
     fun showPremiumPurchaseToast(context: Context) {
         Toast.makeText(
             context,
-            "🎉 Premium ativado! Anúncios removidos.",
+            "✅ Premium ativado! Anúncios removidos.",
             Toast.LENGTH_SHORT
         ).show()
     }
@@ -17,8 +22,9 @@ object PremiumStatusHelper {
     fun showPremiumRemovedToast(context: Context) {
         Toast.makeText(
             context,
-            "Premium removido. Anúncios voltaram.",
+            "❌ Premium removido. Anúncios ativados.",
             Toast.LENGTH_SHORT
         ).show()
     }
+
 }

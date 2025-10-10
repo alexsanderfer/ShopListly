@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/9. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/10. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -15,6 +15,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import io.alexsander.shoplistly.ui.main.MainScreen
+import io.alexsander.shoplistly.ui.screens.AddCategoryScreen
+import io.alexsander.shoplistly.ui.screens.NewListScreen
 
 @ExperimentalMaterial3Api
 @ExperimentalLayoutApi
@@ -35,50 +37,25 @@ fun AppNavigation(
             MainScreen(rootNavController = navController)
         }
 
-        /*composable<Routes.Home> {
-            HomeScreen(
-                modifier = modifier,
-                viewModel = hiltViewModel(),
-                navController = navController,
-                shoppingListViewModel = hiltViewModel(),
-                isAdLoaded = isAdLoaded,
-                isPremium = isPremium,
-                premiumViewModel = premiumViewModel,
-                navigateToNewList = { navController.navigate(Routes.NewList) },
-            )
-        }
 
-        composable<Destination.Categories> {
-            CategoriesScreen(
-                navController = navController,
-                onCategorySelected = { selectedCategory ->
-                    navController.previousBackStackEntry?.savedStateHandle?.set(
-                        "selected_category",
-                        selectedCategory
-                    )
-                    navController.navigateUp()
-                },
-                isAdLoaded = isAdLoaded,
-                selectedCategory = navController.previousBackStackEntry
-                    ?.savedStateHandle
-                    ?.get<String>("selected_category") ?: "",
-                isPremium = isPremium,
-                premiumViewModel = premiumViewModel,
-            )
-        }
-
-        composable<Destination.Settings> {
-            SettingsScreen(
-                modifier = modifier,
-                navController = navController,
-            )
-        }
-
-        composable<Destination.NewList> {
+        composable<NewListRoute> {
             NewListScreen(navController = navController)
         }
 
-        composable<Destination.ListDetails> { backStackEntry ->
+        composable<AddCategoryRoute> {
+            AddCategoryScreen(
+                navController = navController,
+                onCategoryAdded = { categoryName ->
+                    navController.previousBackStackEntry?.savedStateHandle?.set(
+                        "selected_category",
+                        categoryName
+                    )
+                    navController.popBackStack()
+                },
+            )
+        }
+
+        /*composable<Destination.ListDetails> { backStackEntry ->
             val args = backStackEntry.toRoute<Destination.ListDetails>()
             ListDetailsScreen(
                 listId = args.listId,
@@ -109,20 +86,6 @@ fun AppNavigation(
                     ?.savedStateHandle
                     ?.get<String>("selected_category") ?: "",
             )
-        }
-
-        composable<Destination.AddCategory> {
-            AddCategoryScreen(
-                navController = navController,
-                onCategoryAdded = { categoryName ->
-                    navController.previousBackStackEntry?.savedStateHandle?.set(
-                        "selected_category",
-                        categoryName
-                    )
-                    navController.popBackStack()
-                },
-
-                )
         }
 
         composable<Destination.EditCategory> { backStackEntry ->
@@ -162,7 +125,7 @@ fun AppNavigation(
             UnitSelectionScreen(
                 navController = navController,
             )
-        }*/
+        } */
 
 
     }

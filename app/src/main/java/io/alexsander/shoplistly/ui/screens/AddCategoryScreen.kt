@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/9. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/10. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
@@ -71,7 +72,6 @@ import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.data.model.Category
-import io.alexsander.shoplistly.navigation.CategoriesRoute
 import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
 import kotlinx.coroutines.launch
 import kotlin.random.Random
@@ -147,14 +147,35 @@ fun AddCategoryScreen(
         scope.launch {
             try {
                 action()
+
                 interstitialAd?.let { ad ->
-                    ad.show(context as Activity)
+                    // Se temos anúncio, mostramos e navegamos no callback
                     ad.fullScreenContentCallback = object : FullScreenContentCallback() {
                         override fun onAdDismissedFullScreenContent() {
-                            navController.navigate(CategoriesRoute)
+                            Log.d(AddCategoryScreen.TAG, "Ad dismissed, navigating to categories")
+                            interstitialAd = null
+                            navController.popBackStack()
+                        }
+
+                        override fun onAdFailedToShowFullScreenContent(p0: AdError) {
+                            Log.d(
+                                AddCategoryScreen.TAG,
+                                "Ad failed to show, navigating to categories"
+                            )
+                            interstitialAd = null
+                            navController.popBackStack()
+                        }
+
+                        override fun onAdShowedFullScreenContent() {
+                            interstitialAd = null
                         }
                     }
-                } ?: navController.navigate(CategoriesRoute)
+                    ad.show(context as Activity)
+                } ?: run {
+                    // Se não temos anúncio, navegamos imediatamente
+                    Log.d(AddCategoryScreen.TAG, "No ad available, navigating immediately")
+                    navController.popBackStack()
+                }
             } catch (e: Exception) {
                 Toast.makeText(
                     context,
@@ -286,12 +307,12 @@ fun AddCategoryScreen(
                                         isCustom = true
                                     )
                                     viewModel.addCategory(newCategory)
-                                    //onCategoryAdded(newCategory.name)
                                     Toast.makeText(
                                         context,
                                         "Categoria adicionada com sucesso",
                                         Toast.LENGTH_SHORT
                                     ).show()
+                                    Log.d(AddCategoryScreen.TAG, "Category added successfully")
                                 } else {
                                     val updatedCategory = category!!.copy(
                                         name = categoryName,
@@ -305,6 +326,7 @@ fun AddCategoryScreen(
                                         "Categoria atualizada com sucesso",
                                         Toast.LENGTH_SHORT
                                     ).show()
+                                    Log.d(AddCategoryScreen.TAG, "Category updated successfully")
                                 }
                             }
                         }

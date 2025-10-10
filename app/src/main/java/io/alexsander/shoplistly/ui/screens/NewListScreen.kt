@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/1. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/10. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -88,7 +88,6 @@ object NewListScreen {
 fun NewListScreen(
     viewModel: ShoppingListViewModel = hiltViewModel(),
     navController: NavController,
-    onBack: () -> Unit,
 ) {
     val context = LocalContext.current
     MobileAds.initialize(context)
@@ -152,7 +151,9 @@ fun NewListScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { onBack() }) {
+                    IconButton(onClick = {
+                        navController.popBackStack()
+                    }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
@@ -198,10 +199,10 @@ fun NewListScreen(
                                     ad.fullScreenContentCallback =
                                         object : FullScreenContentCallback() {
                                             override fun onAdDismissedFullScreenContent() {
-                                                onBack()
+                                                navController.popBackStack()
                                             }
                                         }
-                                } ?: onBack()
+                                } ?: navController.popBackStack()
                             }
                         }
                     ),
@@ -289,10 +290,10 @@ fun NewListScreen(
                             ad.fullScreenContentCallback =
                                 object : FullScreenContentCallback() {
                                     override fun onAdDismissedFullScreenContent() {
-                                        onBack()
+                                        navController.popBackStack()
                                     }
                                 }
-                        } ?: onBack()
+                        } ?: navController.popBackStack()
                     }
                 },
                 enabled = enable,

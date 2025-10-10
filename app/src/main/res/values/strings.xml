@@ -1,5 +1,5 @@
 <!--
-  ~ Copyright (c) 2025. Created by Alexsander at 8/22. All rights reserved.
+  ~ Copyright (c) 2025. Created by Alexsander at 10/10. All rights reserved.
   ~ GitHub: https://github.com/alexsanderfer/
   ~ Portfolio: https://alexsanderfer.netlify.app/
   -->
@@ -179,7 +179,7 @@
     <string name="currency_selection">Select the currency</string>
     <string name="currency">Currency</string>
     <string name="more_currencies_soon">More currencies soon</string>
-    <string name="system_language">Automatic (System Language)</string>
+    <string name="system_language">Automatic</string>
     <string name="preferences">Preferences</string>
     <string name="default_unit">Unidade padrão</string>
 
