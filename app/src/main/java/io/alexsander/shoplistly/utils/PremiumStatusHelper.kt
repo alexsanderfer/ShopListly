@@ -14,7 +14,7 @@ object PremiumStatusHelper {
     fun showPremiumPurchaseToast(context: Context) {
         Toast.makeText(
             context,
-            "✅ Premium ativado! Anúncios removidos.",
+            "✅ Compra efetuada com sucesso. Anúncios desativados.",
             Toast.LENGTH_SHORT
         ).show()
     }

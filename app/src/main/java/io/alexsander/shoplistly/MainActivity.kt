@@ -108,7 +108,6 @@ class MainActivity : ComponentActivity() {
                 onDispose {}
             }
 
-            // Inicializa Mobile Ads
             LaunchedEffect(Unit) {
                 MobileAds.initialize(context) { initStatus ->
                     Log.d(TAG, "Mobile Ads initialized: ${initStatus.adapterStatusMap}")
@@ -123,7 +122,6 @@ class MainActivity : ComponentActivity() {
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
                 val currentIsPremium by rememberUpdatedState(isPremium)
 
-                // Controla quando mostrar o banner ad baseado na rota E status premium
                 LaunchedEffect(navBackStackEntry, isPremium) {
                     val currentDestination = navBackStackEntry?.destination
                     val shouldShowBanner = !isPremium
@@ -134,13 +132,11 @@ class MainActivity : ComponentActivity() {
                     )
                     adViewModel.setShowBannerAd(shouldShowBanner)
 
-                    // Se virou premium, garante que o ad está escondido
                     if (isPremium) {
                         adViewModel.setAdLoaded(false)
                         Log.d(TAG, "Premium ativado - banner ad removido")
                     }
 
-                    // Mostra interstitial ao voltar para Home (apenas se não for premium)
                     if (!currentIsPremium && currentDestination?.hasRoute(HomeRoute::class) == true) {
                         AdUtils.showIfAvailable(this@MainActivity) {
                             Log.d(TAG, "Interstitial exibido ao retornar ao Home")
@@ -149,7 +145,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 val bannerHeight = 60.dp
-                val bottomNavHeight = 85.dp
+                val bottomNavHeight = 90.dp
                 val shouldShowBanner = showBannerAd && !isPremium
 
                 Scaffold(
@@ -159,15 +155,8 @@ class MainActivity : ComponentActivity() {
                         AppNavigation(
                             modifier = Modifier
                                 .padding(innerPadding)
-                                .padding(
-                                    bottom = if (shouldShowBanner && isAdLoaded)
-                                        bannerHeight + bottomNavHeight
-                                    else
-                                        0.dp
-                                )
                         )
 
-                        // Banner Ad sempre presente quando não é premium
                         if (shouldShowBanner) {
                             BannerAdView(
                                 modifier = Modifier
