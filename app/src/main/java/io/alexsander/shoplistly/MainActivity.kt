@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/10. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/13. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -145,7 +145,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 val bannerHeight = 60.dp
-                val bottomNavHeight = 90.dp
+                val bottomNavHeight = 99.dp
                 val shouldShowBanner = showBannerAd && !isPremium
 
                 Scaffold(

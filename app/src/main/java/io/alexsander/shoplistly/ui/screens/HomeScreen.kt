@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/10. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/13. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -173,7 +173,7 @@ fun HomeFloatingActionButton(
         contentColor = MaterialTheme.colorScheme.onPrimary,
         elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
         modifier = modifier.padding(
-            bottom = if (!isPremium && !isAdLoaded) 80.dp else 80.dp
+            bottom = if (!isPremium && !isAdLoaded) 50.dp else 0.dp
         )
     ) {
         Row(
