@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/9. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/17. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -72,7 +72,6 @@ fun ListDetailsScreen(
     listId: Int,
     navController: NavController,
     viewModel: ShoppingListViewModel = hiltViewModel(),
-    isAdLoaded: Boolean,
     onBack: () -> Unit = { navController.navigateUp() }
 ) {
 
@@ -184,7 +183,7 @@ fun ListDetailsScreen(
                 elevation = FloatingActionButtonDefaults.elevation(
                     defaultElevation = 6.dp
                 ),
-                modifier = Modifier.padding(bottom = if (isAdLoaded) 80.dp else 80.dp)
+                modifier = Modifier.padding(bottom = 80.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

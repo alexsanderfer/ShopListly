@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/10. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/17. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -14,9 +14,17 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import io.alexsander.shoplistly.ui.main.MainScreen
 import io.alexsander.shoplistly.ui.screens.AddCategoryScreen
+import io.alexsander.shoplistly.ui.screens.CurrencySelectionScreen
+import io.alexsander.shoplistly.ui.screens.ItemEditorScreen
+import io.alexsander.shoplistly.ui.screens.LanguageSelectionScreen
+import io.alexsander.shoplistly.ui.screens.ListDetailsScreen
 import io.alexsander.shoplistly.ui.screens.NewListScreen
+import io.alexsander.shoplistly.ui.screens.SelectCategoryScreen
+import io.alexsander.shoplistly.ui.screens.ThemeScreen
+import io.alexsander.shoplistly.ui.screens.UnitSelectionScreen
 
 @ExperimentalMaterial3Api
 @ExperimentalLayoutApi
@@ -55,24 +63,23 @@ fun AppNavigation(
             )
         }
 
-        /*composable<Destination.ListDetails> { backStackEntry ->
-            val args = backStackEntry.toRoute<Destination.ListDetails>()
+        composable<ListDetailsRoute> { backStackEntry ->
+            val args = backStackEntry.toRoute<ListDetailsRoute>()
             ListDetailsScreen(
                 listId = args.listId,
                 navController = navController,
-                isAdLoaded = isAdLoaded,
             )
         }
 
-        composable<Destination.AddItem> { backStackEntry ->
-            val args = backStackEntry.toRoute<Destination.AddItem>()
+        composable<AddItemRoute> { backStackEntry ->
+            val args = backStackEntry.toRoute<AddItemRoute>()
             ItemEditorScreen(
                 listId = args.listId,
                 navController = navController,
             )
         }
 
-        composable<Destination.SelectCategory> { backStackEntry ->
+        composable<SelectCategoryRoute> { backStackEntry ->
             SelectCategoryScreen(
                 navController = navController,
                 onCategorySelected = { selectedCategory ->
@@ -88,8 +95,8 @@ fun AppNavigation(
             )
         }
 
-        composable<Destination.EditCategory> { backStackEntry ->
-            val args = backStackEntry.toRoute<Destination.EditCategory>()
+        composable<EditCategoryRoute> { backStackEntry ->
+            val args = backStackEntry.toRoute<EditCategoryRoute>()
             AddCategoryScreen(
                 navController = navController,
                 categoryId = args.categoryId,
@@ -103,29 +110,29 @@ fun AppNavigation(
             )
         }
 
-        composable<Destination.ThemeSelectionScreen> {
+        composable<ThemeSelectionScreenRoute> {
             ThemeScreen(
                 navController = navController,
             )
         }
 
-        composable<Destination.LanguageSelectionScreen> {
+        composable<LanguageSelectionScreenRoute> {
             LanguageSelectionScreen(
                 navController = navController,
             )
         }
 
-        composable<Destination.CurrencySelectionScreen> {
+        composable<CurrencySelectionScreenRoute> {
             CurrencySelectionScreen(
                 navController = navController,
             )
         }
 
-        composable<Destination.UnitSelectionScreen> {
+        composable<UnitSelectionScreenRoute> {
             UnitSelectionScreen(
                 navController = navController,
             )
-        } */
+        }
 
 
     }
