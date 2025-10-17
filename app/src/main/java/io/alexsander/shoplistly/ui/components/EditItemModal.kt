@@ -49,13 +49,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import io.alexsander.shoplistly.R
-import io.alexsander.shoplistly.data.model.Category
 import io.alexsander.shoplistly.data.model.ShoppingItem
 import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
 
@@ -74,7 +72,6 @@ fun EditItemModal(
     var editedUnit by remember { mutableStateOf(item.unit) }
     var editedNotes by remember { mutableStateOf(item.notes) }
     var editedPrice by remember { mutableStateOf(item.estimatedPrice?.toString() ?: "") }
-    var selectedCategory by remember { mutableStateOf<Category?>(null) }
 
     val categories by viewModel.categories.collectAsState()
     var openCategoriesModal by remember { mutableStateOf(false) }
@@ -82,7 +79,11 @@ fun EditItemModal(
     val scrollState = rememberScrollState()
     // A variável 'configuration' e 'maxHeight' foram removidas daqui.
 
-    LaunchedEffect(item) {
+    var selectedCategory by remember(item.categoryId, categories) {
+        mutableStateOf(categories.find { it.id == item.categoryId })
+    }
+
+    LaunchedEffect(item, categories) {
         editedName = item.name
         editedQuantity = item.quantity
         editedUnit = item.unit
@@ -125,7 +126,6 @@ fun EditItemModal(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Categoria
                 TextButton(
                     onClick = { openCategoriesModal = true },
                     modifier = Modifier.fillMaxWidth()
@@ -134,11 +134,20 @@ fun EditItemModal(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(
-                            imageVector = (selectedCategory?.icon
-                                ?: Icons.AutoMirrored.Filled.MenuBook) as ImageVector,
-                            contentDescription = "Categories"
-                        )
+                        if (selectedCategory != null && selectedCategory!!.icon.isNotEmpty()) {
+
+                            Text(
+                                text = selectedCategory!!.icon,
+                                style = MaterialTheme.typography.headlineSmall,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                                contentDescription = "Categories"
+                            )
+                        }
+
                         Spacer(modifier = Modifier.width(18.dp))
 
                         Text(
@@ -156,6 +165,7 @@ fun EditItemModal(
                             contentDescription = "Select"
                         )
                     }
+
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
