@@ -95,6 +95,7 @@ import io.alexsander.shoplistly.data.model.ShoppingItem
 import io.alexsander.shoplistly.navigation.SelectCategoryRoute
 import io.alexsander.shoplistly.ui.components.ImageSourceModal
 import io.alexsander.shoplistly.ui.components.UnitSelector
+import io.alexsander.shoplistly.utils.UserPreferences
 import io.alexsander.shoplistly.viewmodel.SaveItemUiState
 import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
 import kotlinx.coroutines.launch
@@ -112,6 +113,7 @@ fun ItemEditorScreen(
 ) {
     val context = LocalContext.current
     var isLoading by remember { mutableStateOf(false) }
+    val userPreferences = UserPreferences(context)
     val scope = rememberCoroutineScope()
     val scaffoldState = rememberBottomSheetScaffoldState()
     val saveState by viewModel.saveState.collectAsState()
@@ -139,15 +141,12 @@ fun ItemEditorScreen(
     )
 
     val categories by viewModel.categories.collectAsState(initial = emptyList())
-    val currencyFormat = NumberFormat.getCurrencyInstance()
 
     // Para a imagem, você pode salvar a URI como String
     var savedImageUriString by rememberSaveable { mutableStateOf<String?>(null) }
 
     MeasurementUnit.entries.toTypedArray()
-    // selectedUnit também precisa ser preservado
     var selectedUnit by rememberSaveable { mutableStateOf(MeasurementUnit.UNIT) }
-
     val tempImageUri = remember { mutableStateOf<Uri?>(null) }
 
     // Função para calcular o total
@@ -156,6 +155,25 @@ fun ItemEditorScreen(
         return itemQtd * price
     }
 
+    val currentCurrency by userPreferences.getCurrencyPreference()
+        .collectAsState(initial = "system")
+
+    val currencyFormat = remember(currentCurrency) {
+        when (currentCurrency) {
+            "BRL" -> NumberFormat.getCurrencyInstance(java.util.Locale("pt", "BR"))
+            "USD" -> NumberFormat.getCurrencyInstance(java.util.Locale.US)
+            "EUR" -> NumberFormat.getCurrencyInstance(java.util.Locale.GERMANY)
+            else -> NumberFormat.getCurrencyInstance() // Sistema padrão
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (itemId == null) {
+            userPreferences.getMeasurementUnit().collect { unit ->
+                selectedUnit = unit
+            }
+        }
+    }
 
     LaunchedEffect(savedImageUriString) {
         savedImageUriString?.let {
@@ -636,7 +654,7 @@ fun ItemEditorScreen(
                 OutlinedTextField(
                     value = itemPrice,
                     onValueChange = { newValue ->
-                        if (newValue.matches(Regex("^\\d*\\.?\\d{0,2}\$"))) {
+                        if (newValue.matches(Regex("^\\d*\\.?\\d{0,2}\$")) || newValue.isEmpty()) {
                             itemPrice = newValue
                         }
                     },
@@ -656,10 +674,8 @@ fun ItemEditorScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     },
-                    trailingIcon = {
-                    },
                     keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number
+                        keyboardType = KeyboardType.Decimal
                     ),
                     shape = MaterialTheme.shapes.large,
                     colors = OutlinedTextFieldDefaults.colors(

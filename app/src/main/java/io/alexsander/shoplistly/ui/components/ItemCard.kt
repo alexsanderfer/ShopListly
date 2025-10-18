@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2025. Created by Alexsander at 10/18. All rights reserved.
+ * GitHub: https://github.com/alexsanderfer/
+ * Portfolio: https://alexsanderfer.netlify.app/
+ */
+
 package io.alexsander.shoplistly.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
@@ -13,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -29,7 +34,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,6 +52,7 @@ import androidx.core.net.toUri
 import coil3.compose.AsyncImage
 import io.alexsander.shoplistly.data.model.Category
 import io.alexsander.shoplistly.data.model.ShoppingItem
+import java.text.NumberFormat
 
 @Composable
 fun ItemCard(
@@ -60,8 +65,14 @@ fun ItemCard(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val categoryColor = category?.color?.let {
-        try { Color(it.toColorInt()) } catch (e: Exception) { null }
+        try {
+            Color(it.toColorInt())
+        } catch (e: Exception) {
+            null
+        }
     } ?: MaterialTheme.colorScheme.surfaceVariant
+
+    val currencyFormat = NumberFormat.getCurrencyInstance()
 
     if (showPrice) {
         expanded = true
@@ -205,7 +216,7 @@ fun ItemCard(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                "$${"%.2f".format(item.estimatedPrice)}",
+                                "${currencyFormat.currency?.symbol} ${"%.2f".format(item.estimatedPrice)}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )

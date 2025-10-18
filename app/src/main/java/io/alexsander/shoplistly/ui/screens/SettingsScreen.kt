@@ -385,7 +385,7 @@ fun PreferencesOptionsUI(
             onClick = onUnitClick
         )
         SettingsItemWithSelection(
-            icon = R.drawable.ic_premium,
+            icon = R.drawable.ic_currency,
             mainText = "Moeda",
             currentSelection = currentCurrency,
             onClick = onCurrencyClick
