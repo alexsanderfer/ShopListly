@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/10. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/18. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -10,10 +10,12 @@ import android.content.SharedPreferences
 import android.util.Log
 import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -39,30 +41,48 @@ class PremiumViewModel @Inject constructor(
         return status
     }
 
+    /**
+     * Atualiza o status premium e persiste no SharedPreferences
+     * Esta função garante que o estado seja atualizado IMEDIATAMENTE
+     */
     fun setPremiumStatus(isPremium: Boolean) {
-        Log.d(TAG, "Setting premium status to: $isPremium")
-        sharedPreferences.edit {
-            putBoolean(PREMIUM_KEY, isPremium)
-            apply()
+        viewModelScope.launch {
+            Log.d(TAG, "setPremiumStatus called - Setting to: $isPremium")
+
+            // Salva no SharedPreferences com commit() para ser síncrono
+            sharedPreferences.edit(commit = true) {
+                putBoolean(PREMIUM_KEY, isPremium)
+            }
+
+            // Atualiza o StateFlow IMEDIATAMENTE
+            _isPremium.value = isPremium
+
+            Log.d(TAG, "Premium status updated successfully - Current value: ${_isPremium.value}")
         }
-        _isPremium.value = isPremium
-        Log.d(TAG, "Premium status updated - new value: ${_isPremium.value}")
     }
 
+    /**
+     * Simula a compra do premium
+     */
     fun purchasePremium() {
-        Log.d(TAG, "Purchase premium called")
-        // Aqui você implementaria a lógica de compra real
-        // Por enquanto, vamos apenas simular a compra
+        Log.d(TAG, "purchasePremium called - Ativando premium")
         setPremiumStatus(true)
     }
 
+    /**
+     * Remove o status premium (para testes)
+     */
     fun removePremium() {
-        Log.d(TAG, "Remove premium called")
-        // Para fins de teste - remover premium
+        Log.d(TAG, "removePremium called - Desativando premium")
         setPremiumStatus(false)
     }
 
+    /**
+     * Verifica se o usuário é premium
+     */
     fun isPremiumUser(): Boolean {
-        return _isPremium.value
+        val result = _isPremium.value
+        Log.d(TAG, "isPremiumUser checked - Result: $result")
+        return result
     }
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/10. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/18. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -89,7 +89,7 @@ fun SettingsScreen(
         currentTheme = getThemeDisplayName(currentTheme),
         currentLanguage = getLanguageDisplayName(currentLanguage),
         currentCurrency = getCurrencyDisplayName(currentCurrency),
-        currentUnit = currentUnit.getDisplayName()
+        currentUnit = currentUnit.getDisplayName(),
     )
 }
 
@@ -102,7 +102,7 @@ fun SettingsScreenContent(
     currentTheme: String,
     currentLanguage: String,
     currentCurrency: String,
-    currentUnit: String
+    currentUnit: String,
 ) {
 
     LazyColumn(
@@ -117,7 +117,11 @@ fun SettingsScreenContent(
                     navController.navigate(ThemeSelectionScreenRoute)
                 },
                 onLanguageClick = {
-                    navController.navigate(LanguageSelectionScreenRoute)
+                    navController.navigate(LanguageSelectionScreenRoute) {
+                        popUpTo(LanguageSelectionScreenRoute) {
+                            inclusive = true
+                        }
+                    }
                 }
             )
         }
@@ -213,9 +217,9 @@ fun getThemeDisplayName(themeCode: String): String {
 @Composable
 fun getLanguageDisplayName(languageCode: String): String {
     return when (languageCode) {
-        "pt" -> "Português (BR)"
+        "pt-BR", "pt" -> "Português (BR)"
         "en" -> "English (US)"
-        "es" -> "Español"
+        "es-ES", "es" -> "Español"
         "system" -> stringResource(R.string.system_language)
         else -> stringResource(R.string.system_language)
     }

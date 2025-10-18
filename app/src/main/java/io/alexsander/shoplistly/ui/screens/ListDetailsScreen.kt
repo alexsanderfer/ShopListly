@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/17. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/18. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -24,12 +24,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,7 +47,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -71,6 +71,8 @@ import io.alexsander.shoplistly.viewmodel.ShoppingListViewModel
 fun ListDetailsScreen(
     listId: Int,
     navController: NavController,
+    isPremium: Boolean = false,
+    isAdLoaded: Boolean = false,
     viewModel: ShoppingListViewModel = hiltViewModel(),
     onBack: () -> Unit = { navController.navigateUp() }
 ) {
@@ -109,6 +111,13 @@ fun ListDetailsScreen(
         allItems.filter { it.isChecked }
     }
 
+    // Calcula o padding do FAB baseado no estado dos ads
+    val fabBottomPadding = when {
+        isPremium -> 0.dp // Sem ads, sem padding extra
+        isAdLoaded -> 60.dp // Com ads carregados, precisa de espaço para o banner
+        else -> 0.dp // Sem ads carregados ainda, sem padding extra
+    }
+
     Scaffold(
         topBar = {
             if (showSearchBar) {
@@ -145,15 +154,14 @@ fun ListDetailsScreen(
                         IconButton(
                             onClick = {
                                 showEditListModal = true
-                                //Toast.makeText(context, "Edit pressed", Toast.LENGTH_SHORT).show()
                             },
                             colors = IconButtonDefaults.iconButtonColors(
                                 contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Edit,
-                                contentDescription = "More options"
+                                painter = painterResource(id = R.drawable.ic_edit_2),
+                                contentDescription = "More options",
                             )
                         }
 
@@ -164,8 +172,9 @@ fun ListDetailsScreen(
                             )
                         ) {
                             Icon(
-                                imageVector = Icons.Default.MoreVert,
-                                contentDescription = "More options"
+                                painter = painterResource(R.drawable.ic_more_2),
+                                contentDescription = "More options",
+                                modifier = Modifier.rotate(90f)
                             )
                         }
                     },
@@ -176,14 +185,14 @@ fun ListDetailsScreen(
             }
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
+            FloatingActionButton(
                 onClick = { navController.navigate(AddItemRoute(listId)) },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 elevation = FloatingActionButtonDefaults.elevation(
                     defaultElevation = 6.dp
                 ),
-                modifier = Modifier.padding(bottom = 80.dp)
+                modifier = Modifier.padding(bottom = fabBottomPadding)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -204,7 +213,7 @@ fun ListDetailsScreen(
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.surface)
         ) {
-            // Progress Header (mantido igual)
+            // Progress Header
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -242,7 +251,7 @@ fun ListDetailsScreen(
                 )
             }
 
-            // Items List (usando filteredItems em vez de items)
+            // Items List
             if (filteredItems.isEmpty()) {
                 Column(
                     modifier = Modifier
@@ -280,11 +289,13 @@ fun ListDetailsScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(horizontal = 8.dp),
-                    contentPadding = PaddingValues(vertical = 8.dp)
+                    contentPadding = PaddingValues(
+                        top = 8.dp,
+                        bottom = if (!isPremium && isAdLoaded) 68.dp else 8.dp
+                    )
                 ) {
                     // Itens não completos
                     items(filteredItems.filter { !it.isChecked }) { item ->
-                        // Obtenha a categoria do item (assumindo que você tem acesso às categorias)
                         val itemCategory = categories.firstOrNull { it.id == item.categoryId }
 
                         ItemCard(
@@ -304,7 +315,7 @@ fun ListDetailsScreen(
                         )
                     }
 
-                    // Seção de itens completos (se houver)
+                    // Seção de itens completos
                     if (completedItems.isNotEmpty()) {
                         item {
                             Row(
@@ -355,9 +366,7 @@ fun ListDetailsScreen(
                         }
                     }
                 }
-
             }
-
         }
     }
 
@@ -374,20 +383,16 @@ fun ListDetailsScreen(
             },
             onMarkAllClick = {
                 showOptionsMenu = false
-                // viewModel.markAllItems(listId, true)
             },
             onUnmarkAllClick = {
                 showOptionsMenu = false
-                // viewModel.markAllItems(listId, false)
             },
             onDeleteCheckedClick = {
                 showOptionsMenu = false
-                // viewModel.deleteCheckedItems(listId)
             },
             onDismissRequest = { showOptionsMenu = false }
         )
     }
-
 
     // ModalBottomSheet para opções de ordenação
     if (showSortOptions) {
@@ -427,7 +432,6 @@ fun ListDetailsScreen(
             }
         )
     }
-
 }
 
 private fun calculateListProgress(items: List<ShoppingItem>): Float {

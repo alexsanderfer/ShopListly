@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/10. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/18. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -81,21 +81,18 @@ sealed class BottomNavItem(
 @Composable
 fun MainScreen(
     rootNavController: NavHostController,
+    premiumViewModel: PremiumViewModel,
+    adViewModel: AdViewModel,
     modifier: Modifier = Modifier
 ) {
     val navController = rememberNavController()
 
-    // ViewModels compartilhados entre todas as telas do MainScreen
-    val premiumViewModel: PremiumViewModel = hiltViewModel()
-    val adViewModel: AdViewModel = hiltViewModel()
-
-    // Estados observáveis
+    // Estados observáveis da MESMA instância que o MainActivity usa
     val isPremium by premiumViewModel.isPremium.collectAsState()
     val isAdLoaded by adViewModel.isAdLoaded.collectAsState()
     val showBannerAd by adViewModel.showBannerAd.collectAsState()
 
     var isSortedAlphabetically by remember { mutableStateOf(true) }
-
 
     val items = listOf(
         BottomNavItem.Home,
@@ -109,7 +106,6 @@ fun MainScreen(
 
     Scaffold(
         topBar = {
-            // Mostra TopBar apenas na Home (adicione outras condições se necessário)
             when {
                 currentRoute?.hasRoute(HomeRoute::class) == true -> {
                     HomeTopBar(
@@ -164,7 +160,6 @@ fun MainScreen(
         },
         floatingActionButton = {
             when {
-                // Show floating action button only on Home
                 currentRoute?.hasRoute(HomeRoute::class) == true -> {
                     HomeFloatingActionButton(
                         isPremium = isPremium,
@@ -174,7 +169,7 @@ fun MainScreen(
                         }
                     )
                 }
-                // Show floating action button only on Categories
+
                 currentRoute?.hasRoute(CategoriesRoute::class) == true -> {
                     CategoriesFloatingActionButton(
                         isPremium = isPremium,
@@ -184,8 +179,6 @@ fun MainScreen(
                         }
                     )
                 }
-
-
             }
         },
         modifier = modifier
@@ -197,7 +190,6 @@ fun MainScreen(
             modifier = Modifier.padding(innerPadding)
         ) {
             composable<HomeRoute> {
-                // ViewModels específicos da tela
                 val shoppingViewModel: ShoppingViewModel = hiltViewModel()
                 val shoppingListViewModel: ShoppingListViewModel = hiltViewModel()
 
@@ -220,7 +212,7 @@ fun MainScreen(
 
             composable<CategoriesRoute> {
                 CategoriesScreen(
-                    navController = navController,
+                    navController = rootNavController,
                     onCategorySelected = { selectedCategory ->
                         navController.previousBackStackEntry?.savedStateHandle?.set(
                             "selected_category",
@@ -244,7 +236,7 @@ fun MainScreen(
             composable<SettingsRoute> {
                 SettingsScreen(
                     modifier = Modifier,
-                    navController = navController
+                    navController = rootNavController
                 )
             }
         }

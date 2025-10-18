@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/9. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/18. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -43,8 +43,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -68,6 +68,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -108,7 +109,6 @@ fun ItemEditorScreen(
     listId: Int,
     itemId: Int? = null,
     viewModel: ShoppingViewModel = hiltViewModel(),
-    onBack: () -> Unit = { navController.navigateUp() }
 ) {
     val context = LocalContext.current
     var isLoading by remember { mutableStateOf(false) }
@@ -117,10 +117,10 @@ fun ItemEditorScreen(
     val saveState by viewModel.saveState.collectAsState()
 
     // Estados (mantidos os mesmos)
-    var itemName by remember { mutableStateOf("") }
-    var itemCategory by remember { mutableStateOf("") }
-    var itemQtd by remember { mutableIntStateOf(1) }
-    var itemQtdText by remember {
+    var itemName by rememberSaveable { mutableStateOf("") }
+    var itemCategory by rememberSaveable { mutableStateOf("") }
+    var itemQtd by rememberSaveable { mutableIntStateOf(1) }
+    var itemQtdText by rememberSaveable(stateSaver = TextFieldValue.Saver) {
         mutableStateOf(
             TextFieldValue(
                 text = itemQtd.toString(),
@@ -129,21 +129,24 @@ fun ItemEditorScreen(
         )
     }
 
-    var itemPrice by remember { mutableStateOf("0.00") }
-    var itemNotes by remember { mutableStateOf("") }
-    var openBottomSheet by remember { mutableStateOf(false) }
-    var showImageSourceModal by remember { mutableStateOf(false) }
+    var itemPrice by rememberSaveable { mutableStateOf("0.00") }
+    var itemNotes by rememberSaveable { mutableStateOf("") }
+    var openBottomSheet by rememberSaveable { mutableStateOf(false) }
+    var showImageSourceModal by rememberSaveable { mutableStateOf(false) }
 
     val bottomSheetState = rememberModalBottomSheetState(
         skipPartiallyExpanded = true
     )
 
     val categories by viewModel.categories.collectAsState(initial = emptyList())
-
     val currencyFormat = NumberFormat.getCurrencyInstance()
 
+    // Para a imagem, você pode salvar a URI como String
+    var savedImageUriString by rememberSaveable { mutableStateOf<String?>(null) }
+
     MeasurementUnit.entries.toTypedArray()
-    var selectedUnit by remember { mutableStateOf(MeasurementUnit.UNIT) }
+    // selectedUnit também precisa ser preservado
+    var selectedUnit by rememberSaveable { mutableStateOf(MeasurementUnit.UNIT) }
 
     val tempImageUri = remember { mutableStateOf<Uri?>(null) }
 
@@ -153,16 +156,32 @@ fun ItemEditorScreen(
         return itemQtd * price
     }
 
-    // Launcher para tirar foto e salvar na URI
+
+    LaunchedEffect(savedImageUriString) {
+        savedImageUriString?.let {
+            viewModel.itemImageUri = Uri.parse(it)
+        }
+    }
+
     val takePictureLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture()
     ) { success: Boolean ->
         if (success) {
             tempImageUri.value?.let {
                 viewModel.itemImageUri = it
+                savedImageUriString = it.toString() // Salva como String
             }
         } else {
             Toast.makeText(context, "Falha ao capturar imagem", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    val galleryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        uri?.let {
+            viewModel.itemImageUri = it
+            savedImageUriString = it.toString() // Salva como String
         }
     }
 
@@ -192,14 +211,6 @@ fun ItemEditorScreen(
             }
         } else {
             Toast.makeText(context, "Permissão de câmera negada", Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    val galleryLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
-    ) { uri: Uri? ->
-        uri?.let {
-            viewModel.itemImageUri = it
         }
     }
 
@@ -235,7 +246,6 @@ fun ItemEditorScreen(
             }
         }
     }
-
 
     LaunchedEffect(itemQtd) {
         val newText = itemQtd.toString()
@@ -331,12 +341,12 @@ fun ItemEditorScreen(
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
+            FloatingActionButton(
                 onClick = {
                     if (itemName.isBlank()) {
                         Toast.makeText(context, "Item name cannot be empty", Toast.LENGTH_SHORT)
                             .show()
-                        return@ExtendedFloatingActionButton
+                        return@FloatingActionButton
                     }
 
                     val price = itemPrice.toDoubleOrNull() ?: 0.0
@@ -367,16 +377,11 @@ fun ItemEditorScreen(
                 elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
                 modifier = Modifier.padding(bottom = 16.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        Icons.Default.Check,
-                        contentDescription = null,
-                        modifier = Modifier.size(36.dp)
-                    )
-                }
+                Icon(
+                    Icons.Default.Check,
+                    contentDescription = null,
+                    modifier = Modifier.size(36.dp)
+                )
             }
         }
     ) { padding ->

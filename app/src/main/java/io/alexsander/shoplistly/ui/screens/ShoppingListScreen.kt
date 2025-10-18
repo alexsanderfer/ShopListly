@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/9. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/18. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -255,7 +255,6 @@ fun ShoppingListScreen(
                                 },
                                 onCopyClick = { toCopy ->
                                     viewModel.duplicateList(toCopy)
-
                                 }
                             )
                         }

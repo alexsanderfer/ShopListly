@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/13. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/18. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -92,8 +92,6 @@ class MainActivity : ComponentActivity() {
 
             val isDarkTheme by themeViewModel.isDarkTheme.collectAsStateWithLifecycle()
             val isPremium by premiumViewModel.isPremium.collectAsState()
-            val showBannerAd by adViewModel.showBannerAd.collectAsState()
-            val isAdLoaded by adViewModel.isAdLoaded.collectAsState()
 
             DisposableEffect(isDarkTheme) {
                 WindowCompat.getInsetsController(window, view).apply {
@@ -122,20 +120,14 @@ class MainActivity : ComponentActivity() {
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
                 val currentIsPremium by rememberUpdatedState(isPremium)
 
-                LaunchedEffect(navBackStackEntry, isPremium) {
+                // Sincroniza o estado premium com o AdViewModel
+                LaunchedEffect(isPremium) {
+                    Log.d(TAG, "Premium status changed: $isPremium")
+                    adViewModel.updatePremiumStatus(isPremium)
+                }
+
+                LaunchedEffect(navBackStackEntry) {
                     val currentDestination = navBackStackEntry?.destination
-                    val shouldShowBanner = !isPremium
-
-                    Log.d(
-                        TAG,
-                        "State changed - isPremium: $isPremium, shouldShowBanner: $shouldShowBanner"
-                    )
-                    adViewModel.setShowBannerAd(shouldShowBanner)
-
-                    if (isPremium) {
-                        adViewModel.setAdLoaded(false)
-                        Log.d(TAG, "Premium ativado - banner ad removido")
-                    }
 
                     if (!currentIsPremium && currentDestination?.hasRoute(HomeRoute::class) == true) {
                         AdUtils.showIfAvailable(this@MainActivity) {
@@ -146,7 +138,6 @@ class MainActivity : ComponentActivity() {
 
                 val bannerHeight = 60.dp
                 val bottomNavHeight = 99.dp
-                val shouldShowBanner = showBannerAd && !isPremium
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
@@ -154,10 +145,12 @@ class MainActivity : ComponentActivity() {
                     Box(modifier = Modifier.fillMaxSize()) {
                         AppNavigation(
                             modifier = Modifier
-                                .padding(innerPadding)
+                                .padding(innerPadding),
+                            premiumViewModel = premiumViewModel,
+                            adViewModel = adViewModel
                         )
-
-                        if (shouldShowBanner) {
+                        
+                        if (!isPremium) {
                             BannerAdView(
                                 modifier = Modifier
                                     .align(Alignment.BottomCenter)
@@ -165,11 +158,9 @@ class MainActivity : ComponentActivity() {
                                     .fillMaxWidth()
                                     .height(bannerHeight),
                                 onAdLoaded = {
-                                    adViewModel.setAdLoaded(true)
                                     Log.d(TAG, "Banner ad loaded successfully")
                                 },
                                 onAdFailedToLoad = { error ->
-                                    adViewModel.setAdLoaded(false)
                                     Log.e(TAG, "Banner ad failed to load: ${error.message}")
                                 }
                             )

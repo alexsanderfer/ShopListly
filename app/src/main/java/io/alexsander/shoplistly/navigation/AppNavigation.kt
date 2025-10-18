@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/17. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/18. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -10,6 +10,8 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -25,6 +27,8 @@ import io.alexsander.shoplistly.ui.screens.NewListScreen
 import io.alexsander.shoplistly.ui.screens.SelectCategoryScreen
 import io.alexsander.shoplistly.ui.screens.ThemeScreen
 import io.alexsander.shoplistly.ui.screens.UnitSelectionScreen
+import io.alexsander.shoplistly.utils.AdViewModel
+import io.alexsander.shoplistly.viewmodel.PremiumViewModel
 
 @ExperimentalMaterial3Api
 @ExperimentalLayoutApi
@@ -32,6 +36,8 @@ import io.alexsander.shoplistly.ui.screens.UnitSelectionScreen
 @Composable
 fun AppNavigation(
     modifier: Modifier = Modifier,
+    premiumViewModel: PremiumViewModel,
+    adViewModel: AdViewModel
 ) {
     val navController = rememberNavController()
 
@@ -42,7 +48,11 @@ fun AppNavigation(
 
         // MainRoute with screens with navigation bottom bar (wrapped with MainScreen)
         composable<HomeRoute> {
-            MainScreen(rootNavController = navController)
+            MainScreen(
+                rootNavController = navController,
+                premiumViewModel = premiumViewModel,
+                adViewModel = adViewModel
+            )
         }
 
 
@@ -65,9 +75,14 @@ fun AppNavigation(
 
         composable<ListDetailsRoute> { backStackEntry ->
             val args = backStackEntry.toRoute<ListDetailsRoute>()
+            val isPremium by premiumViewModel.isPremium.collectAsState()
+            val isAdLoaded by adViewModel.isAdLoaded.collectAsState()
+
             ListDetailsScreen(
                 listId = args.listId,
                 navController = navController,
+                isPremium = isPremium,
+                isAdLoaded = isAdLoaded
             )
         }
 
@@ -133,7 +148,5 @@ fun AppNavigation(
                 navController = navController,
             )
         }
-
-
     }
 }
