@@ -69,7 +69,6 @@ import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.data.model.ShoppingListWithItems
-import io.alexsander.shoplistly.navigation.ListDetailsRoute
 import io.alexsander.shoplistly.ui.components.ActionsBottomSheet
 import io.alexsander.shoplistly.ui.components.EditListModal
 import io.alexsander.shoplistly.utils.AdUtils
@@ -244,7 +243,7 @@ fun ShoppingListScreen(
                                 modifier = Modifier,
                                 listWithItems = listWithItems,
                                 onItemClick = { listId ->
-                                    navController.navigate(ListDetailsRoute(listId))
+                                    onNavigateToListDetails(listId)
                                 },
                                 onDeleteClick = { toDelete ->
                                     viewModel.deleteList(toDelete.list)

@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2025. Created by Alexsander at 10/18. All rights reserved.
+ * GitHub: https://github.com/alexsanderfer/
+ * Portfolio: https://alexsanderfer.netlify.app/
+ */
+
 package io.alexsander.shoplistly.data.repository
 
 import io.alexsander.shoplistly.data.dao.CategoryDao
@@ -41,5 +47,12 @@ class ShoppingRepository @Inject constructor(
 
     suspend fun getCategoryById(id: Int): Category? = categoryDao.getCategoryById(id)
 
-    suspend fun getCategoryByName(name: String): Category? = categoryDao.getCategoryByName(name = name)
+    suspend fun getCategoryByName(name: String): Category? =
+        categoryDao.getCategoryByName(name = name)
+
+    suspend fun deleteAllCustomCategories() = categoryDao.deleteAllCustomCategories()
+
+    suspend fun deleteAllCategories() = categoryDao.deleteAllCategories()
+
+    suspend fun getCustomCategoryCount(): Int = categoryDao.getCustomCategoryCount()
 }

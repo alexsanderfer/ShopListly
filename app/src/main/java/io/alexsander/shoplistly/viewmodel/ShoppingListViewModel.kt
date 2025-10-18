@@ -1,34 +1,40 @@
+/*
+ * Copyright (c) 2025. Created by Alexsander at 10/18. All rights reserved.
+ * GitHub: https://github.com/alexsanderfer/
+ * Portfolio: https://alexsanderfer.netlify.app/
+ */
+
 package io.alexsander.shoplistly.viewmodel
 
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.alexsander.shoplistly.data.model.Category
-import io.alexsander.shoplistly.data.model.ShoppingItem
-import io.alexsander.shoplistly.data.model.ShoppingList
-import io.alexsander.shoplistly.data.repository.CategoryRepository
-import io.alexsander.shoplistly.data.repository.ItemsRepository
-import io.alexsander.shoplistly.data.repository.ShoppingListRepository
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
-import javax.inject.Inject
-import androidx.compose.runtime.State
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.alexsander.shoplistly.data.DeepSeekRepository
 import io.alexsander.shoplistly.data.dao.CategoryDao
 import io.alexsander.shoplistly.data.dao.ShoppingItemDao
 import io.alexsander.shoplistly.data.dao.ShoppingListDao
+import io.alexsander.shoplistly.data.model.Category
+import io.alexsander.shoplistly.data.model.ShoppingItem
+import io.alexsander.shoplistly.data.model.ShoppingList
 import io.alexsander.shoplistly.data.model.ShoppingListWithItems
+import io.alexsander.shoplistly.data.repository.CategoryRepository
+import io.alexsander.shoplistly.data.repository.ItemsRepository
+import io.alexsander.shoplistly.data.repository.ShoppingListRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 
 @HiltViewModel

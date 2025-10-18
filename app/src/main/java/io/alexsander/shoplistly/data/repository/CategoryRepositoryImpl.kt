@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2025. Created by Alexsander at 10/18. All rights reserved.
+ * GitHub: https://github.com/alexsanderfer/
+ * Portfolio: https://alexsanderfer.netlify.app/
+ */
+
 package io.alexsander.shoplistly.data.repository
 
 import io.alexsander.shoplistly.data.dao.CategoryDao
@@ -15,6 +21,24 @@ class CategoryRepositoryImpl @Inject constructor(
 
     override fun getAllCategories(): Flow<List<Category>> {
         return categoryDao.getAllCategories()
+    }
+
+    override suspend fun deleteAllCustomCategories() {
+        withContext(ioDispatcher) {
+            categoryDao.deleteAllCustomCategories()
+        }
+    }
+
+    override suspend fun deleteAllCategories() {
+        withContext(ioDispatcher) {
+            categoryDao.deleteAllCategories()
+        }
+    }
+
+    override suspend fun getCustomCategoryCount(): Int {
+        return withContext(ioDispatcher) {
+            categoryDao.getCustomCategoryCount()
+        }
     }
 
     override suspend fun getCategoryById(id: Int): Category? {

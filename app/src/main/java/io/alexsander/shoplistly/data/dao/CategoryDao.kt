@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2025. Created by Alexsander at 10/18. All rights reserved.
+ * GitHub: https://github.com/alexsanderfer/
+ * Portfolio: https://alexsanderfer.netlify.app/
+ */
+
 package io.alexsander.shoplistly.data.dao
 
 import android.content.Context
@@ -23,6 +29,15 @@ interface CategoryDao {
 
     @Delete
     suspend fun deleteCategory(category: Category)
+
+    @Query("DELETE FROM categories WHERE isCustom = 1")
+    suspend fun deleteAllCustomCategories()
+
+    @Query("DELETE FROM categories")
+    suspend fun deleteAllCategories()
+
+    @Query("SELECT COUNT(*) FROM categories WHERE isCustom = 1")
+    suspend fun getCustomCategoryCount(): Int
 
     @Query("SELECT * FROM categories")
     fun getAllCategories(): Flow<List<Category>>
@@ -69,13 +84,33 @@ interface CategoryDao {
 
             // Pantry & Packaged Goods
             Category(name = context.getString(R.string.drinks), color = "#2196F3", icon = "🥤"),
-            Category(name = context.getString(R.string.alcoholic_drinks), color = "#880E4F", icon = "🍷"),
+            Category(
+                name = context.getString(R.string.alcoholic_drinks),
+                color = "#880E4F",
+                icon = "🍷"
+            ),
             Category(name = context.getString(R.string.frozen), color = "#00BCD4", icon = "❄️"),
-            Category(name = context.getString(R.string.canned_goods), color = "#9E9E9E", icon = "🥫"),
-            Category(name = context.getString(R.string.grains_cereals), color = "#FBC02D", icon = "🌾"),
-            Category(name = context.getString(R.string.sauces_spices), color = "#AFB42B", icon = "🌶️"),
+            Category(
+                name = context.getString(R.string.canned_goods),
+                color = "#9E9E9E",
+                icon = "🥫"
+            ),
+            Category(
+                name = context.getString(R.string.grains_cereals),
+                color = "#FBC02D",
+                icon = "🌾"
+            ),
+            Category(
+                name = context.getString(R.string.sauces_spices),
+                color = "#AFB42B",
+                icon = "🌶️"
+            ),
             Category(name = context.getString(R.string.snacks), color = "#FF5722", icon = "🥨"),
-            Category(name = context.getString(R.string.sweets_desserts), color = "#E040FB", icon = "🍬"),
+            Category(
+                name = context.getString(R.string.sweets_desserts),
+                color = "#E040FB",
+                icon = "🍬"
+            ),
             Category(name = context.getString(R.string.baking), color = "#D7CCC8", icon = "🍰"),
             Category(name = context.getString(R.string.healthy), color = "#8BC34A", icon = "🌿"),
 
@@ -83,17 +118,33 @@ interface CategoryDao {
             Category(name = context.getString(R.string.hygiene), color = "#3F51B5", icon = "🧼"),
             Category(name = context.getString(R.string.cleaning), color = "#009688", icon = "🧹"),
             Category(name = context.getString(R.string.beauty), color = "#E91E63", icon = "💄"),
-            Category(name = context.getString(R.string.pharmacy_health), color = "#B71C1C", icon = "➕"),
+            Category(
+                name = context.getString(R.string.pharmacy_health),
+                color = "#B71C1C",
+                icon = "➕"
+            ),
             Category(name = context.getString(R.string.baby_care), color = "#90CAF9", icon = "👶"),
             Category(name = context.getString(R.string.pet_care), color = "#795548", icon = "🐾"),
             Category(name = context.getString(R.string.household), color = "#6D4C41", icon = "📦"),
 
             // General Shopping & Hobbies
             Category(name = context.getString(R.string.electronics), color = "#455A64", icon = "💻"),
-            Category(name = context.getString(R.string.clothing_accessories), color = "#AD1457", icon = "👕"),
-            Category(name = context.getString(R.string.office_school), color = "#FFAB00", icon = "✏️"),
+            Category(
+                name = context.getString(R.string.clothing_accessories),
+                color = "#AD1457",
+                icon = "👕"
+            ),
+            Category(
+                name = context.getString(R.string.office_school),
+                color = "#FFAB00",
+                icon = "✏️"
+            ),
             Category(name = context.getString(R.string.toys_games), color = "#18FFFF", icon = "🎮"),
-            Category(name = context.getString(R.string.books_magazines), color = "#0D47A1", icon = "📚"),
+            Category(
+                name = context.getString(R.string.books_magazines),
+                color = "#0D47A1",
+                icon = "📚"
+            ),
             Category(name = context.getString(R.string.gardening), color = "#33691E", icon = "🌱"),
             Category(name = context.getString(R.string.diy_tools), color = "#FF6F00", icon = "🛠️"),
             Category(name = context.getString(R.string.automotive), color = "#212121", icon = "🚗"),

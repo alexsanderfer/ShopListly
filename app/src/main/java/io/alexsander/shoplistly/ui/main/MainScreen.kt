@@ -119,7 +119,8 @@ fun MainScreen(
                         isPremium = isPremium,
                         premiumViewModel = premiumViewModel,
                         isSortedAlphabetically = isSortedAlphabetically,
-                        onSortToggle = { isSortedAlphabetically = !isSortedAlphabetically }
+                        onSortToggle = { isSortedAlphabetically = !isSortedAlphabetically },
+                        modifier = modifier
                     )
                 }
 

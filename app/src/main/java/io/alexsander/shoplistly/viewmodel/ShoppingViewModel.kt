@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2025. Created by Alexsander at 10/18. All rights reserved.
+ * GitHub: https://github.com/alexsanderfer/
+ * Portfolio: https://alexsanderfer.netlify.app/
+ */
+
 package io.alexsander.shoplistly.viewmodel
 
 import android.graphics.Bitmap
@@ -9,22 +15,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.alexsander.shoplistly.data.model.Category
-import io.alexsander.shoplistly.data.model.MeasurementUnit
 import io.alexsander.shoplistly.data.model.ShoppingItem
 import io.alexsander.shoplistly.data.repository.EmojiRepository
 import io.alexsander.shoplistly.data.repository.ItemsRepository
 import io.alexsander.shoplistly.data.repository.ShoppingRepository
 import io.alexsander.shoplistly.ui.AddCategoryUiState
 import jakarta.inject.Inject
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -42,7 +44,6 @@ class ShoppingViewModel @Inject constructor(
     private val itemsRepository: ItemsRepository,
     private val emojiRepository: EmojiRepository
 ) : ViewModel() {
-
 
 
     private val _defaultEmojis = MutableStateFlow<List<String>>(emptyList())
@@ -105,7 +106,8 @@ class ShoppingViewModel @Inject constructor(
                     popularEmojis = _popularEmojis.value
                 )
             } catch (e: Exception) {
-                _uiState.value = AddCategoryUiState(isLoading = false, error = "Falha ao carregar dados.")
+                _uiState.value =
+                    AddCategoryUiState(isLoading = false, error = "Falha ao carregar dados.")
             }
         }
     }
@@ -241,5 +243,37 @@ class ShoppingViewModel @Inject constructor(
 
     fun resetSaveState() {
         _saveState.value = SaveItemUiState.Idle
+    }
+
+    fun deleteAllCustomCategories() {
+        viewModelScope.launch {
+            try {
+                repository.deleteAllCustomCategories()
+                // Opcional: mostrar mensagem de sucesso
+            } catch (e: Exception) {
+                // Tratar erro
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun deleteAllCategories() {
+        viewModelScope.launch {
+            try {
+                repository.deleteAllCategories()
+                // Opcional: mostrar mensagem de sucesso
+            } catch (e: Exception) {
+                // Tratar erro
+                e.printStackTrace()
+            }
+        }
+    }
+
+    suspend fun hasCustomCategories(): Boolean {
+        return repository.getCustomCategoryCount() > 0
+    }
+
+    suspend fun getCustomCategoriesCount(): Int {
+        return repository.getCustomCategoryCount()
     }
 }

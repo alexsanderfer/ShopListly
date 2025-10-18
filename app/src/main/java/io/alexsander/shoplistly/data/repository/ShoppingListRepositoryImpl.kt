@@ -1,6 +1,11 @@
+/*
+ * Copyright (c) 2025. Created by Alexsander at 10/18. All rights reserved.
+ * GitHub: https://github.com/alexsanderfer/
+ * Portfolio: https://alexsanderfer.netlify.app/
+ */
+
 package io.alexsander.shoplistly.data.repository
 
-import io.alexsander.shoplistly.data.dao.CategoryDao
 import io.alexsander.shoplistly.data.dao.ShoppingListDao
 import io.alexsander.shoplistly.data.model.ShoppingList
 import io.alexsander.shoplistly.data.model.ShoppingListWithItems
@@ -65,4 +70,6 @@ class ShoppingListRepositoryImpl @Inject constructor(
             shoppingListDao.updateAllLists(lists)
         }
     }
+
+
 }
