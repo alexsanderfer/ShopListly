@@ -1,10 +1,10 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/18. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/21. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
 
-package io.alexsander.shoplistly.navigation
+package io.alexsander.shoplistly.navigation.navhost
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -17,15 +17,26 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import io.alexsander.shoplistly.ui.main.MainScreen
-import io.alexsander.shoplistly.ui.screens.AddCategoryScreen
-import io.alexsander.shoplistly.ui.screens.CurrencySelectionScreen
+import io.alexsander.shoplistly.main.MainScreen
+import io.alexsander.shoplistly.main.categories.AddCategoryScreen
+import io.alexsander.shoplistly.main.categories.SelectCategoryScreen
+import io.alexsander.shoplistly.main.lists.ListDetailsScreen
+import io.alexsander.shoplistly.main.lists.NewListScreen
+import io.alexsander.shoplistly.main.settings.CurrencySelectionScreen
+import io.alexsander.shoplistly.main.settings.LanguageSelectionScreen
+import io.alexsander.shoplistly.main.settings.ThemeScreen
+import io.alexsander.shoplistly.navigation.AddCategoryRoute
+import io.alexsander.shoplistly.navigation.AddItemRoute
+import io.alexsander.shoplistly.navigation.CurrencySelectionScreenRoute
+import io.alexsander.shoplistly.navigation.EditCategoryRoute
+import io.alexsander.shoplistly.navigation.HomeRoute
+import io.alexsander.shoplistly.navigation.LanguageSelectionScreenRoute
+import io.alexsander.shoplistly.navigation.ListDetailsRoute
+import io.alexsander.shoplistly.navigation.NewListRoute
+import io.alexsander.shoplistly.navigation.SelectCategoryRoute
+import io.alexsander.shoplistly.navigation.ThemeSelectionScreenRoute
+import io.alexsander.shoplistly.navigation.UnitSelectionScreenRoute
 import io.alexsander.shoplistly.ui.screens.ItemEditorScreen
-import io.alexsander.shoplistly.ui.screens.LanguageSelectionScreen
-import io.alexsander.shoplistly.ui.screens.ListDetailsScreen
-import io.alexsander.shoplistly.ui.screens.NewListScreen
-import io.alexsander.shoplistly.ui.screens.SelectCategoryScreen
-import io.alexsander.shoplistly.ui.screens.ThemeScreen
 import io.alexsander.shoplistly.ui.screens.UnitSelectionScreen
 import io.alexsander.shoplistly.utils.AdViewModel
 import io.alexsander.shoplistly.viewmodel.PremiumViewModel
@@ -54,7 +65,6 @@ fun AppNavigation(
                 adViewModel = adViewModel
             )
         }
-
 
         composable<NewListRoute> {
             NewListScreen(navController = navController)

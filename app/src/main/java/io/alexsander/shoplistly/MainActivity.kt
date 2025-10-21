@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/18. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/21. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -52,7 +52,7 @@ import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
 import dagger.hilt.android.AndroidEntryPoint
-import io.alexsander.shoplistly.navigation.AppNavigation
+import io.alexsander.shoplistly.navigation.navhost.AppNavigation
 import io.alexsander.shoplistly.navigation.HomeRoute
 import io.alexsander.shoplistly.ui.theme.ShopListlyTheme
 import io.alexsander.shoplistly.utils.AdUtils
@@ -149,7 +149,7 @@ class MainActivity : ComponentActivity() {
                             premiumViewModel = premiumViewModel,
                             adViewModel = adViewModel
                         )
-                        
+
                         if (!isPremium) {
                             BannerAdView(
                                 modifier = Modifier

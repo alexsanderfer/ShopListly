@@ -1,10 +1,10 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/13. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/21. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
 
-package io.alexsander.shoplistly.ui.screens
+package io.alexsander.shoplistly.main.lists
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import io.alexsander.shoplistly.R
+import io.alexsander.shoplistly.ui.screens.ShoppingListScreen
 import io.alexsander.shoplistly.utils.PremiumStatusHelper
 import io.alexsander.shoplistly.viewmodel.PremiumViewModel
 import io.alexsander.shoplistly.viewmodel.ShoppingListViewModel

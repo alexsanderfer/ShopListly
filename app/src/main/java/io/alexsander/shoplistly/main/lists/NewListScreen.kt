@@ -1,10 +1,10 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/10. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/21. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
 
-package io.alexsander.shoplistly.ui.screens
+package io.alexsander.shoplistly.main.lists
 
 import android.app.Activity
 import android.content.ContentValues.TAG
@@ -72,6 +72,7 @@ import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.viewmodel.ShoppingListViewModel
+import kotlinx.coroutines.delay
 
 object NewListScreen {
     val bannerID = "ca-app-pub-3940256099942544/6300978111"
@@ -105,7 +106,7 @@ fun NewListScreen(
     }
 
     LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(100)
+        delay(100)
         focusRequester.requestFocus()
 
         // Carregar o anúncio intersticial

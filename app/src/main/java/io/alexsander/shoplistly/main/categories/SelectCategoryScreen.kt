@@ -1,10 +1,10 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/18. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/21. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
 
-package io.alexsander.shoplistly.ui.screens
+package io.alexsander.shoplistly.main.categories
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

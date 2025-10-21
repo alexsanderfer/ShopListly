@@ -1,12 +1,13 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/18. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/21. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
 
-package io.alexsander.shoplistly.ui.screens
+package io.alexsander.shoplistly.main.settings
 
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -329,7 +330,7 @@ fun LanguageOptionItem(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                androidx.compose.foundation.Image(
+                Image(
                     painter = painterResource(id = icon),
                     contentDescription = mainText,
                     modifier = Modifier.size(24.dp),

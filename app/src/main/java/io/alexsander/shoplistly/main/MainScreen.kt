@@ -1,80 +1,61 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/18. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/21. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
 
-package io.alexsander.shoplistly.ui.main
+package io.alexsander.shoplistly.main
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import io.alexsander.shoplistly.R
+import io.alexsander.shoplistly.main.categories.CategoriesFloatingActionButton
+import io.alexsander.shoplistly.main.categories.CategoriesScreen
+import io.alexsander.shoplistly.main.categories.CategoriesTopBar
+import io.alexsander.shoplistly.main.lists.HomeFloatingActionButton
+import io.alexsander.shoplistly.main.lists.HomeScreen
+import io.alexsander.shoplistly.main.lists.HomeTopBar
+import io.alexsander.shoplistly.main.settings.SettingsScreen
+import io.alexsander.shoplistly.main.settings.SettingsTopBar
 import io.alexsander.shoplistly.navigation.AddCategoryRoute
 import io.alexsander.shoplistly.navigation.CategoriesRoute
 import io.alexsander.shoplistly.navigation.HomeRoute
 import io.alexsander.shoplistly.navigation.ListDetailsRoute
 import io.alexsander.shoplistly.navigation.NewListRoute
 import io.alexsander.shoplistly.navigation.SettingsRoute
-import io.alexsander.shoplistly.ui.screens.CategoriesFloatingActionButton
-import io.alexsander.shoplistly.ui.screens.CategoriesScreen
-import io.alexsander.shoplistly.ui.screens.CategoriesTopBar
-import io.alexsander.shoplistly.ui.screens.HomeFloatingActionButton
-import io.alexsander.shoplistly.ui.screens.HomeScreen
-import io.alexsander.shoplistly.ui.screens.HomeTopBar
-import io.alexsander.shoplistly.ui.screens.SettingsScreen
-import io.alexsander.shoplistly.ui.screens.SettingsTopBar
+import io.alexsander.shoplistly.navigation.item.BottomNavItem
+import io.alexsander.shoplistly.navigation.item.NavigationBarItem
 import io.alexsander.shoplistly.utils.AdViewModel
 import io.alexsander.shoplistly.viewmodel.PremiumViewModel
 import io.alexsander.shoplistly.viewmodel.ShoppingListViewModel
 import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
-
-sealed class BottomNavItem(
-    val route: Any,
-    val titleRes: Int,
-    val iconRes: Int
-) {
-    data object Home : BottomNavItem(
-        route = HomeRoute,
-        titleRes = R.string.home,
-        iconRes = R.drawable.ic_home
-    )
-
-    data object Categories : BottomNavItem(
-        route = CategoriesRoute,
-        titleRes = R.string.categories,
-        iconRes = R.drawable.ic_category
-    )
-
-    data object Settings : BottomNavItem(
-        route = SettingsRoute,
-        titleRes = R.string.settings,
-        iconRes = R.drawable.ic_settings
-    )
-}
 
 @ExperimentalMaterial3Api
 @ExperimentalFoundationApi
@@ -94,15 +75,11 @@ fun MainScreen(
 
     var isSortedAlphabetically by remember { mutableStateOf(true) }
 
-    val items = listOf(
-        BottomNavItem.Home,
-        BottomNavItem.Categories,
-        BottomNavItem.Settings
-    )
-
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
     val currentRoute = currentDestination?.hierarchy?.firstOrNull()
+
+    var selectedItem by remember { mutableIntStateOf(0) }
 
     Scaffold(
         topBar = {
@@ -133,31 +110,44 @@ fun MainScreen(
             }
         },
         bottomBar = {
-            NavigationBar {
-                items.forEach { item ->
-                    NavigationBarItem(
-                        icon = {
-                            Icon(
-                                painter = painterResource(id = item.iconRes),
-                                contentDescription = stringResource(id = item.titleRes)
-                            )
-                        },
-                        label = { Text(stringResource(id = item.titleRes)) },
-                        selected = currentDestination?.hierarchy?.any {
-                            it.hasRoute(item.route::class)
-                        } == true,
-                        onClick = {
-                            navController.navigate(item.route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
-                                }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
+            NavigationBar(
+                modifier = Modifier,
+                containerColor = NavigationBarDefaults.containerColor,
+                windowInsets = NavigationBarDefaults.windowInsets,
+                content = {
+                    BottomNavItem.items.forEachIndexed { index, item ->
+                        if (index == 0) {
+                            Spacer(modifier = Modifier.width(8.dp))
                         }
-                    )
+
+                        NavigationBarItem(
+                            item = item,
+                            selected = selectedItem == index,
+                            onClick = {
+                                selectedItem = index
+                                navController.navigate(item.route)
+                            },
+                            label = {
+                                if (selectedItem == index) {
+                                    Text(
+                                        text = stringResource(item.titleRes),
+                                        style = TextStyle(
+                                            color = MaterialTheme.colorScheme.primary,
+                                            fontSize = 14.sp
+                                        )
+                                    )
+                                }
+
+                            },
+                        )
+
+                        if (index == BottomNavItem.items.size - 1) {
+                            Spacer(modifier = Modifier.width(8.dp))
+                        }
+                    }
+
                 }
-            }
+            )
         },
         floatingActionButton = {
             when {
