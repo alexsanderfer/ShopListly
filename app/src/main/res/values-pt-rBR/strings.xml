@@ -1,110 +1,146 @@
 <?xml version="1.0" encoding="utf-8"?><!--
-  ~ Copyright (c) 2025. Created by Alexsander at 10/18. All rights reserved.
+  ~ Copyright (c) 2025. Created by Alexsander at 10/22. All rights reserved.
   ~ GitHub: https://github.com/alexsanderfer/
   ~ Portfolio: https://alexsanderfer.netlify.app/
   -->
 
 <resources>
-    <!-- Nome do App e Geral -->
+    <!-- ========================================= -->
+    <!-- NOME DO APP E MARCA -->
+    <!-- ========================================= -->
     <string name="app_name">Shop Listly</string>
-    <string name="categories">Categorias</string>
-    <string name="category">Categoria</string>
-    <string name="home">Listas</string>
-    <string name="settings">Configurações</string>
-    <string name="my_lists">Minhas Listas</string>
-    <string name="system_default">Automatico (Padrão do Dispositivo)</string>
+
+    <!-- ========================================= -->
+    <!-- GERAL / AÇÕES COMUNS -->
+    <!-- ========================================= -->
     <string name="save">Salvar</string>
     <string name="back">Voltar</string>
     <string name="ok">Ok</string>
+    <string name="cancel">Cancelar</string>
+    <string name="delete">Apagar</string>
     <string name="search">Pesquisar</string>
+    <string name="view">Visualizar</string>
     <string name="no_results_found">Sem resultados encontrados</string>
 
-    <!-- Listas -->
+    <!-- ========================================= -->
+    <!-- NAVEGAÇÃO -->
+    <!-- ========================================= -->
+    <string name="home">Listas</string>
+    <string name="categories">Categorias</string>
+    <string name="settings">Configurações</string>
+
+    <!-- ========================================= -->
+    <!-- LISTAS -->
+    <!-- ========================================= -->
+    <string name="my_lists">Minhas Listas</string>
     <string name="new_list">Nova Lista</string>
-    <string name="empty_list">Lista vazia</string>
-    <string name="add_new_list">Clique no + para adicionar sua primeira lista</string>
     <string name="no_list">Sem Lista</string>
+    <string name="empty_list">Lista vazia</string>
+    <string name="list_name">Nome da Lista</string>
     <string name="name_of_the_list">Nome da lista</string>
     <string name="no_empty_name">Nome não pode ser vazio</string>
-    <string name="list_name">Nome da Lista</string>
+    <string name="add_new_list">Clique no + para adicionar sua primeira lista</string>
 
-    <!-- Itens da Lista -->
+    <!-- Gerenciamento de Listas -->
+    <string name="manage_list">Gerenciar %1$s</string>
+    <string name="edit_list">Editar Lista</string>
+    <string name="edit_list_name">Editar o Nome da Lista</string>
+    <string name="copy_list">Copiar Lista</string>
+    <string name="delete_list">Apagar Lista</string>
+
+    <!-- ========================================= -->
+    <!-- ITENS DA LISTA -->
+    <!-- ========================================= -->
     <string name="add_item">Adicionar Item</string>
     <string name="edit_item">Editar Item</string>
+    <string name="delete_item">Apagar Item</string>
     <string name="item_name">Nome do Item</string>
     <string name="quantity">Quantidade</string>
-    <string name="total">Total: %1$s</string>
     <string name="price">Preço (Opcional)</string>
     <string name="notes">Notas (Opcional)</string>
-    <string name="delete_item">Apagar Item</string>
+    <string name="total">Total: %1$s</string>
     <string name="items_completed">%1$d/%2$d itens completados</string>
     <string name="list_items_empty">Sem itens nessa lista</string>
     <string name="add_new_item_in_list">Clique no + para adicionar seu primeiro item</string>
 
-    <!-- Confirmações e Alertas -->
+    <!-- Ações de Item -->
     <string name="delete_this_item">Apagar esse item?</string>
     <string name="item_deletion_warning">Isso removerá permanentemente o item da sua lista</string>
-    <string name="cancel">Cancelar</string>
-    <string name="delete">Apagar</string>
 
-    <!-- Sugestões -->
-    <string name="no_suggestions_available">Nenhuma sugestão disponível</string>
-    <string name="suggestions">Sugestões:</string>
-
-    <!-- Imagens -->
-    <string name="select_image_source">Selecione a Imagem</string>
-    <string name="take_photo">Tire uma foto</string>
-    <string name="gallery">Galeria</string>
-
-    <!-- Menu da Lista -->
+    <!-- ========================================= -->
+    <!-- MENU DA LISTA / AÇÕES -->
+    <!-- ========================================= -->
     <string name="search_in_list">Buscar na Lista</string>
     <string name="sort_by">Ordenar por: %1$s</string>
+    <string name="sorting">Ordenação</string>
     <string name="show_prices">Mostrar preços</string>
     <string name="mark_all_items">Marque todos os itens</string>
     <string name="unmark_all_items">Desmarque todos os itens</string>
     <string name="delete_checked_items">Apagar items marcados</string>
 
-    <!-- Gerenciamento de Listas -->
-    <string name="manage_list">Gerenciar %1$s</string>
-    <string name="edit_list">Editar Lista</string>
-    <string name="copy_list">Copiar Lista</string>
-    <string name="delete_list">Apagar Lista</string>
-    <string name="edit_list_name">Editar o Nome da Lista</string>
-
-    <!-- Unidades de Medida -->
-    <string name="unit">Unidade</string>
-    <string name="kilogram">Quilograma</string>
-    <string name="gram">Grama</string>
-    <string name="liter">Litro</string>
-    <string name="milliliter">Mililitro</string>
-
-    <!-- Categorias Padrão -->
-    <string name="general">Geral</string>
+    <!-- ========================================= -->
+    <!-- CATEGORIAS -->
+    <!-- ========================================= -->
+    <string name="category">Categoria</string>
     <string name="my_categories">Minhas Categorias</string>
+    <string name="select_category">Selecione a categoria</string>
+    <string name="category_name">Nome da categoria</string>
+    <string name="new_category">Nova categoria</string>
+    <string name="add_category">Adicionar Categoria</string>
+    <string name="add_new_category">Crie uma nova categoria</string>
+    <string name="edit_category">Editar categoria</string>
+    <string name="delete_category">Apagar categoria</string>
+    <string name="default_category">Categoria padrão</string>
+
+    <!-- Categorias Personalizadas -->
+    <string name="personalized_categories">Categorias Personalizadas</string>
+    <string name="no_personalized_categories">Você ainda não criou nenhuma categoria personalizada</string>
+
+    <!-- Erros de Categoria -->
+    <string name="error_when_creating_category">Erro ao criar a categoria: %1$s</string>
+    <string name="category_name_is_mandatory">O nome da categoria não pode ser em branco</string>
+
+    <!-- ========================================= -->
+    <!-- CATEGORIAS PADRÃO -->
+    <!-- ========================================= -->
+    <string name="general">Geral</string>
+    <string name="popular">Popular</string>
+
+    <!-- Alimentos & Mercearia -->
     <string name="fruits">Frutas</string>
-    <string name="bakery">Padaria</string>
     <string name="vegetables">Verduras</string>
-    <string name="drinks">Bebidas</string>
     <string name="meat">Carnes</string>
-    <string name="dairy">Laticínios</string>
-    <string name="hygiene">Higiene</string>
-    <string name="cleaning">Limpeza</string>
-    <string name="frozen">Congelados</string>
-    <string name="healthy">Saudável</string>
-    <string name="beauty">Beleza</string>
-    <string name="pet_care">Animais de Estimação</string>
     <string name="seafood">Frutos do Mar</string>
-    <string name="electronics">Eletrônicos</string>
-    <string name="alcoholic_drinks">Bebidas Alcoólicas</string>
+    <string name="dairy">Laticínios</string>
+    <string name="bakery">Padaria</string>
+    <string name="frozen">Congelados</string>
     <string name="canned_goods">Enlatados e Conservas</string>
+    <string name="grains_cereals">Grãos e Cereais</string>
+    <string name="sauces_spices">Molhos e Especiarias</string>
+    <string name="baking">Para Confeitaria</string>
     <string name="snacks">Salgadinhos e Lanches</string>
     <string name="sweets_desserts">Doces e Sobremesas</string>
-    <string name="sauces_spices">Molhos e Especiarias</string>
-    <string name="grains_cereals">Grãos e Cereais</string>
-    <string name="baking">Para Confeitaria</string>
-    <string name="baby_care">Cuidados com o Bebê</string>
-    <string name="pharmacy_health">Farmácia e Saúde</string>
+    <string name="healthy">Saudável</string>
+
+    <!-- Bebidas -->
+    <string name="drinks">Bebidas</string>
+    <string name="alcoholic_drinks">Bebidas Alcoólicas</string>
+
+    <!-- Casa -->
+    <string name="cleaning">Limpeza</string>
     <string name="household">Utilidades Domésticas</string>
+
+    <!-- Cuidados Pessoais -->
+    <string name="hygiene">Higiene</string>
+    <string name="beauty">Beleza</string>
+    <string name="pharmacy_health">Farmácia e Saúde</string>
+
+    <!-- Família -->
+    <string name="baby_care">Cuidados com o Bebê</string>
+    <string name="pet_care">Animais de Estimação</string>
+
+    <!-- Outras Categorias -->
+    <string name="electronics">Eletrônicos</string>
     <string name="office_school">Papelaria</string>
     <string name="clothing_accessories">Roupas e Acessórios</string>
     <string name="toys_games">Brinquedos e Jogos</string>
@@ -113,43 +149,41 @@
     <string name="diy_tools">Bricolagem e Ferramentas</string>
     <string name="automotive">Automotivo</string>
 
-    <string name="add_new_category">Crie uma nova categoria</string>
-    <string name="add_category">Adicionar Categoria</string>
-    <string name="select_category">Selecione a categoria</string>
-    <string name="category_name">Nome da categoria</string>
-    <string name="new_category">Nova categoria</string>
+    <!-- ========================================= -->
+    <!-- UNIDADES DE MEDIDA -->
+    <!-- ========================================= -->
+    <string name="unit">Unidade</string>
+    <string name="default_unit">Unidade padrão</string>
+    <string name="kilogram">Quilograma</string>
+    <string name="gram">Grama</string>
+    <string name="liter">Litro</string>
+    <string name="milliliter">Mililitro</string>
 
-    <string name="personalized_categories">Categorias Personalizadas</string>
-    <string name="no_personalized_categories">Você ainda não criou nenhuma categoria personalizada</string>
+    <!-- ========================================= -->
+    <!-- SUGESTÕES -->
+    <!-- ========================================= -->
+    <string name="suggestions">Sugestões:</string>
+    <string name="no_suggestions_available">Nenhuma sugestão disponível</string>
 
-    <!-- Mensagens de Erro -->
-    <string name="error_when_creating_category">Erro ao criar a categoria: %1$s</string>
-    <string name="category_name_is_mandatory">O nome da categoria não pode ser em branco</string>
+    <!-- ========================================= -->
+    <!-- IMAGENS -->
+    <!-- ========================================= -->
+    <string name="select_image_source">Selecione a Imagem</string>
+    <string name="take_photo">Tire uma foto</string>
+    <string name="gallery">Galeria</string>
+    <string name="profile_image_content_description">Imagem de perfil</string>
 
-    <!-- Operações de Edição e Deleção de Categorias -->
-    <string name="edit_category">Editar categoria</string>
-    <string name="delete_category">Apagar categoria</string>
-    <string name="popular">Popular</string>
+    <!-- ========================================= -->
+    <!-- CONFIGURAÇÕES -->
+    <!-- ========================================= -->
+    <string name="preferences">Preferências</string>
+    <string name="system_default">Automatico (Padrão do Dispositivo)</string>
 
-    <!-- Versões -->
-    <string name="unknown_version">Versão Desconhecida</string>
-    <string name="logout">Logout</string>
-    <string name="about">About</string>
-    <string name="rate_us">Rate Us</string>
-    <string name="feedback">Feedback</string>
-    <string name="contact">Contact</string>
-    <string name="support">Suporte</string>
+    <!-- Conta -->
     <string name="account">Account</string>
     <string name="view_and_edit_account">View and edit your account settings</string>
-    <string name="security">Security</string>
-    <string name="more_security">Change your password</string>
-    <string name="privacy_and_permissions">Privacy and permissions</string>
-    <string name="view_and_edit_privacy_and_permissions">View and edit your privacy and permissions</string>
-    <string name="notifications">Notifications</string>
-    <string name="customize_notifications">Customize notifications</string>
-
-    <string name="more_customization">More Customizations</string>
-    <string name="customize_it_moro">Customize it more to fit your usage</string>
+    <string name="hello_user">Olá, </string>
+    <string name="logout">Logout</string>
 
     <!-- Tema -->
     <string name="theme">Tema</string>
@@ -161,27 +195,73 @@
     <string name="changing_theme">Alterando o Tema</string>
     <string name="please_wait_changing_theme">Por favor aguarde enquanto aplicamos o novo tema…</string>
 
-    <!-- Seleção de Idioma -->
+    <!-- Idioma -->
     <string name="language">Idioma</string>
-    <string name="language_selection">Selecione o Idioma</string>
     <string name="language_and_region"><![CDATA[Idioma & Região]]></string>
+    <string name="language_selection">Selecione o Idioma</string>
     <string name="language_default">Idioma do Dispositvo</string>
+    <string name="system_language">Automatico (Idioma do Dispositivo)</string>
     <string name="language_english">English (US)</string>
+    <string name="language_english_us">Inglês (US)</string>
     <string name="language_brazilian_portuguese">Português do Brasil</string>
+    <string name="language_portuguese_br">Português (BR)</string>
     <string name="language_portugal_portuguese">Português de Portugal</string>
     <string name="language_spanish">Español</string>
+    <string name="language_spanish_es">Espanhol</string>
     <string name="changing_language">Alterando o idioma</string>
     <string name="please_wait_changing_language">Por favor aguarde enquanto aplicamos o novo idioma…</string>
     <string name="more_languages_soon">Mais idiomas em breve</string>
+    <string name="languages_subtext">Português, inglês, espanhol…</string>
     <string name="ai_language">Conteúdo produzido por IA</string>
     <string name="ai_language_warning">Alguns dos idiomas listados, foram traduzidos por IA, se você encontrou um erro, por favor me envie um feedback, contendo um screenshot e a tradução correta.</string>
-    <string name="languages_subtext">Português, inglês, espanhol…</string>
-    <string name="currency_selection">Selecione a moeda</string>
+
+    <!-- Moeda -->
     <string name="currency">Moeda</string>
+    <string name="moeda">Moeda</string>
+    <string name="currency_selection">Selecione a moeda</string>
     <string name="more_currencies_soon">Mais moedas em breve</string>
-    <string name="system_language">Automatico (Idioma do Dispositivo)</string>
-    <string name="preferences">Preferences</string>
-    <string name="default_unit">Unidade padrão</string>
+    <string name="currency_brl">Real (R$)</string>
+    <string name="currency_usd">Dólar ($)</string>
+    <string name="currency_eur">Euro (€)</string>
 
+    <!-- Configurações de Preço -->
+    <string name="price_settings">Configurações de preço</string>
 
+    <!-- Notificações -->
+    <string name="notifications">Notifications</string>
+    <string name="notifications_title">Notificações</string>
+    <string name="customize_notifications">Customize notifications</string>
+    <string name="push_notifications">Notificações push</string>
+    <string name="receive_reminders_and_warnings">Receber lembretes e avisos</string>
+
+    <!-- Personalização -->
+    <string name="more_customization">More Customizations</string>
+    <string name="customize_it_moro">Customize it more to fit your usage</string>
+
+    <!-- Segurança & Privacidade -->
+    <string name="security">Security</string>
+    <string name="security_title">Segurança</string>
+    <string name="more_security">Change your password</string>
+    <string name="privacy_and_permissions">Privacy and permissions</string>
+    <string name="view_and_edit_privacy_and_permissions">View and edit your privacy and permissions</string>
+    <string name="privacy_policy">Política de Privacidade</string>
+    <string name="terms_of_use">Termos de Uso</string>
+
+    <!-- Suporte -->
+    <string name="support">Suporte</string>
+    <string name="support_and_security">Suporte e Segurança</string>
+    <string name="contact">Contact</string>
+    <string name="feedback">Feedback</string>
+    <string name="rate_us">Rate Us</string>
+    <string name="about">About</string>
+
+    <!-- Premium -->
+    <string name="buy_premium">Comprar Premium</string>
+    <string name="remove_premium">Remover Premium</string>
+
+    <!-- ========================================= -->
+    <!-- DIVERSOS -->
+    <!-- ========================================= -->
+    <string name="unknown_version">Versão Desconhecida</string>
+    <string name="and_conjunction"> e </string>
 </resources>
