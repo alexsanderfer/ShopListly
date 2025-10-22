@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/21. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/22. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -178,18 +178,20 @@ fun SettingsScreenContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Termos de Uso",
+                    text = stringResource(R.string.terms_of_use),
                     color = MaterialTheme.colorScheme.primary,
                     textDecoration = TextDecoration.Underline,
                     fontSize = 12.sp,
                     modifier = Modifier.clickable { }
                 )
+                Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = " & ",
+                    text = stringResource(R.string.and_conjunction),
                     fontSize = 12.sp
                 )
+                Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = "Política de Privacidade",
+                    text = stringResource(R.string.privacy_policy),
                     color = MaterialTheme.colorScheme.primary,
                     textDecoration = TextDecoration.Underline,
                     fontSize = 12.sp,
@@ -217,9 +219,9 @@ fun getThemeDisplayName(themeCode: String): String {
 @Composable
 fun getLanguageDisplayName(languageCode: String): String {
     return when (languageCode) {
-        "pt-BR", "pt" -> "Português (BR)"
-        "en" -> "English (US)"
-        "es-ES", "es" -> "Español"
+        "pt-BR", "pt" -> stringResource(R.string.language_portuguese_br)
+        "en" -> stringResource(R.string.language_english_us)
+        "es-ES", "es" -> stringResource(R.string.language_spanish_es)
         "system" -> stringResource(R.string.system_language)
         else -> stringResource(R.string.system_language)
     }
@@ -228,9 +230,9 @@ fun getLanguageDisplayName(languageCode: String): String {
 @Composable
 fun getCurrencyDisplayName(currencyCode: String): String {
     return when (currencyCode) {
-        "BRL" -> "Real (R$)"
-        "USD" -> "Dólar ($)"
-        "EUR" -> "Euro (€)"
+        "BRL" -> stringResource(R.string.currency_brl)
+        "USD" -> stringResource(R.string.currency_usd)
+        "EUR" -> stringResource(R.string.currency_eur)
         "system" -> stringResource(R.string.system_default)
         else -> stringResource(R.string.system_default)
     }
@@ -290,7 +292,7 @@ fun ProfileCardUI(
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = "Olá, ",
+                        text = stringResource(R.string.hello_user),
                         fontWeight = FontWeight.Bold,
                     )
                 }
@@ -306,7 +308,7 @@ fun ProfileCardUI(
                     contentPadding = PaddingValues(horizontal = 30.dp),
                 ) {
                     Text(
-                        text = "Visualizar",
+                        text = stringResource(R.string.view),
                         color = MaterialTheme.colorScheme.onSecondary,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
@@ -317,7 +319,7 @@ fun ProfileCardUI(
             Spacer(modifier = Modifier.width(15.dp))
             Image(
                 painter = painterResource(id = R.drawable.ic_profile_card_image),
-                contentDescription = "",
+                contentDescription = stringResource(R.string.profile_image_content_description),
                 modifier = Modifier.height(140.dp),
             )
         }
@@ -386,29 +388,28 @@ fun PreferencesOptionsUI(
         )
         SettingsItemWithSelection(
             icon = R.drawable.ic_currency,
-            mainText = "Moeda",
+            mainText = stringResource(R.string.moeda),
             currentSelection = currentCurrency,
             onClick = onCurrencyClick
         )
         SettingsItem(
             icon = R.drawable.ic_more,
-            mainText = "Categoria padrão",
+            mainText = stringResource(R.string.default_category),
             onClick = onDefaultCategoryClick
         )
         SettingsItem(
             icon = R.drawable.baseline_person_24,
-            mainText = "Configurações de preço",
+            mainText = stringResource(R.string.price_settings),
             onClick = onPriceSettingsClick
         )
         SettingsItem(
             icon = R.drawable.ic_more,
-            mainText = "Ordenação",
+            mainText = stringResource(R.string.sorting),
             onClick = onSortingClick
         )
     }
 }
 
-// Componente padronizado para itens sem seleção
 @Composable
 fun SettingsItem(
     icon: Int,
@@ -464,7 +465,6 @@ fun SettingsItem(
     }
 }
 
-// Componente padronizado para itens com seleção atual
 @Composable
 fun SettingsItemWithSelection(
     icon: Int,
@@ -547,7 +547,7 @@ fun GeneralOptionsUI(
             .padding(top = 10.dp)
     ) {
         Text(
-            text = "Notificações",
+            text = stringResource(R.string.notifications_title),
             color = MaterialTheme.colorScheme.secondary,
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
@@ -555,8 +555,8 @@ fun GeneralOptionsUI(
         )
         SettingsItemWithSubtext(
             icon = R.drawable.ic_rounded_notification,
-            mainText = "Notificações push",
-            subText = "Receber lembretes e avisos",
+            mainText = stringResource(R.string.push_notifications),
+            subText = stringResource(R.string.receive_reminders_and_warnings),
             onClick = onNotificationsClick
         )
     }
@@ -643,7 +643,7 @@ fun SupportOptionsUI(
             .padding(top = 10.dp)
     ) {
         Text(
-            text = "Suporte e Segurança",
+            text = stringResource(R.string.support_and_security),
             color = MaterialTheme.colorScheme.secondary,
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
@@ -651,7 +651,7 @@ fun SupportOptionsUI(
         )
         SettingsItem(
             icon = R.drawable.security,
-            mainText = "Segurança",
+            mainText = stringResource(R.string.security_title),
             onClick = onSecurityClick
         )
         SettingsItem(
@@ -716,7 +716,9 @@ fun SettingsTopBar(
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.no_ads_icon),
-                    contentDescription = if (isPremium) "Remove Premium" else "Buy Premium"
+                    contentDescription = if (isPremium) stringResource(R.string.remove_premium) else stringResource(
+                        R.string.buy_premium
+                    )
                 )
             }
         },
