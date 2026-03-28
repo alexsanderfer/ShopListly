@@ -17,7 +17,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.alexsander.shoplistly.data.model.Category
 import io.alexsander.shoplistly.data.model.ShoppingItem
 import io.alexsander.shoplistly.data.repository.EmojiRepository
-import io.alexsander.shoplistly.data.repository.ItemsRepository
 import io.alexsander.shoplistly.data.repository.ShoppingRepository
 import io.alexsander.shoplistly.ui.AddCategoryUiState
 import jakarta.inject.Inject
@@ -41,7 +40,6 @@ sealed interface SaveItemUiState {
 @HiltViewModel
 class ShoppingViewModel @Inject constructor(
     private val repository: ShoppingRepository,
-    private val itemsRepository: ItemsRepository,
     private val emojiRepository: EmojiRepository
 ) : ViewModel() {
 
@@ -116,13 +114,13 @@ class ShoppingViewModel @Inject constructor(
     var itemImageUri by mutableStateOf<Uri?>(null)
 
     // Dados
-    val categories = repository.categories.stateIn(
+    val categories = repository.getAllCategories().stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
         emptyList()
     )
 
-    val shoppingItems = repository.items.stateIn(
+    val shoppingItems = repository.getAllItems().stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
         emptyList()
@@ -165,8 +163,7 @@ class ShoppingViewModel @Inject constructor(
 
     // [Métodos CRUD Básicos] - Adicionados os métodos faltantes
     fun addCategory(category: Category) = viewModelScope.launch {
-        val customCategory = category.copy(isCustom = true)
-        repository.addCategory(customCategory)
+        repository.insertCategory(category)
     }
 
     suspend fun getCategoryById(id: Int): Category? {
@@ -182,7 +179,7 @@ class ShoppingViewModel @Inject constructor(
     }
 
     fun addItem(item: ShoppingItem) = viewModelScope.launch {
-        repository.addItem(item)
+        repository.insertItem(item)
     }
 
     fun updateItem(item: ShoppingItem) = viewModelScope.launch {
@@ -193,15 +190,9 @@ class ShoppingViewModel @Inject constructor(
         repository.deleteItem(item)
     }
 
-    // [Métodos Principais] - Versão corrigida do getOrCreateCategory
+    // [Métodos Principais]
     suspend fun getOrCreateCategory(name: String, color: String, icon: String): Category {
-        return repository.getCategoryByName(name)?.let { existing ->
-            if (existing.color != color) {
-                existing.copy(color = color).also { updateCategory(it) }
-            } else {
-                existing
-            }
-        } ?: Category(name = name, color = color, icon = icon).also { addCategory(it) }
+        return repository.getOrCreateCategory(name, color, icon)
     }
 
     fun saveItem(
@@ -212,17 +203,8 @@ class ShoppingViewModel @Inject constructor(
     ) = viewModelScope.launch {
         _saveState.value = SaveItemUiState.Loading
         try {
-            val categoryId = if (!categoryName.isNullOrBlank()) {
-                getOrCreateCategory(categoryName, categoryColor, categoryIcon).id
-            } else null
-
-            val savedItem = if (item.id == 0) {
-                item.copy(categoryId = categoryId).also { addItem(it) }
-            } else {
-                item.copy(categoryId = categoryId).also { updateItem(it) }
-            }
-
-            _saveState.value = SaveItemUiState.Success(savedItem.id.takeIf { it != 0 })
+            repository.saveShoppingItem(item, categoryName, categoryColor, categoryIcon)
+            _saveState.value = SaveItemUiState.Success(item.id.takeIf { it != 0 })
         } catch (e: Exception) {
             _saveState.value = SaveItemUiState.Error(
                 e.localizedMessage ?: "Erro ao salvar item"

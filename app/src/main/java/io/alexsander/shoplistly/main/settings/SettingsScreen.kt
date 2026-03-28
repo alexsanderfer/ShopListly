@@ -54,8 +54,14 @@ import androidx.navigation.NavController
 import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.data.model.MeasurementUnit
 import io.alexsander.shoplistly.data.model.getDisplayName
+import io.alexsander.shoplistly.navigation.AboutRoute
 import io.alexsander.shoplistly.navigation.CurrencySelectionScreenRoute
+import io.alexsander.shoplistly.navigation.DefaultCategorySelectionRoute
 import io.alexsander.shoplistly.navigation.LanguageSelectionScreenRoute
+import io.alexsander.shoplistly.navigation.NotificationsSettingsRoute
+import io.alexsander.shoplistly.navigation.PriceSettingsRoute
+import io.alexsander.shoplistly.navigation.SecuritySettingsRoute
+import io.alexsander.shoplistly.navigation.SortingSettingsRoute
 import io.alexsander.shoplistly.navigation.ThemeSelectionScreenRoute
 import io.alexsander.shoplistly.navigation.UnitSelectionScreenRoute
 import io.alexsander.shoplistly.utils.PremiumStatusHelper
@@ -137,13 +143,13 @@ fun SettingsScreenContent(
                     navController.navigate(CurrencySelectionScreenRoute)
                 },
                 onDefaultCategoryClick = {
-                    // navController.navigate(Destination.DefaultCategorySelectionScreen)
+                    navController.navigate(DefaultCategorySelectionRoute)
                 },
                 onPriceSettingsClick = {
-                    // navController.navigate(Destination.PriceSettingsScreen)
+                    navController.navigate(PriceSettingsRoute)
                 },
                 onSortingClick = {
-                    // navController.navigate(Destination.SortingScreen)
+                    navController.navigate(SortingSettingsRoute)
                 }
             )
         }
@@ -151,7 +157,7 @@ fun SettingsScreenContent(
         item {
             GeneralOptionsUI(
                 onNotificationsClick = {
-                    // Navegar para configurações de notificação
+                    navController.navigate(NotificationsSettingsRoute)
                 }
             )
         }
@@ -159,11 +165,10 @@ fun SettingsScreenContent(
         item {
             SupportOptionsUI(
                 onAboutClick = {
+                    navController.navigate(AboutRoute)
                 },
                 onSecurityClick = {
-                    // Navegar para configurações de segurança
-                },
-                navigateToLogin = {
+                    navController.navigate(SecuritySettingsRoute)
                 }
             )
         }
@@ -631,12 +636,8 @@ fun SettingsItemWithSubtext(
 @Composable
 fun SupportOptionsUI(
     onAboutClick: () -> Unit,
-    onSecurityClick: () -> Unit,
-    navigateToLogin: () -> Unit
+    onSecurityClick: () -> Unit
 ) {
-    rememberCoroutineScope()
-    LocalContext.current
-
     Column(
         modifier = Modifier
             .padding(horizontal = 14.dp)

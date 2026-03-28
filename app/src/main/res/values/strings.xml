@@ -254,6 +254,8 @@
     <string name="feedback">Feedback</string>
     <string name="rate_us">Rate Us</string>
     <string name="about">About</string>
+    <string name="about_description">ShopListly is your simple and smart shopping companion. Organize your lists, manage categories, and keep track of your purchases easily.</string>
+    <string name="about_description2">It\'s free without ADS. Forever!</string>
 
     <!-- Premium -->
     <string name="buy_premium">Buy Premium</string>

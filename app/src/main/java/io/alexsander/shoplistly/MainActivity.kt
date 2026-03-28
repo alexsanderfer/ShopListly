@@ -8,54 +8,30 @@ package io.alexsander.shoplistly
 
 import android.content.Context
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.google.android.gms.ads.AdListener
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.AdSize
-import com.google.android.gms.ads.AdView
-import com.google.android.gms.ads.LoadAdError
-import com.google.android.gms.ads.MobileAds
 import dagger.hilt.android.AndroidEntryPoint
 import io.alexsander.shoplistly.navigation.navhost.AppNavigation
-import io.alexsander.shoplistly.navigation.HomeRoute
 import io.alexsander.shoplistly.ui.theme.ShopListlyTheme
-import io.alexsander.shoplistly.utils.AdUtils
 import io.alexsander.shoplistly.utils.AdViewModel
 import io.alexsander.shoplistly.utils.LocaleContextWrapper
 import io.alexsander.shoplistly.utils.UserPreferences
@@ -64,9 +40,6 @@ import io.alexsander.shoplistly.viewmodel.ThemeViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import java.util.Locale
-
-private const val TAG = "MainActivity"
-private const val BANNER_ID = "ca-app-pub-3940256099942544/6300978111"
 
 @ExperimentalFoundationApi
 @ExperimentalLayoutApi
@@ -82,7 +55,6 @@ class MainActivity : ComponentActivity() {
         userPreferences = UserPreferences(this)
 
         setContent {
-            val context = LocalContext.current
             val view = LocalView.current
             val configuration = LocalConfiguration.current
 
@@ -106,38 +78,8 @@ class MainActivity : ComponentActivity() {
                 onDispose {}
             }
 
-            LaunchedEffect(Unit) {
-                MobileAds.initialize(context) { initStatus ->
-                    Log.d(TAG, "Mobile Ads initialized: ${initStatus.adapterStatusMap}")
-                    AdUtils.preload(context) {
-                        Log.d(TAG, "Interstitial preloaded successfully")
-                    }
-                }
-            }
-
             ShopListlyTheme(darkTheme = isDarkTheme) {
                 val navController = rememberNavController()
-                val navBackStackEntry by navController.currentBackStackEntryAsState()
-                val currentIsPremium by rememberUpdatedState(isPremium)
-
-                // Sincroniza o estado premium com o AdViewModel
-                LaunchedEffect(isPremium) {
-                    Log.d(TAG, "Premium status changed: $isPremium")
-                    adViewModel.updatePremiumStatus(isPremium)
-                }
-
-                LaunchedEffect(navBackStackEntry) {
-                    val currentDestination = navBackStackEntry?.destination
-
-                    if (!currentIsPremium && currentDestination?.hasRoute(HomeRoute::class) == true) {
-                        AdUtils.showIfAvailable(this@MainActivity) {
-                            Log.d(TAG, "Interstitial exibido ao retornar ao Home")
-                        }
-                    }
-                }
-
-                val bannerHeight = 60.dp
-                val bottomNavHeight = 99.dp
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
@@ -149,22 +91,6 @@ class MainActivity : ComponentActivity() {
                             premiumViewModel = premiumViewModel,
                             adViewModel = adViewModel
                         )
-
-                        if (!isPremium) {
-                            BannerAdView(
-                                modifier = Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .padding(bottom = bottomNavHeight)
-                                    .fillMaxWidth()
-                                    .height(bannerHeight),
-                                onAdLoaded = {
-                                    Log.d(TAG, "Banner ad loaded successfully")
-                                },
-                                onAdFailedToLoad = { error ->
-                                    Log.e(TAG, "Banner ad failed to load: ${error.message}")
-                                }
-                            )
-                        }
                     }
                 }
             }
@@ -182,80 +108,4 @@ class MainActivity : ComponentActivity() {
         }
         super.attachBaseContext(LocaleContextWrapper.wrap(newBase, locale))
     }
-}
-
-@Composable
-private fun BannerAdView(
-    modifier: Modifier = Modifier,
-    onAdLoaded: () -> Unit = {},
-    onAdFailedToLoad: (LoadAdError) -> Unit = {}
-) {
-    val context = LocalContext.current
-    val currentOnAdLoaded by rememberUpdatedState(onAdLoaded)
-    val currentOnAdFailedToLoad by rememberUpdatedState(onAdFailedToLoad)
-
-    var adView by remember { mutableStateOf<AdView?>(null) }
-
-    DisposableEffect(Unit) {
-        Log.d(TAG, "BannerAdView created")
-        onDispose {
-            Log.d(TAG, "BannerAdView disposed, destroying AdView")
-            adView?.destroy()
-        }
-    }
-
-    AndroidView(
-        modifier = modifier.background(Color.Transparent),
-        factory = { ctx ->
-            Log.d(TAG, "Creating new AdView instance")
-            AdView(ctx).apply {
-                setAdSize(AdSize.BANNER)
-                adUnitId = BANNER_ID
-
-                adListener = object : AdListener() {
-                    override fun onAdLoaded() {
-                        Log.d(TAG, "✓ Banner ad loaded successfully")
-                        currentOnAdLoaded()
-                    }
-
-                    override fun onAdFailedToLoad(error: LoadAdError) {
-                        Log.e(
-                            TAG, """
-                            ✗ Banner failed to load:
-                            - Message: ${error.message}
-                            - Code: ${error.code}
-                            - Domain: ${error.domain}
-                            - Cause: ${error.cause}
-                            - Response Info: ${error.responseInfo}
-                        """.trimIndent()
-                        )
-                        currentOnAdFailedToLoad(error)
-                    }
-
-                    override fun onAdOpened() {
-                        Log.d(TAG, "Banner ad opened")
-                    }
-
-                    override fun onAdClicked() {
-                        Log.d(TAG, "Banner ad clicked")
-                    }
-
-                    override fun onAdImpression() {
-                        Log.d(TAG, "Banner ad impression recorded")
-                    }
-                }
-
-                adView = this
-
-                val adRequest = AdRequest.Builder().build()
-                loadAd(adRequest)
-                Log.d(TAG, "Banner ad request sent with ID: $BANNER_ID")
-            }
-        },
-        update = { view ->
-            if (view.adListener == null) {
-                Log.w(TAG, "AdView perdeu o listener, reconfigurando...")
-            }
-        }
-    )
 }

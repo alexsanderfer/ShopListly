@@ -256,6 +256,7 @@
     <string name="about">About</string>
 
     <!-- Premium -->
+    <string name="about_description2">É grátis e sem anúncios. Para sempre!</string>
     <string name="buy_premium">Comprar Premium</string>
     <string name="remove_premium">Remover Premium</string>
 
@@ -264,4 +265,5 @@
     <!-- ========================================= -->
     <string name="unknown_version">Versão Desconhecida</string>
     <string name="and_conjunction"> e </string>
+    <string name="about_description">ShopListly é seu companheiro de compras simples e inteligente. Organize suas listas, gerencie categorias e acompanhe suas compras com facilidade.</string>
 </resources>

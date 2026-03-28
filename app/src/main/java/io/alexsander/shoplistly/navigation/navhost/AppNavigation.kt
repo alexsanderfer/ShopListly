@@ -8,6 +8,9 @@ package io.alexsander.shoplistly.navigation.navhost
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -22,18 +25,25 @@ import io.alexsander.shoplistly.main.categories.AddCategoryScreen
 import io.alexsander.shoplistly.main.categories.SelectCategoryScreen
 import io.alexsander.shoplistly.main.lists.ListDetailsScreen
 import io.alexsander.shoplistly.main.lists.NewListScreen
+import io.alexsander.shoplistly.main.settings.AboutScreen
 import io.alexsander.shoplistly.main.settings.CurrencySelectionScreen
 import io.alexsander.shoplistly.main.settings.LanguageSelectionScreen
 import io.alexsander.shoplistly.main.settings.ThemeScreen
+import io.alexsander.shoplistly.navigation.AboutRoute
 import io.alexsander.shoplistly.navigation.AddCategoryRoute
 import io.alexsander.shoplistly.navigation.AddItemRoute
 import io.alexsander.shoplistly.navigation.CurrencySelectionScreenRoute
+import io.alexsander.shoplistly.navigation.DefaultCategorySelectionRoute
 import io.alexsander.shoplistly.navigation.EditCategoryRoute
 import io.alexsander.shoplistly.navigation.HomeRoute
 import io.alexsander.shoplistly.navigation.LanguageSelectionScreenRoute
 import io.alexsander.shoplistly.navigation.ListDetailsRoute
 import io.alexsander.shoplistly.navigation.NewListRoute
+import io.alexsander.shoplistly.navigation.NotificationsSettingsRoute
+import io.alexsander.shoplistly.navigation.PriceSettingsRoute
+import io.alexsander.shoplistly.navigation.SecuritySettingsRoute
 import io.alexsander.shoplistly.navigation.SelectCategoryRoute
+import io.alexsander.shoplistly.navigation.SortingSettingsRoute
 import io.alexsander.shoplistly.navigation.ThemeSelectionScreenRoute
 import io.alexsander.shoplistly.navigation.UnitSelectionScreenRoute
 import io.alexsander.shoplistly.ui.screens.ItemEditorScreen
@@ -157,6 +167,54 @@ fun AppNavigation(
             UnitSelectionScreen(
                 navController = navController,
             )
+        }
+
+        composable<AboutRoute> {
+            AboutScreen(navController = navController)
+        }
+
+        // Placeholders for missing settings screens
+        composable<DefaultCategorySelectionRoute> {
+            PlaceholderSettingsScreen("Default Category", navController)
+        }
+        composable<PriceSettingsRoute> {
+            PlaceholderSettingsScreen("Price Settings", navController)
+        }
+        composable<SortingSettingsRoute> {
+            PlaceholderSettingsScreen("Sorting Settings", navController)
+        }
+        composable<NotificationsSettingsRoute> {
+            PlaceholderSettingsScreen("Notifications Settings", navController)
+        }
+        composable<SecuritySettingsRoute> {
+            PlaceholderSettingsScreen("Security Settings", navController)
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PlaceholderSettingsScreen(title: String, navController: androidx.navigation.NavController) {
+    androidx.compose.material3.Scaffold(
+        topBar = {
+            androidx.compose.material3.CenterAlignedTopAppBar(
+                title = { androidx.compose.material3.Text(title) },
+                navigationIcon = {
+                    androidx.compose.material3.IconButton(onClick = { navController.popBackStack() }) {
+                        androidx.compose.material3.Icon(
+                            androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back"
+                        )
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        androidx.compose.foundation.layout.Box(
+            modifier = androidx.compose.ui.Modifier.padding(padding).fillMaxSize(),
+            contentAlignment = androidx.compose.ui.Alignment.Center
+        ) {
+            androidx.compose.material3.Text("This feature is coming soon!")
         }
     }
 }

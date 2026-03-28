@@ -6,7 +6,6 @@
 
 package io.alexsander.shoplistly.viewmodel
 
-import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.runtime.State
@@ -16,18 +15,13 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import io.alexsander.shoplistly.data.DeepSeekRepository
-import io.alexsander.shoplistly.data.dao.CategoryDao
-import io.alexsander.shoplistly.data.dao.ShoppingItemDao
-import io.alexsander.shoplistly.data.dao.ShoppingListDao
+import io.alexsander.shoplistly.data.local.ShoppingItemWithCategory
 import io.alexsander.shoplistly.data.model.Category
 import io.alexsander.shoplistly.data.model.ShoppingItem
 import io.alexsander.shoplistly.data.model.ShoppingList
 import io.alexsander.shoplistly.data.model.ShoppingListWithItems
-import io.alexsander.shoplistly.data.repository.CategoryRepository
-import io.alexsander.shoplistly.data.repository.ItemsRepository
-import io.alexsander.shoplistly.data.repository.ShoppingListRepository
+import io.alexsander.shoplistly.data.repository.ShoppingRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -39,14 +33,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ShoppingListViewModel @Inject constructor(
-    @param:ApplicationContext private val appContext: Context,
-    private val repository: ShoppingListRepository,
-    private val categoryDao: CategoryDao,
-    private val itemsRepository: ItemsRepository,
-    private val categoryRepository: CategoryRepository,
+    private val repository: ShoppingRepository,
     private val chatGptRepository: DeepSeekRepository,
-    private val shoppingItemDao: ShoppingItemDao,
-    private val shoppingListDao: ShoppingListDao,
 ) : ViewModel() {
 
     private val _suggestions = mutableStateOf<List<String>>(emptyList())
@@ -68,18 +56,12 @@ class ShoppingListViewModel @Inject constructor(
     }
 
     // Adicione este StateFlow para as categorias
-    val categories: StateFlow<List<Category>> = categoryDao.getAllCategories()
+    val categories: StateFlow<List<Category>> = repository.getAllCategories()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
-
-    init {
-        viewModelScope.launch {
-            categoryDao.ensureDefaultCategoriesExist(appContext)
-        }
-    }
 
     var itemImageBitmap by mutableStateOf<Bitmap?>(null)
         private set
@@ -101,7 +83,7 @@ class ShoppingListViewModel @Inject constructor(
     }
 
     val listsWithItems: StateFlow<List<ShoppingListWithItems>> =
-        shoppingListDao.getListsWithItems()
+        repository.getAllLists()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val allLists = repository.getAllLists()
@@ -111,8 +93,8 @@ class ShoppingListViewModel @Inject constructor(
             initialValue = emptyList()
         )
 
-    fun getItemsForList(listId: Int): Flow<List<ShoppingItem>> {
-        return itemsRepository.getItemsForList(listId)
+    fun getItemsForList(listId: Int): Flow<List<ShoppingItemWithCategory>> {
+        return repository.getItemsForList(listId)
     }
 
 
@@ -148,7 +130,7 @@ class ShoppingListViewModel @Inject constructor(
                 val newListId = repository.insertList(newList).toInt()
 
                 original.items.forEach { item ->
-                    itemsRepository.insertItem(
+                    repository.insertItem(
                         item.copy(
                             id = 0,
                             listId = newListId,
@@ -171,59 +153,38 @@ class ShoppingListViewModel @Inject constructor(
 
     // Get item by ID
     suspend fun getItemById(itemId: Int): ShoppingItem? {
-        return itemsRepository.getItemById(itemId)
+        return repository.getItemById(itemId)
     }
 
     // get items marked as checked
-    suspend fun getCheckedItemsForList(listId: Int): Flow<List<ShoppingItem>> {
-        return itemsRepository.getCheckedItemsForList(listId)
+    suspend fun getCheckedItemsForList(listId: Int): Flow<List<ShoppingItemWithCategory>> {
+        return repository.getItemsForList(listId)
     }
 
     fun toggleItemChecked(item: ShoppingItem) {
         viewModelScope.launch {
-            shoppingItemDao.updateItem(item.copy(isChecked = !item.isChecked))
+            repository.updateItemCompletion(item.id, !item.isChecked)
         }
     }
 
-    private suspend fun updateListCounters(listId: Int) {
-        val items = itemsRepository.getItemsForList(listId).first()
-        val totalItems = items.size
-        val completedItems = items.count { it.isChecked }
-
-        repository.updateList(
-            ShoppingList(
-                id = listId,
-                name = repository.getListById(listId).first()?.name ?: "",
-                totalItems = totalItems,
-                completedItems = completedItems,
-                createdAt = repository.getListById(listId).first()?.createdAt ?: 0
-            )
-        )
-    }
-
-
-    // Modifique estes métodos existentes:
     fun addItemToList(listId: Int, itemName: String) {
         viewModelScope.launch {
-            val newItem = ShoppingItem(
-                name = itemName,
-                listId = listId
+            repository.insertItem(
+                ShoppingItem(
+                    name = itemName,
+                    listId = listId
+                )
             )
-            shoppingItemDao.insertItem(newItem)
-            updateListCounters(listId)
         }
     }
 
     fun deleteItem(item: ShoppingItem) = viewModelScope.launch {
-        val listId = item.listId
-        itemsRepository.deleteItem(item.id)
-        updateListCounters(listId) // Atualiza contadores após remover
+        repository.deleteItem(item)
     }
-
 
     fun updateItem(item: ShoppingItem) {
         viewModelScope.launch {
-            itemsRepository.updateItem(item)
+            repository.updateItem(item)
         }
     }
 
@@ -253,7 +214,7 @@ class ShoppingListViewModel @Inject constructor(
     }
 
     fun getAllCategories(): Flow<List<Category>> {
-        return categoryRepository.getAllCategories()
+        return repository.getAllCategories()
     }
 
 }

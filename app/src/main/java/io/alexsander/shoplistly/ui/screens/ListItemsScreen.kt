@@ -36,6 +36,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import io.alexsander.shoplistly.data.local.ShoppingItemWithCategory
 import io.alexsander.shoplistly.data.model.ShoppingItem
 import io.alexsander.shoplistly.viewmodel.ShoppingListViewModel
 import kotlinx.coroutines.launch
@@ -93,7 +94,7 @@ fun ListItemsScreen(
         ) {
             // Barra de progresso
             LinearProgressIndicator(
-                progress = calculateListProgress(items),
+                progress = { calculateListProgress(items) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(8.dp),
@@ -159,8 +160,8 @@ fun ListItemsScreen(
     }
 }
 
-private fun calculateListProgress(items: List<ShoppingItem>): Float {
+private fun calculateListProgress(items: List<ShoppingItemWithCategory>): Float {
     if (items.isEmpty()) return 0f
-    val completed = items.count { it.isChecked }
+    val completed = items.count { it.item.isChecked }
     return completed.toFloat() / items.size.toFloat()
 }

@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import io.alexsander.shoplistly.R
+import io.alexsander.shoplistly.data.local.ShoppingItemWithCategory
 import io.alexsander.shoplistly.data.model.ShoppingItem
 import io.alexsander.shoplistly.data.model.ShoppingList
 import io.alexsander.shoplistly.navigation.AddItemRoute
@@ -83,7 +84,7 @@ fun ListDetailsScreen(
     val categories by viewModel.categories.collectAsState()
 
     val progress = calculateListProgress(allItems)
-    val completedCount = allItems.count { it.isChecked }
+    val completedCount = allItems.count { it.item.isChecked }
     var showCompletedItems by remember { mutableStateOf(true) }
 
     // Novos estados para os modais e opções
@@ -102,20 +103,13 @@ fun ListDetailsScreen(
             allItems
         } else {
             allItems.filter { item ->
-                item.name.contains(searchQuery, ignoreCase = true)
+                item.item.name.contains(searchQuery, ignoreCase = true)
             }
         }
     }
 
     val completedItems = remember(allItems) {
-        allItems.filter { it.isChecked }
-    }
-
-    // Calcula o padding do FAB baseado no estado dos ads
-    val fabBottomPadding = when {
-        isPremium -> 0.dp // Sem ads, sem padding extra
-        isAdLoaded -> 60.dp // Com ads carregados, precisa de espaço para o banner
-        else -> 0.dp // Sem ads carregados ainda, sem padding extra
+        allItems.filter { it.item.isChecked }
     }
 
     Scaffold(
@@ -191,8 +185,7 @@ fun ListDetailsScreen(
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 elevation = FloatingActionButtonDefaults.elevation(
                     defaultElevation = 6.dp
-                ),
-                modifier = Modifier.padding(bottom = fabBottomPadding)
+                )
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -291,12 +284,13 @@ fun ListDetailsScreen(
                         .padding(horizontal = 8.dp),
                     contentPadding = PaddingValues(
                         top = 8.dp,
-                        bottom = if (!isPremium && isAdLoaded) 68.dp else 8.dp
+                        bottom = 8.dp
                     )
                 ) {
                     // Itens não completos
-                    items(filteredItems.filter { !it.isChecked }) { item ->
-                        val itemCategory = categories.firstOrNull { it.id == item.categoryId }
+                    items(filteredItems.filter { !it.item.isChecked }) { itemWithCategory ->
+                        val item = itemWithCategory.item
+                        val itemCategory = itemWithCategory.category
 
                         ItemCard(
                             item = item,
@@ -343,9 +337,9 @@ fun ListDetailsScreen(
                         }
 
                         if (showCompletedItems) {
-                            items(completedItems) { item ->
-                                val itemCategory =
-                                    categories.firstOrNull { it.id == item.categoryId }
+                            items(completedItems) { itemWithCategory ->
+                                val item = itemWithCategory.item
+                                val itemCategory = itemWithCategory.category
 
                                 ItemCard(
                                     item = item,
@@ -434,9 +428,9 @@ fun ListDetailsScreen(
     }
 }
 
-private fun calculateListProgress(items: List<ShoppingItem>): Float {
+private fun calculateListProgress(items: List<ShoppingItemWithCategory>): Float {
     if (items.isEmpty()) return 0f
-    val completed = items.count { it.isChecked }
+    val completed = items.count { it.item.isChecked }
     return completed.toFloat() / items.size.toFloat()
 }
 

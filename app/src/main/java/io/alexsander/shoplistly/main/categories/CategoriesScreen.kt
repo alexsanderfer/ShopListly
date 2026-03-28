@@ -111,14 +111,8 @@ fun CategoriesScreen(
                 )
             }
 
-            if (isAdLoaded) {
-                item {
-                    Spacer(modifier = Modifier.height(280.dp))
-                }
-            } else {
-                item {
-                    Spacer(modifier = Modifier.height(80.dp))
-                }
+            item {
+                Spacer(modifier = Modifier.height(80.dp))
             }
         }
 
@@ -195,24 +189,6 @@ fun CategoriesTopBar(
                 )
             }
 
-            // Botão premium (mantido do código original)
-            IconButton(
-                onClick = {
-                    // Ação do premium
-                },
-                colors = IconButtonDefaults.iconButtonColors(
-                    contentColor = if (isPremium)
-                        MaterialTheme.colorScheme.primary
-                    else
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.no_ads_icon),
-                    contentDescription = if (isPremium) "Remove Premium" else "Buy Premium"
-                )
-            }
-
             // More options button com dropdown menu
             IconButton(
                 onClick = { showMoreOptionsMenu = true },
@@ -279,9 +255,7 @@ fun CategoriesFloatingActionButton(
         containerColor = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,
         elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
-        modifier = modifier.padding(
-            bottom = if (!isPremium && !isAdLoaded) 50.dp else 0.dp
-        )
+        modifier = modifier
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

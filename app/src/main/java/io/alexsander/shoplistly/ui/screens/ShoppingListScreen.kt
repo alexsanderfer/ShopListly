@@ -110,20 +110,6 @@ fun ShoppingListScreen(
     var interstitialAd by remember { mutableStateOf<InterstitialAd?>(null) }
 
 
-    LaunchedEffect(Unit) {
-        AdUtils.preload(
-            context = context,
-            onAdLoaded = { ad ->
-                interstitialAd = ad
-                Log.d("Ads", "Interstitial carregado com sucesso")
-            },
-            onAdFailedToLoad = { error ->
-                Log.e("Ads", "Falha ao carregar interstitial: $error")
-                interstitialAd = null
-            }
-        )
-    }
-
     // Separate lists into completed and incomplete
     val (completedLists, incompleteLists) = remember(listsWithItems) {
         listsWithItems.partition { it.totalItems > 0 && it.completedItems == it.totalItems }

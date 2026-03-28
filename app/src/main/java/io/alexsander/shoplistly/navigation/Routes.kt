@@ -42,6 +42,24 @@ object CurrencySelectionScreenRoute
 object UnitSelectionScreenRoute
 
 @Serializable
+object DefaultCategorySelectionRoute
+
+@Serializable
+object PriceSettingsRoute
+
+@Serializable
+object SortingSettingsRoute
+
+@Serializable
+object NotificationsSettingsRoute
+
+@Serializable
+object SecuritySettingsRoute
+
+@Serializable
+object AboutRoute
+
+@Serializable
 data class ListDetailsRoute(val listId: Int, val itemId: List<Int>? = null)
 
 @Serializable
