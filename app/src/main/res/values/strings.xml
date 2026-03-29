@@ -21,6 +21,7 @@
     <string name="search">Search</string>
     <string name="view">View</string>
     <string name="no_results_found">No results found</string>
+    <string name="none">None</string>
 
     <!-- ========================================= -->
     <!-- NAVIGATION -->
@@ -91,6 +92,8 @@
     <string name="edit_category">Edit Category</string>
     <string name="delete_category">Delete category</string>
     <string name="default_category">Default category</string>
+    <string name="choose_default_category">Choose the default category</string>
+    <string name="default_category_description">Select a default category to be used when creating new items.</string>
 
     <!-- Personalized Categories -->
     <string name="personalized_categories">Personalized Categories</string>
@@ -250,8 +253,7 @@
     <!-- Support -->
     <string name="support">Support</string>
     <string name="support_and_security">Support and Security</string>
-    <string name="contact">Contact</string>
-    <string name="feedback">Feedback</string>
+    <string name="contact_feedback">Contact and Feedback</string>
     <string name="rate_us">Rate Us</string>
     <string name="about">About</string>
     <string name="about_description">ShopListly is your simple and smart shopping companion. Organize your lists, manage categories, and keep track of your purchases easily.</string>

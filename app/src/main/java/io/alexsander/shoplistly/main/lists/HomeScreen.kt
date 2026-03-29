@@ -133,30 +133,6 @@ fun HomeTopBar(
                 )
             )
         },
-        actions = {
-            IconButton(
-                onClick = {
-                    if (isPremium) {
-                        premiumViewModel.removePremium()
-                        PremiumStatusHelper.showPremiumRemovedToast(context)
-                    } else {
-                        premiumViewModel.purchasePremium()
-                        PremiumStatusHelper.showPremiumPurchaseToast(context)
-                    }
-                },
-                colors = IconButtonDefaults.iconButtonColors(
-                    contentColor = if (isPremium)
-                        MaterialTheme.colorScheme.primary
-                    else
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.no_ads_icon),
-                    contentDescription = if (isPremium) "Remove Premium" else "Buy Premium"
-                )
-            }
-        },
         modifier = modifier
     )
 }

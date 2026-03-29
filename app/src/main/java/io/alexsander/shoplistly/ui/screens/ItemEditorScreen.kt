@@ -98,6 +98,7 @@ import io.alexsander.shoplistly.ui.components.UnitSelector
 import io.alexsander.shoplistly.utils.UserPreferences
 import io.alexsander.shoplistly.viewmodel.SaveItemUiState
 import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import kotlin.random.Random
@@ -261,6 +262,14 @@ fun ItemEditorScreen(
                 Toast.makeText(context, "Error loading item", Toast.LENGTH_SHORT).show()
             } finally {
                 isLoading = false
+            }
+        } else {
+            // Load default category if creating a new item
+            val defaultId = userPreferences.getDefaultCategoryId().first()
+            if (defaultId != null) {
+                viewModel.getCategoryById(defaultId)?.let {
+                    itemCategory = it.name
+                }
             }
         }
     }

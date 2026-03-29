@@ -172,7 +172,6 @@ fun SelectCategoryScreen(
                                 modifier = Modifier
                                     .size(36.dp)
                                     .clip(CircleShape)
-                                    .background(Color(android.graphics.Color.parseColor(category.color)))
                             ) {
                                 Text(
                                     text = category.icon ?: "🛒",

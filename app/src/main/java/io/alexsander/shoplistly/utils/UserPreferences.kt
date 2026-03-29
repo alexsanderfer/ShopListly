@@ -11,6 +11,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import io.alexsander.shoplistly.data.model.MeasurementUnit
@@ -28,6 +29,7 @@ class UserPreferences(private val context: Context) {
         private val THEME_KEY = stringPreferencesKey("theme_preference")
         private val ONBOARDING_COMPLETED_KEY = booleanPreferencesKey("onboarding_completed")
         private val CURRENCY_KEY = stringPreferencesKey("currency_preference")
+        private val DEFAULT_CATEGORY_ID_KEY = intPreferencesKey("default_category_id")
     }
 
     // Reads the onboarding completion status
@@ -92,6 +94,22 @@ class UserPreferences(private val context: Context) {
     suspend fun saveCurrencyPreference(currencyCode: String) {
         context.dataStore.edit { preferences ->
             preferences[CURRENCY_KEY] = currencyCode
+        }
+    }
+
+    // Default Category Preference
+    fun getDefaultCategoryId(): Flow<Int?> = context.dataStore.data
+        .map { preferences ->
+            preferences[DEFAULT_CATEGORY_ID_KEY]
+        }
+
+    suspend fun saveDefaultCategoryId(categoryId: Int?) {
+        context.dataStore.edit { preferences ->
+            if (categoryId == null) {
+                preferences.remove(DEFAULT_CATEGORY_ID_KEY)
+            } else {
+                preferences[DEFAULT_CATEGORY_ID_KEY] = categoryId
+            }
         }
     }
 }

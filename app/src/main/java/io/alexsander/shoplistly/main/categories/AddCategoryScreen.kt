@@ -237,10 +237,6 @@ fun AddCategoryScreen(
                                         if (category == null) {
                                             val newCategory = Category(
                                                 name = categoryName,
-                                                color = String.format(
-                                                    "#%06X",
-                                                    Random.nextInt(0xFFFFFF + 1)
-                                                ),
                                                 icon = selectedEmoji,
                                                 isCustom = true
                                             )
@@ -254,7 +250,6 @@ fun AddCategoryScreen(
                                             val updatedCategory = category!!.copy(
                                                 name = categoryName,
                                                 icon = selectedEmoji,
-                                                color = category!!.color
                                             )
                                             viewModel.updateCategory(updatedCategory)
                                             onCategoryAdded(updatedCategory.name)
@@ -299,10 +294,6 @@ fun AddCategoryScreen(
                                 if (category == null) {
                                     val newCategory = Category(
                                         name = categoryName,
-                                        color = String.format(
-                                            "#%06X",
-                                            Random.nextInt(0xFFFFFF + 1)
-                                        ),
                                         icon = selectedEmoji,
                                         isCustom = true
                                     )
@@ -317,7 +308,6 @@ fun AddCategoryScreen(
                                     val updatedCategory = category!!.copy(
                                         name = categoryName,
                                         icon = selectedEmoji,
-                                        color = category!!.color
                                     )
                                     viewModel.updateCategory(updatedCategory)
                                     onCategoryAdded(updatedCategory.name)

@@ -106,8 +106,8 @@ class ShoppingRepositoryImpl @Inject constructor(
             
             if (!normalizedCategoryName.isNullOrEmpty()) {
                 val category = categoryDao.getOrCreateCategory(
-                    normalizedCategoryName, 
-                    categoryColor, 
+                    normalizedCategoryName,
+                    categoryColor,
                     categoryIcon
                 )
                 categoryId = category.id

@@ -1,14 +1,10 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/22. All rights reserved.
- * GitHub: https://github.com/alexsanderfer/
- * Portfolio: https://alexsanderfer.netlify.app/
+ * Copyright (c) 2025. Created by Alexsander. All rights reserved.
  */
 
 package io.alexsander.shoplistly.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -21,6 +17,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,8 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
@@ -45,79 +41,82 @@ fun CategoryItem(
     onSelect: (() -> Unit)? = null,
     onMenuClick: () -> Unit
 ) {
-    val categoryColor = Color(category.color.toColorInt())
-
-    // Calcula a luminosidade da cor (0 = preto, 1 = branco)
-    val isDarkColor = categoryColor.luminance() < 0.5f
-
-    val backgroundColor = if (isSelected == true) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        categoryColor // Usa a cor da categoria como fundo
+    val categoryColor = try {
+        Color(category.color.toColorInt())
+    } catch (e: Exception) {
+        MaterialTheme.colorScheme.primary
     }
 
-    // Define a cor do texto baseada na luminosidade do fundo
-    val textColor = if (isDarkColor) {
-        Color.White
-    } else {
-        Color.Black
-    }
-
-    Box(
+    Card(
         modifier = modifier
             .fillMaxWidth()
-            .height(46.dp)
-            .clip(MaterialTheme.shapes.medium)
-            .background(backgroundColor)
-            .border(
-                width = 2.dp,
-                color = Color.Black.copy(alpha = 0.4f).compositeOver(categoryColor),
-                shape = MaterialTheme.shapes.medium
-            )
-            .clickable(enabled = onSelect != null, onClick = { onSelect?.invoke() })
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .height(72.dp)
+            .padding(vertical = 4.dp, horizontal = 12.dp),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = if (isSelected == true) {
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerLow
+            }
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = if (isSelected == true) 0.dp else 1.dp
+        ),
+        onClick = { onSelect?.invoke() }
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxSize()
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp)
         ) {
+            // Category Icon with soft colored background
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(36.dp)
+                    .size(44.dp)
                     .clip(CircleShape)
+                    .background(categoryColor.copy(alpha = 0.12f))
             ) {
                 Text(
                     text = category.icon,
-                    fontSize = 16.sp,
-                    color = textColor
+                    fontSize = 22.sp
                 )
             }
 
+            // Category Name
             Text(
                 text = category.name,
-                style = MaterialTheme.typography.bodyLarge,
-                color = textColor,
+                style = MaterialTheme.typography.titleMedium,
+                color = if (isSelected == true) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
                 modifier = Modifier.weight(1f)
             )
 
+            // Selection indicator or Menu button
             if (isSelected == true) {
                 Icon(
                     imageVector = Icons.Default.Check,
                     contentDescription = "Selected",
-                    tint = textColor
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(24.dp)
                 )
-            }
-
-            IconButton(
-                onClick = { onMenuClick() }
-            ) {
-                Icon(
-                    imageVector = Icons.Default.MoreVert,
-                    contentDescription = "More",
-                    tint = textColor
-                )
+            } else {
+                IconButton(
+                    onClick = onMenuClick,
+                    modifier = Modifier.size(32.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.MoreVert,
+                        contentDescription = "More",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }

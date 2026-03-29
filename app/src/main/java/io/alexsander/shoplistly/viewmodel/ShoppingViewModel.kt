@@ -19,6 +19,7 @@ import io.alexsander.shoplistly.data.model.ShoppingItem
 import io.alexsander.shoplistly.data.repository.EmojiRepository
 import io.alexsander.shoplistly.data.repository.ShoppingRepository
 import io.alexsander.shoplistly.ui.AddCategoryUiState
+import io.alexsander.shoplistly.utils.UserPreferences
 import jakarta.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -40,7 +41,8 @@ sealed interface SaveItemUiState {
 @HiltViewModel
 class ShoppingViewModel @Inject constructor(
     private val repository: ShoppingRepository,
-    private val emojiRepository: EmojiRepository
+    private val emojiRepository: EmojiRepository,
+    private val userPreferences: UserPreferences
 ) : ViewModel() {
 
 
@@ -257,5 +259,14 @@ class ShoppingViewModel @Inject constructor(
 
     suspend fun getCustomCategoriesCount(): Int {
         return repository.getCustomCategoryCount()
+    }
+
+    val defaultCategoryId: StateFlow<Int?> = userPreferences.getDefaultCategoryId()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    fun setDefaultCategory(categoryId: Int?) {
+        viewModelScope.launch {
+            userPreferences.saveDefaultCategoryId(categoryId)
+        }
     }
 }

@@ -23,9 +23,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
@@ -47,15 +44,11 @@ import java.util.Locale
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    private lateinit var userPreferences: UserPreferences
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        userPreferences = UserPreferences(this)
 
         setContent {
-            val view = LocalView.current
             val configuration = LocalConfiguration.current
 
             val themeViewModel: ThemeViewModel = hiltViewModel()
@@ -63,15 +56,6 @@ class MainActivity : ComponentActivity() {
             val adViewModel: AdViewModel = hiltViewModel()
 
             val isDarkTheme by themeViewModel.isDarkTheme.collectAsStateWithLifecycle()
-            val isPremium by premiumViewModel.isPremium.collectAsState()
-
-            DisposableEffect(isDarkTheme) {
-                WindowCompat.getInsetsController(window, view).apply {
-                    isAppearanceLightStatusBars = !isDarkTheme
-                    isAppearanceLightNavigationBars = !isDarkTheme
-                }
-                onDispose { }
-            }
 
             DisposableEffect(configuration) {
                 themeViewModel.onSystemThemeChanged()

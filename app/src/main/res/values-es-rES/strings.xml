@@ -250,8 +250,7 @@
     <!-- Soporte -->
     <string name="support">Support</string>
     <string name="support_and_security">Soporte y Seguridad</string>
-    <string name="contact">Contact</string>
-    <string name="feedback">Feedback</string>
+    <string name="contact_feedback">Contacto y Feedback</string>
     <string name="rate_us">Rate Us</string>
     <string name="about">About</string>
 

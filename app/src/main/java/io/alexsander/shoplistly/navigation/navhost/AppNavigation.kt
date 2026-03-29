@@ -46,6 +46,7 @@ import io.alexsander.shoplistly.navigation.SelectCategoryRoute
 import io.alexsander.shoplistly.navigation.SortingSettingsRoute
 import io.alexsander.shoplistly.navigation.ThemeSelectionScreenRoute
 import io.alexsander.shoplistly.navigation.UnitSelectionScreenRoute
+import io.alexsander.shoplistly.ui.screens.DefaultCategoryScreen
 import io.alexsander.shoplistly.ui.screens.ItemEditorScreen
 import io.alexsander.shoplistly.ui.screens.UnitSelectionScreen
 import io.alexsander.shoplistly.utils.AdViewModel
@@ -175,7 +176,7 @@ fun AppNavigation(
 
         // Placeholders for missing settings screens
         composable<DefaultCategorySelectionRoute> {
-            PlaceholderSettingsScreen("Default Category", navController)
+            DefaultCategoryScreen(navController)
         }
         composable<PriceSettingsRoute> {
             PlaceholderSettingsScreen("Price Settings", navController)

@@ -48,9 +48,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import io.alexsander.shoplistly.R
 import io.alexsander.shoplistly.data.model.MeasurementUnit
 import io.alexsander.shoplistly.data.model.getDisplayName
@@ -64,10 +66,19 @@ import io.alexsander.shoplistly.navigation.SecuritySettingsRoute
 import io.alexsander.shoplistly.navigation.SortingSettingsRoute
 import io.alexsander.shoplistly.navigation.ThemeSelectionScreenRoute
 import io.alexsander.shoplistly.navigation.UnitSelectionScreenRoute
+import io.alexsander.shoplistly.ui.theme.ShopListlyTheme
 import io.alexsander.shoplistly.utils.PremiumStatusHelper
 import io.alexsander.shoplistly.utils.UserPreferences
 import io.alexsander.shoplistly.viewmodel.PremiumViewModel
 
+/**
+ * Main entry point for the Settings Screen.
+ * Handles preference collection and passes data to [SettingsScreenContent].
+ *
+ * @param modifier Modifier for the screen.
+ * @param navController Controller for navigation between screens.
+ * @param onActionButtonClick Callback for action button click (unused in current implementation).
+ */
 @ExperimentalMaterial3Api
 @Composable
 fun SettingsScreen(
@@ -78,6 +89,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val userPreferences = UserPreferences(context)
 
+    // Collect user preferences from DataStore
     val currentTheme by userPreferences.getThemePreference().collectAsState(initial = "system")
     val currentLanguage by userPreferences.getLanguagePreference()
         .collectAsState(initial = "system")
@@ -99,7 +111,17 @@ fun SettingsScreen(
     )
 }
 
-
+/**
+ * The actual UI content of the Settings screen.
+ * Displays various settings categories in a [LazyColumn].
+ *
+ * @param modifier Modifier for the layout.
+ * @param navController Controller for navigation.
+ * @param currentTheme Display name of the currently selected theme.
+ * @param currentLanguage Display name of the currently selected language.
+ * @param currentCurrency Display name of the currently selected currency.
+ * @param currentUnit Display name of the currently selected measurement unit.
+ */
 @ExperimentalMaterial3Api
 @Composable
 fun SettingsScreenContent(
@@ -115,6 +137,7 @@ fun SettingsScreenContent(
         modifier = modifier,
         contentPadding = PaddingValues(vertical = 8.dp)
     ) {
+        // Appearance section: Theme and Language
         item {
             AppearanceOptionsUI(
                 currentTheme = currentTheme,
@@ -132,6 +155,7 @@ fun SettingsScreenContent(
             )
         }
 
+        // Preferences section: Units, Currency, Categories, etc.
         item {
             PreferencesOptionsUI(
                 currentUnit = currentUnit,
@@ -154,14 +178,7 @@ fun SettingsScreenContent(
             )
         }
 
-        item {
-            GeneralOptionsUI(
-                onNotificationsClick = {
-                    navController.navigate(NotificationsSettingsRoute)
-                }
-            )
-        }
-
+        // Support section: Security, Contact, About, etc.
         item {
             SupportOptionsUI(
                 onAboutClick = {
@@ -173,6 +190,7 @@ fun SettingsScreenContent(
             )
         }
 
+        // Footer: Version and Legal links
         item {
             AppVersion()
             Row(
@@ -205,12 +223,16 @@ fun SettingsScreenContent(
             }
         }
 
+        // Bottom spacer to avoid overlap with navigation bar
         item {
             Spacer(modifier = Modifier.height(90.dp))
         }
     }
 }
 
+/**
+ * Maps theme internal code to a user-friendly display string.
+ */
 @Composable
 fun getThemeDisplayName(themeCode: String): String {
     return when (themeCode) {
@@ -221,6 +243,9 @@ fun getThemeDisplayName(themeCode: String): String {
     }
 }
 
+/**
+ * Maps language code to a user-friendly display string.
+ */
 @Composable
 fun getLanguageDisplayName(languageCode: String): String {
     return when (languageCode) {
@@ -232,6 +257,9 @@ fun getLanguageDisplayName(languageCode: String): String {
     }
 }
 
+/**
+ * Maps currency code to its translated name or "System Default".
+ */
 @Composable
 fun getCurrencyDisplayName(currencyCode: String): String {
     return when (currencyCode) {
@@ -243,6 +271,9 @@ fun getCurrencyDisplayName(currencyCode: String): String {
     }
 }
 
+/**
+ * Displays the current application version.
+ */
 @Composable
 fun AppVersion() {
     val context = LocalContext.current
@@ -263,6 +294,9 @@ fun AppVersion() {
     }
 }
 
+/**
+ * Retrieves the application's version name from the Package Manager.
+ */
 fun getAppVersion(context: Context): String {
     return try {
         val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
@@ -273,6 +307,12 @@ fun getAppVersion(context: Context): String {
     }
 }
 
+/**
+ * UI component for the profile card.
+ *
+ * @param modifier Layout modifier.
+ * @param onViewProfileClick Callback for when the "View" profile button is clicked.
+ */
 @Composable
 fun ProfileCardUI(
     modifier: Modifier = Modifier,
@@ -331,6 +371,9 @@ fun ProfileCardUI(
     }
 }
 
+/**
+ * UI section for Appearance settings (Theme and Language).
+ */
 @Composable
 fun AppearanceOptionsUI(
     currentTheme: String,
@@ -363,6 +406,9 @@ fun AppearanceOptionsUI(
     }
 }
 
+/**
+ * UI section for App Preferences (Units, Currency, Defaults).
+ */
 @Composable
 fun PreferencesOptionsUI(
     currentUnit: String,
@@ -402,19 +448,16 @@ fun PreferencesOptionsUI(
             mainText = stringResource(R.string.default_category),
             onClick = onDefaultCategoryClick
         )
-        SettingsItem(
-            icon = R.drawable.baseline_person_24,
-            mainText = stringResource(R.string.price_settings),
-            onClick = onPriceSettingsClick
-        )
-        SettingsItem(
-            icon = R.drawable.ic_more,
-            mainText = stringResource(R.string.sorting),
-            onClick = onSortingClick
-        )
     }
 }
 
+/**
+ * A generic settings item with an icon and main text.
+ *
+ * @param icon Drawable resource ID for the icon.
+ * @param mainText Text to display for the setting.
+ * @param onClick Callback when the item is tapped.
+ */
 @Composable
 fun SettingsItem(
     icon: Int,
@@ -470,6 +513,14 @@ fun SettingsItem(
     }
 }
 
+/**
+ * A settings item that displays the current selection/value on the right.
+ *
+ * @param icon Drawable resource ID for the icon.
+ * @param mainText Title of the setting.
+ * @param currentSelection Currently selected value to display.
+ * @param onClick Callback when the item is tapped.
+ */
 @Composable
 fun SettingsItemWithSelection(
     icon: Int,
@@ -542,6 +593,9 @@ fun SettingsItemWithSelection(
     }
 }
 
+/**
+ * UI section for general app settings (e.g., Notifications).
+ */
 @Composable
 fun GeneralOptionsUI(
     onNotificationsClick: () -> Unit
@@ -567,6 +621,14 @@ fun GeneralOptionsUI(
     }
 }
 
+/**
+ * A settings item with a title and a descriptive subtext.
+ *
+ * @param icon Drawable resource ID for the icon.
+ * @param mainText Title of the setting.
+ * @param subText Description or secondary information.
+ * @param onClick Callback when the item is tapped.
+ */
 @Composable
 fun SettingsItemWithSubtext(
     icon: Int,
@@ -633,6 +695,9 @@ fun SettingsItemWithSubtext(
     }
 }
 
+/**
+ * UI section for Support and Security options.
+ */
 @Composable
 fun SupportOptionsUI(
     onAboutClick: () -> Unit,
@@ -657,12 +722,7 @@ fun SupportOptionsUI(
         )
         SettingsItem(
             icon = R.drawable.ic_contact,
-            mainText = stringResource(R.string.contact),
-            onClick = {}
-        )
-        SettingsItem(
-            icon = R.drawable.ic_feedback,
-            mainText = stringResource(R.string.feedback),
+            mainText = stringResource(R.string.contact_feedback),
             onClick = {}
         )
         SettingsItem(
@@ -678,6 +738,13 @@ fun SupportOptionsUI(
     }
 }
 
+/**
+ * Custom TopAppBar for the Settings Screen.
+ *
+ * @param isPremium Boolean indicating if the user has premium status.
+ * @param premiumViewModel ViewModel handling premium-related states.
+ * @param modifier Layout modifier.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsTopBar(
@@ -697,32 +764,24 @@ fun SettingsTopBar(
                 )
             )
         },
-        actions = {
-            IconButton(
-                onClick = {
-                    if (isPremium) {
-                        premiumViewModel.removePremium()
-                        PremiumStatusHelper.showPremiumRemovedToast(context)
-                    } else {
-                        premiumViewModel.purchasePremium()
-                        PremiumStatusHelper.showPremiumPurchaseToast(context)
-                    }
-                },
-                colors = IconButtonDefaults.iconButtonColors(
-                    contentColor = if (isPremium)
-                        MaterialTheme.colorScheme.primary
-                    else
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.no_ads_icon),
-                    contentDescription = if (isPremium) stringResource(R.string.remove_premium) else stringResource(
-                        R.string.buy_premium
-                    )
-                )
-            }
-        },
         modifier = modifier
     )
+}
+
+/**
+ * Preview for [SettingsScreenContent].
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview(showBackground = true)
+@Composable
+fun SettingsScreenPreview() {
+    ShopListlyTheme {
+        SettingsScreenContent(
+            navController = rememberNavController(),
+            currentTheme = "Automatic",
+            currentLanguage = "English (US)",
+            currentCurrency = "USD",
+            currentUnit = "Unit"
+        )
+    }
 }

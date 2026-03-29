@@ -18,6 +18,7 @@ import io.alexsander.shoplistly.data.repository.ShoppingRepository
 import io.alexsander.shoplistly.data.repository.ShoppingRepositoryImpl
 import io.alexsander.shoplistly.data.repository.EmojiRepository
 import io.alexsander.shoplistly.data.repository.EmojiRepositoryImpl
+import io.alexsander.shoplistly.utils.UserPreferences
 
 import javax.inject.Singleton
 
@@ -80,6 +81,12 @@ object AppModule {
     @Provides
     fun provideEmojiRepository(emojiDao: EmojiDao): EmojiRepository {
         return EmojiRepositoryImpl(emojiDao)
+    }
+
+    @Provides
+    @Singleton
+    fun provideUserPreferences(@ApplicationContext context: Context): UserPreferences {
+        return UserPreferences(context)
     }
 
 }

@@ -21,6 +21,7 @@
     <string name="search">Pesquisar</string>
     <string name="view">Visualizar</string>
     <string name="no_results_found">Sem resultados encontrados</string>
+    <string name="none">Nenhum</string>
 
     <!-- ========================================= -->
     <!-- NAVEGAÇÃO -->
@@ -91,6 +92,8 @@
     <string name="edit_category">Editar categoria</string>
     <string name="delete_category">Apagar categoria</string>
     <string name="default_category">Categoria padrão</string>
+    <string name="choose_default_category">Escolha a categoria padrão</string>
+    <string name="default_category_description">Selecione uma categoria padrão para ser usada ao criar novos itens.</string>
 
     <!-- Categorias Personalizadas -->
     <string name="personalized_categories">Categorias Personalizadas</string>
@@ -250,8 +253,7 @@
     <!-- Suporte -->
     <string name="support">Suporte</string>
     <string name="support_and_security">Suporte e Segurança</string>
-    <string name="contact">Contact</string>
-    <string name="feedback">Feedback</string>
+    <string name="contact_feedback">Contato e Feedback</string>
     <string name="rate_us">Rate Us</string>
     <string name="about">About</string>
 
