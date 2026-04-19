@@ -71,6 +71,7 @@ import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import io.alexsander.shoplistly.R
+import io.alexsander.shoplistly.constants.EmojiConstants
 import io.alexsander.shoplistly.data.model.Category
 import io.alexsander.shoplistly.viewmodel.ShoppingViewModel
 import kotlinx.coroutines.launch
@@ -272,7 +273,7 @@ fun AddCategoryScreen(
 
                     EmojiSection(
                         title = stringResource(R.string.general),
-                        emojis = uiState.defaultEmojis,
+                        emojis = EmojiConstants.generalEmojis,
                         selectedEmoji = selectedEmoji,
                         onEmojiSelect = { selectedEmoji = it }
                     )
@@ -281,7 +282,7 @@ fun AddCategoryScreen(
 
                     EmojiSection(
                         title = stringResource(R.string.popular),
-                        emojis = uiState.popularEmojis,
+                        emojis = EmojiConstants.popularEmojis,
                         selectedEmoji = selectedEmoji,
                         onEmojiSelect = { selectedEmoji = it }
                     )

@@ -16,7 +16,6 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.alexsander.shoplistly.data.model.Category
 import io.alexsander.shoplistly.data.model.ShoppingItem
-import io.alexsander.shoplistly.data.repository.EmojiRepository
 import io.alexsander.shoplistly.data.repository.ShoppingRepository
 import io.alexsander.shoplistly.ui.AddCategoryUiState
 import io.alexsander.shoplistly.utils.UserPreferences
@@ -41,49 +40,8 @@ sealed interface SaveItemUiState {
 @HiltViewModel
 class ShoppingViewModel @Inject constructor(
     private val repository: ShoppingRepository,
-    private val emojiRepository: EmojiRepository,
     private val userPreferences: UserPreferences
 ) : ViewModel() {
-
-
-    private val _defaultEmojis = MutableStateFlow<List<String>>(emptyList())
-    private val _popularEmojis = MutableStateFlow<List<String>>(emptyList())
-
-    val defaultEmojis: StateFlow<List<String>> = _defaultEmojis.asStateFlow()
-    val popularEmojis: StateFlow<List<String>> = _popularEmojis.asStateFlow()
-
-    init {
-        viewModelScope.launch {
-            emojiRepository.initializeEmojis()
-
-            combine(
-                emojiRepository.getDefaultEmojis().map { it.map { e -> e.emoji } },
-                emojiRepository.getPopularEmojis().map { it.map { e -> e.emoji } }
-            ) { default, popular ->
-                _defaultEmojis.value = default
-                _popularEmojis.value = popular
-
-                _uiState.value = _uiState.value.copy(
-                    defaultEmojis = default,
-                    popularEmojis = popular
-                )
-            }.collect()
-        }
-    }
-
-
-    private fun loadAllEmojis() {
-        viewModelScope.launch {
-            // Combina os dois flows de emojis
-            combine(
-                emojiRepository.getDefaultEmojis(),
-                emojiRepository.getPopularEmojis()
-            ) { default, popular ->
-                _defaultEmojis.value = default.map { it.emoji }
-                _popularEmojis.value = popular.map { it.emoji }
-            }.collect()
-        }
-    }
 
     // Estados da UI
     private val _saveState = MutableStateFlow<SaveItemUiState>(SaveItemUiState.Idle)
@@ -101,9 +59,7 @@ class ShoppingViewModel @Inject constructor(
 
                 _uiState.value = AddCategoryUiState(
                     isLoading = false,
-                    category = category,
-                    defaultEmojis = _defaultEmojis.value,
-                    popularEmojis = _popularEmojis.value
+                    category = category
                 )
             } catch (e: Exception) {
                 _uiState.value =

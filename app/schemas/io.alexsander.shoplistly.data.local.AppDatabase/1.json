@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "92c82fdc94ce9c698d43031917f6f61f",
+    "identityHash": "ed23186704a9509bc660be5e718002de",
     "entities": [
       {
         "tableName": "shopping_items",
@@ -229,41 +229,11 @@
             "id"
           ]
         }
-      },
-      {
-        "tableName": "emojis",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`emoji` TEXT NOT NULL, `category` TEXT NOT NULL, `isFavorite` INTEGER NOT NULL, PRIMARY KEY(`emoji`))",
-        "fields": [
-          {
-            "fieldPath": "emoji",
-            "columnName": "emoji",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "category",
-            "columnName": "category",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "isFavorite",
-            "columnName": "isFavorite",
-            "affinity": "INTEGER",
-            "notNull": true
-          }
-        ],
-        "primaryKey": {
-          "autoGenerate": false,
-          "columnNames": [
-            "emoji"
-          ]
-        }
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '92c82fdc94ce9c698d43031917f6f61f')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ed23186704a9509bc660be5e718002de')"
     ]
   }
 }
